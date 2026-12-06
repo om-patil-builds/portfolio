@@ -1,0 +1,50 @@
+.glow, .dust, .rim {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glow {
+  position: fixed;
+  z-index: 2;
+  width: 300px;
+  height: 300px;
+  top: -150px;
+  left: -150px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 36% 44%, #518aff32, transparent 49%),
+    radial-gradient(ellipse at 61% 54%, #a56bff26, transparent 54%),
+    radial-gradient(ellipse at 51% 36%, #65dfff21, transparent 53%);
+}
+
+.dust {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+}
+
+.dust i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #638dff;
+  box-shadow: 0 0 5px currentColor;
+  color: #80beff;
+}
+
+.dust i:nth-child(3n) { background: #ab83ff; color: #9779ed; }
+.dust i:nth-child(3n + 1) { width: 2px; height: 2px; background: #6bd5f4; }
+
+.rim {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1px solid #a7aaff;
+  box-shadow: 2px -2px 8px #6edbff48, -2px 3px 9px #9167ef53;
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (forced-colors: active) {
+  .glow, .dust, .rim { display: none; }
+}

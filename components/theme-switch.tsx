@@ -27,7 +27,7 @@ export function ThemeSwitch() {
     root.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch {}
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      void animate("svg", { rotate: [-25, 0] }, { duration: 0.18 });
+      void animate("svg", { rotate: [-18, 0], scale: [0.85, 1] }, { duration: 0.18, ease: "easeOut" });
     }
   }
   return <button type="button" ref={scope} className="theme-switch" onClick={toggle}>

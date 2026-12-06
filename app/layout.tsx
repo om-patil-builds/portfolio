@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header, Footer } from "@/components/shell";
 import { indexable, siteUrl } from "@/lib/site";
+import { ScrollProgress } from "@/components/scroll-progress";
 import "./globals.css";
 
 const sans = localFont({ src: "../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2", variable: "--geist", weight: "100 900", display: "swap" });
@@ -16,6 +17,6 @@ const initialTheme = `(function(){var t;try{t=localStorage.getItem("theme")}catc
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`}>
     <head><script dangerouslySetInnerHTML={{ __html: initialTheme }}/></head>
-    <body id="top"><a href="#main" className="skip">Skip to content</a><Header />{children}<Footer /></body>
+    <body id="top"><a href="#main" className="skip">Skip to content</a><ScrollProgress /><Header />{children}<Footer /></body>
   </html>;
 }

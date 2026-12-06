@@ -24,8 +24,8 @@ export default async function CaseStudy({ params }: Props) {
     <p className="label marked">{project.category}</p><h1>{project.title}</h1>
     <p className="case-summary">{project.summary}</p>
     <ul className="tags">{project.technologies.map(tool => <li key={tool}>{tool}</li>)}</ul>
-    <ProjectFigure project={project}/>
-    {[["Scope", project.scope], ["Engineering decision", project.decision], ["Result", project.result]].map(([title, body]) => <section key={title} className="section split"><h2>{title}</h2><p>{body}</p></section>)}
-    <div className="case-links">{project.links.map(link => <a key={link.href} className="text-link" href={link.href}>{link.label} ↗</a>)}<Link href="/#contact" className="button">Contact Om ↗</Link></div>
+    <ProjectFigure project={project} detailed/>
+    {project.sections.map(({ title, body }) => <section key={title} className="section split"><h2>{title}</h2><p>{body}</p></section>)}
+    <div className="case-links">{project.links.map(link => <a key={link.href} className={link.primary ? "button secondary" : "text-link"} href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}<Link href="/#contact" className="button">Contact Om ↗</Link></div>
   </main>;
 }
