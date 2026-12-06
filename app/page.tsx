@@ -1,69 +1,36 @@
 import Image from "next/image";
+import { experience, profile, projects, skills } from "@/content/portfolio";
+import { ProjectPreview } from "@/components/project";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata = pageMetadata(`${profile.name} — ${profile.role}`, `Explore ${profile.name}’s developer portfolio, technical stack and project case studies.`, "/", "/art/social.png");
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  return <main id="main" tabIndex={-1} className="shell">
+    <section className="hero" aria-labelledby="name">
+      <div className="hero-copy"><p className="label marked">Developer portfolio</p>
+        <h1 id="name">{profile.name}<span aria-hidden="true">.</span></h1>
+        <p className="role">{profile.role}</p><p className="intro">{profile.introduction}</p>
+        <div className="hero-actions"><a className="button" href="#work">View work <span aria-hidden="true">↓</span></a>
+          <a className="text-link" href="#contact">Contact Om <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <figure className="study">
+        <div className="plot"><Image src="/art/knot.webp" width={900} height={811} sizes="(min-width: 1000px) 440px, (min-width: 680px) 40vw, 85vw" alt="Interlaced green wireframe of a trefoil knot."/></div>
+        <figcaption><span>Fig. 01</span> Parametric knot study</figcaption>
+      </figure>
+    </section>
+    <section id="work" className="section"><h2>Selected work<span className="accent">.</span></h2>
+      {projects.map(project => <ProjectPreview key={project.slug} project={project}/>)}
+    </section>
+    <section id="stack" className="section split"><h2>Tech stack<span className="accent">.</span></h2>
+      <dl className="rows">{skills.map(skill => <div key={skill.layer}><dt>{skill.layer}</dt><dd>{skill.tools}</dd></div>)}</dl>
+    </section>
+    {experience.length > 0 && <section id="experience" className="section split"><h2>Experience</h2><div>{experience.map(entry => <article key={entry.organization + entry.dates}><p className="label">{entry.dates}</p><h3>{entry.role}</h3><p>{entry.organization}</p><p>{entry.contribution}</p></article>)}</div></section>}
+    {(profile.bio || profile.resume) && <section className="section split"><h2>About Om</h2><div><p>{profile.bio}</p>{profile.resume && <a className="text-link" href={profile.resume}>Download résumé</a>}</div></section>}
+    <section id="contact" className="section split contact"><h2>Get in touch<span className="accent">.</span></h2>
+      <div>{profile.email && <a className="text-link" href={`mailto:${profile.email}`}>{profile.email}</a>}
+      {profile.profiles.map(item => <a key={item.href} href={item.href} className="text-link">{item.label}</a>)}
+      {!profile.email && !profile.profiles.length && <p>Contact details coming soon.</p>}</div>
+    </section>
+  </main>;
 }
