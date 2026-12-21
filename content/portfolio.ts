@@ -3,6 +3,7 @@ import portfolioPreview from "@/public/work/portfolio/home.webp";
 import mobilePreview from "@/public/work/portfolio/mobile.webp";
 import geoDesktop from "@/public/work/geointelligent/home.webp";
 import geoMobile from "@/public/work/geointelligent/mobile.webp";
+import empiricalIndia from "@/public/work/empirical-india.webp";
 
 export interface Experience {
   role: string;
@@ -29,13 +30,23 @@ export interface Project {
 export const profile = {
   name: "Om Patil",
   initials: "op",
-  portrait: "/images/profile.jpg",
+  portrait: "/images/om-enhanced.webp",
   role: "MERN Stack Developer",
   introduction: "Full-stack web development, from the interface to the database.",
-  bio: "I’m Om, a MERN Stack Developer. I work across React interfaces, Node.js and Express servers, and MongoDB databases. I’m interested in opportunities to build full-stack web applications.",
-  email: "", // Placeholder for a public contact address.
-  resume: "/om-patil-resume.pdf",
-  profiles: [{ label: "GitHub", href: "https://github.com/om-patil-builds" }],
+  location: "Nashik, India",
+  bio: [
+    "I build responsive React interfaces and the APIs behind them using Node.js, Express, and MongoDB.",
+    "On GeoIntelligent, I built the backend and the first version of the frontend. My teammate then refined the interface and added motion.",
+  ],
+  email: "ompatil0993@gmail.com",
+  emailHref: "mailto:ompatil@gmail.com",
+  phone: "7666126076",
+  linkedin: "https://www.linkedin.com/in/om-patil-6500ab31a",
+  resume: "/OmPatil-Resume.pdf",
+  profiles: [
+    { label: "GitHub", href: "https://github.com/om-patil-builds" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/om-patil-6500ab31a" },
+  ],
 };
 
 export const experience: Experience[] = []; // Placeholder for verified role history.
@@ -43,9 +54,28 @@ export const education: { qualification: string; institution: string; dates: str
 export const credentials: { title: string; issuer: string; date: string; href?: string }[] = [];
 
 export const stackLayers = [
-  { layer: "Client", tools: ["React"], sample: "root.render(<App />)" },
-  { layer: "Server", tools: ["Node.js", "Express"], sample: 'app.get("/projects", listProjects)' },
-  { layer: "Data", tools: ["MongoDB"], sample: "db.projects.find({})" },
+  { layer: "Client", sample: "root.render(<App />)" },
+  { layer: "Server", sample: 'app.get("/projects", listProjects)' },
+  { layer: "Data", sample: "db.projects.find({})" },
+];
+
+export const skillGroups = [
+  {
+    title: "Frontend development",
+    skills: ["React.js", "Next.js", "JavaScript", "TypeScript", "Tailwind CSS", "HTML5", "CSS3"],
+  },
+  {
+    title: "Backend & databases",
+    skills: ["Node.js", "Express.js", "MongoDB", "MySQL", "REST API", "MVC Architecture", "JWT Authentication"],
+  },
+  {
+    title: "Cloud & deployment",
+    skills: ["AWS", "Vercel", "Render", "Cloudflare", "Docker", "Nginx"],
+  },
+  {
+    title: "Developer tools & AI",
+    skills: ["Git", "GitHub", "Postman", "OpenAI / ChatGPT", "Google Gemini", "Claude AI", "VS Code"],
+  },
 ];
 
 export const projects: Project[] = [
@@ -71,6 +101,22 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "empirical-india",
+    title: "Empirical India",
+    category: "Collaborative industrial manufacturing website",
+    summary: "A professional industrial website showcasing manufacturing capabilities, machinery, product catalogs, and customer enquiry solutions.",
+    technologies: ["Next.js", "React", "Tailwind CSS"],
+    image: empiricalIndia,
+    imageAlt: "Empirical India homepage featuring roll-forming machinery and a product enquiry call to action.",
+    shareImage: "/work/empirical-india.webp",
+    caption: "The homepage introduces Empirical India’s roll-forming and manufacturing capabilities.",
+    sections: [
+      { title: "About the project", body: "A professional industrial website showcasing manufacturing capabilities, machinery, product catalogs, and customer enquiry solutions." },
+      { title: "Technology", body: "The live site is built with Next.js and React, with Tailwind CSS utility classes visible in its public pages." },
+    ],
+    links: [{ label: "Visit Website", href: "https://www.empiricalindia.com/", primary: true }],
+  },
+  {
     slug: "developer-portfolio",
     title: "Developer portfolio",
     category: "Personal website",
@@ -91,8 +137,8 @@ export const projects: Project[] = [
 ];
 
 export const navigation = [
+  { label: "Projects", href: "/#work" },
   { label: "About", href: "/#about" },
   { label: "Skills", href: "/#stack" },
-  { label: "Projects", href: "/#work" },
   { label: "Contact", href: "/#contact" },
 ];

@@ -1,9 +1,5 @@
 import { gsap } from "gsap";
 import { springValue, styleEffect } from "motion";
-import styles from "./home-pointer-effects.module.css";
-
-const columns = 8;
-const rows = 5;
 
 function magnetize(button: HTMLElement, signal: AbortSignal) {
   const label = button.firstElementChild as HTMLElement;
@@ -39,21 +35,9 @@ function magnetize(button: HTMLElement, signal: AbortSignal) {
 
 export function installPointerMotion(main: HTMLElement, glow: HTMLElement) {
   const hero = main.querySelector<HTMLElement>(".hero")!;
-  const frame = hero.querySelector<HTMLElement>(".identity-frame")!;
-  const stage = hero.querySelector<HTMLElement>(".identity-stage")!;
-  const orbit = hero.querySelector<HTMLElement>(".orbit")!;
   const events = new AbortController();
   const { signal } = events;
   const magnets = Array.from(hero.querySelectorAll<HTMLElement>("[data-magnetic]"), button => magnetize(button, signal));
-
-  const dust = document.createElement("div");
-  const rim = document.createElement("div");
-  dust.className = styles.dust;
-  rim.className = styles.rim;
-  dust.setAttribute("aria-hidden", "true");
-  rim.setAttribute("aria-hidden", "true");
-  hero.prepend(dust);
-  frame.prepend(rim);
 
   let pendingFrame = 0;
   const context = gsap.context(() => {
@@ -79,48 +63,12 @@ export function installPointerMotion(main: HTMLElement, glow: HTMLElement) {
       tiltedSlot = null;
     }
 
-    const particles = Array.from({ length: columns * rows }, (_, index) => {
-      const u = (index % columns + .5) / columns;
-      const v = (Math.floor(index / columns) + .5) / rows;
-      const dot = document.createElement("i");
-      dot.style.left = `${u * 100}%`;
-      dot.style.top = `${v * 100}%`;
-      dust.append(dot);
-      return { u, v, displaced: false, moveX: follow(dot, "x"), moveY: follow(dot, "y") };
-    });
-    gsap.set(rim, { transformPerspective: 650 });
-    const rotateX = follow(rim, "rotationX");
-    const rotateY = follow(rim, "rotationY");
-    const orbitX = follow(orbit, "x", .6);
-    const orbitY = follow(orbit, "y", .6);
     const glowX = follow(glow, "x", .25);
     const glowY = follow(glow, "y", .25);
     const glowOpacity = follow(glow, "opacity", .3);
-    const dustOpacity = follow(dust, "opacity");
-    const rimOpacity = follow(rim, "opacity");
-
     let clientX = 0;
     let clientY = 0;
     let showing = false;
-    let inHero = false;
-
-    function leaveHero() {
-      if (!inHero) return;
-      inHero = false;
-      dustOpacity(0);
-      rimOpacity(0);
-      rotateX(0);
-      rotateY(0);
-      orbitX(0);
-      orbitY(0);
-      for (const dot of particles) {
-        if (!dot.displaced) continue;
-        dot.displaced = false;
-        dot.moveX(0);
-        dot.moveY(0);
-      }
-    }
-
     function draw() {
       pendingFrame = 0;
       if (hoveredSlot !== tiltedSlot) releaseCard();
@@ -135,41 +83,10 @@ export function installPointerMotion(main: HTMLElement, glow: HTMLElement) {
         motion.yaw(horizontal * 1.8);
         motion.edge(50 + horizontal * 50);
       }
-      const box = hero.getBoundingClientRect();
-      const x = clientX - box.left;
-      const y = clientY - box.top;
-      const withinHero = x >= 0 && x <= box.width && y >= 0 && y <= box.height;
-      const stageBox = withinHero ? stage.getBoundingClientRect() : null;
       glowX(clientX, showing ? undefined : clientX);
       glowY(clientY, showing ? undefined : clientY);
       if (!showing) glowOpacity(1);
       showing = true;
-      if (!stageBox) return leaveHero();
-
-      if (!inHero) dustOpacity(.75);
-      inHero = true;
-      const dx = x / box.width * 2 - 1;
-      const dy = y / box.height * 2 - 1;
-      orbitX(dx * 7);
-      orbitY(dy * 5);
-
-      const localX = (clientX - stageBox.left) / stageBox.width * 2 - 1;
-      const localY = (clientY - stageBox.top) / stageBox.height * 2 - 1;
-      const overFrame = Math.abs(localX) <= 1 && Math.abs(localY) <= 1;
-      rimOpacity(overFrame ? .9 : 0);
-      rotateX(overFrame ? -localY * 4 : 0);
-      rotateY(overFrame ? localX * 4 : 0);
-
-      for (const dot of particles) {
-        const ax = dot.u * box.width - x;
-        const ay = dot.v * box.height - y;
-        const distance = Math.hypot(ax, ay);
-        if (distance >= 145 && !dot.displaced) continue;
-        dot.displaced = distance < 145;
-        const push = 18 * Math.max(0, 1 - distance / 145) ** 2 / Math.max(1, distance);
-        dot.moveX(ax * push);
-        dot.moveY(ay * push);
-      }
     }
 
     function hide() {
@@ -179,7 +96,6 @@ export function installPointerMotion(main: HTMLElement, glow: HTMLElement) {
       releaseCard();
       if (showing) glowOpacity(0);
       showing = false;
-      leaveHero();
     }
 
     main.addEventListener("pointermove", event => {
@@ -203,7 +119,5 @@ export function installPointerMotion(main: HTMLElement, glow: HTMLElement) {
     cancelAnimationFrame(pendingFrame);
     magnets.forEach(cleanup => cleanup());
     context.revert();
-    dust.remove();
-    rim.remove();
   };
 }

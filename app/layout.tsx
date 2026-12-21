@@ -5,8 +5,8 @@ import { indexable, siteUrl } from "@/lib/site";
 import { ScrollProgress } from "@/components/scroll-progress";
 import "./globals.css";
 
-const sans = localFont({ src: "../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2", variable: "--geist", weight: "100 900", display: "swap" });
-const mono = localFont({ src: "../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2", variable: "--mono", weight: "100 900", display: "swap", preload: false });
+const sans = localFont({ src: "./fonts/geist-latin.woff2", variable: "--geist", weight: "100 900", display: "swap" });
+const mono = localFont({ src: "./fonts/geist-mono-latin.woff2", variable: "--mono", weight: "100 900", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,

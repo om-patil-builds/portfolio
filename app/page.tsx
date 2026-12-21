@@ -1,11 +1,10 @@
 import { type ReactNode } from "react";
 import { SectionEntrances } from "@/components/section-entrances";
 import { SocialLinks } from "@/components/social-link";
-import { HomePointerEffects } from "@/components/home-pointer-effects";
 import { Hero } from "@/components/hero";
 import { ProjectPreview } from "@/components/project";
-import { TechMark } from "@/components/tech-mark";
-import { credentials, education, experience, profile, projects, stackLayers } from "@/content/portfolio";
+import { StackConsole } from "@/components/stack-console";
+import { credentials, education, experience, profile, projects, skillGroups } from "@/content/portfolio";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata(`${profile.name} — ${profile.role}`, `Explore ${profile.name}’s developer portfolio, MERN stack and project case studies.`, "/", "/art/social.png");
@@ -26,26 +25,62 @@ function CareerSection({ id, title, empty, children }: { id: string; title: stri
 export default function Home() {
   return (
     <main id="main" tabIndex={-1}>
-      <HomePointerEffects />
       <Hero />
       <SectionEntrances>
         <section id="work" className="section">
-          <SectionHeading lead="Featured" accent="projects" />
-          {projects.map(project => <ProjectPreview key={project.slug} project={project}/>)}
+          <div className="work-heading">
+            <SectionHeading lead="Selected" accent="work" />
+            <nav className="work-index" aria-label="Selected projects">
+              {projects.map(project => (
+                <a key={project.slug} href={`#preview-${project.slug}`}>
+                  {project.title}<span aria-hidden="true">↓</span>
+                </a>
+              ))}
+            </nav>
+          </div>
+          <div className="project-gallery">
+            {projects.map(project => (
+              <ProjectPreview key={project.slug} project={project} />
+            ))}
+          </div>
         </section>
 
-        <section id="about" className="section split">
-          <SectionHeading lead="About" accent="me" />
-          <p className="about-copy" data-reveal>{profile.bio}</p>
+        <section id="about" className="section about" aria-labelledby="about-title">
+          <header className="about-heading">
+            <p className="about-label">About me</p>
+            <h2 id="about-title">{profile.name}</h2>
+            <p className="about-location">{profile.location}</p>
+          </header>
+          <div className="about-story">
+            <p className="about-lead">I’m a full-stack developer working on freelance web projects.</p>
+            <div className="about-copy">
+              {profile.bio.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+            <div className="about-actions">
+              <a className="button primary" href={profile.resume} download>
+                Download CV <span aria-hidden="true">↓</span>
+              </a>
+              <a className="text-link" href="#contact">
+                Get in touch <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
         </section>
         <section id="stack" className="section">
-          <SectionHeading lead="Technical" accent="skills" />
+          <div className="stack-heading">
+            <SectionHeading lead="Technical" accent="skills" />
+            <div className="stack-strip" data-reveal>
+              <span className="stack-label">Stack console</span>
+              <StackConsole />
+            </div>
+          </div>
           <div className="skill-grid">
-            {stackLayers.map(layer => (
-              <article key={layer.layer} className="skill-group" data-reveal>
-                <h3>{layer.layer}</h3>
-                <ul>{layer.tools.map(tool => <li key={tool}><TechMark name={tool} />{tool}</li>)}</ul>
-              </article>
+            {skillGroups.map(({ title, skills }) => (
+              <div key={title} className="skill-group" data-reveal>
+                <div className="skill-print" aria-hidden="true"><i /><i /><i /><i /></div>
+                <h3>{title}</h3>
+                <ul role="list">{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+              </div>
             ))}
           </div>
         </section>
@@ -62,11 +97,13 @@ export default function Home() {
             </CareerSection>
           </div>
         </div>
-        <section id="contact" className="section split contact">
+        <section id="contact" className="section contact">
+          <div className="contact-orbits" aria-hidden="true"><i /><i /><i /></div>
           <SectionHeading lead="Get in" accent="touch" />
-          <div><p>{profile.email ? "Get in touch about development opportunities." : "Find my work and public profile on GitHub."}</p>
+          <div className="contact-details"><p>Get in touch about development opportunities.</p>
             <div className="actions">
-              {profile.email && <a href={`mailto:${profile.email}`} className="text-link">{profile.email}</a>}
+              <a href={profile.emailHref} className="contact-method"><span className="contact-icon" aria-hidden="true">✉</span>Email<span className="contact-value">{profile.email}</span></a>
+              <a href={`tel:${profile.phone}`} className="contact-method"><span className="contact-icon" aria-hidden="true">☎</span>Call<span className="contact-value">{profile.phone}</span></a>
               <SocialLinks />
             </div>
           </div>

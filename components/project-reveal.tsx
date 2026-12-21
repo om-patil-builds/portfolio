@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { gsap } from "gsap";
 
-export function ProjectReveal({ children }: { children: ReactNode }) {
+export function ProjectReveal({ id, children }: { id: string; children: ReactNode }) {
   const article = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -23,8 +23,8 @@ export function ProjectReveal({ children }: { children: ReactNode }) {
         if (!active || preference.matches || element.getBoundingClientRect().bottom < 0) return;
         context = gsap.context(() => {
           gsap.timeline({ defaults: { ease: "power2.out", clearProps: "transform" } })
-            .from(".preview-window", { y: 18, rotation: -1.8, scale: 0.96, duration: 0.65 })
-            .from("figcaption", { y: 4, duration: 0.28 }, 0.14);
+            .from(".preview-window", { y: 16, scale: 0.975, duration: 0.68 })
+            .from(".project-heading", { y: 8, duration: 0.48 }, 0.08);
         }, element);
       } catch {
         // The static figure is the fallback when the animation chunk is unavailable.
@@ -44,5 +44,5 @@ export function ProjectReveal({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <div className="project-slot"><article className="project-row" ref={article}>{children}</article></div>;
+  return <article id={id} className="project-row" ref={article}>{children}</article>;
 }
