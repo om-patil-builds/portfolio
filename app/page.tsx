@@ -1,114 +1,52 @@
-import { type ReactNode } from "react";
 import { SectionEntrances } from "@/components/section-entrances";
 import { SocialLinks } from "@/components/social-link";
 import { Hero } from "@/components/hero";
 import { ProjectPreview } from "@/components/project";
-import { StackConsole } from "@/components/stack-console";
-import { credentials, education, experience, profile, projects, skillGroups } from "@/content/portfolio";
+import { Expertise } from "@/components/expertise";
+import { CopyEmail, Inquiry } from "@/components/contact-tools";
+import { credentials, education, experience, profile, projects } from "@/content/portfolio";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata(`${profile.name} — ${profile.role}`, `Explore ${profile.name}’s developer portfolio, MERN stack and project case studies.`, "/", "/art/social.png");
 
-function SectionHeading({ lead, accent }: { lead: string; accent: string }) {
-  return <h2 className="split-heading"><span>{lead}</span>{" "}<em>{accent}</em></h2>;
+function About() {
+  return <section id="about" className="section about" aria-labelledby="about-heading">
+    <div><p className="label">About me // Nashik</p><h2 id="about-heading">About {profile.name}</h2>
+      <p className="lead">I’m a full-stack developer working on freelance web projects.</p></div>
+    <div><p className="lead">{profile.bio[0]}</p>
+      <p>{profile.bio[1]}</p>
+      <div className="about-domains">
+        <div><span className="symbol" aria-hidden="true">code</span><h3>Interfaces</h3><p>Responsive applications with React.js and Next.js.</p></div>
+        <div><span className="symbol" aria-hidden="true">layers</span><h3>APIs</h3><p>REST APIs with Node.js and Express.js.</p></div>
+        <div><span className="symbol" aria-hidden="true">hub</span><h3>Databases</h3><p>MongoDB and MySQL.</p></div>
+      </div>
+      <div className="actions"><a className="button secondary" href={profile.resume} download>Download CV ↓</a><a className="text-link" href="#contact">Get in touch ↗</a></div></div>
+  </section>;
 }
 
-function CareerSection({ id, title, empty, children }: { id: string; title: string; empty: string; children?: ReactNode }) {
-  return (
-    <section id={id} className="career-row" aria-labelledby={`${id}-heading`}>
-      <h2 data-reveal id={`${id}-heading`}>{title}</h2>
-      <div data-reveal>{children || <p className="quiet">{empty}</p>}</div>
-    </section>
-  );
+function Career() {
+  return <section id="experience" className="section">
+    <p className="label">Experience &amp; education</p><h2>Track record &amp; milestones</h2>
+    <div className="career-grid">{experience.map(job =>
+      <article key={job.organization}><p className="label teal">{job.dates}</p><h3>{job.role}</h3><small>{job.organization}</small><p>{job.contribution}</p></article>)}
+      <div id="education">{education.map(entry => <article key={entry.institution}><p className="label teal">{entry.dates}</p><h3>{entry.qualification}</h3><small>{profile.location}</small><p>{entry.institution}</p></article>)}</div>
+    </div>
+    <div id="achievements" className="credentials"><h3>Achievements and certifications</h3>
+      {credentials.length ? credentials.map(item => <p key={item.title}>{item.href ? <a href={item.href}>{item.title}</a> : item.title} · {item.issuer} · {item.date}</p>) : <p>Awards and credentials haven’t been published yet.</p>}</div>
+  </section>;
 }
 
 export default function Home() {
-  return (
-    <main id="main" tabIndex={-1}>
-      <Hero />
-      <SectionEntrances>
-        <section id="work" className="section">
-          <div className="work-heading">
-            <SectionHeading lead="Selected" accent="work" />
-            <nav className="work-index" aria-label="Selected projects">
-              {projects.map(project => (
-                <a key={project.slug} href={`#preview-${project.slug}`}>
-                  {project.title}<span aria-hidden="true">↓</span>
-                </a>
-              ))}
-            </nav>
-          </div>
-          <div className="project-gallery">
-            {projects.map(project => (
-              <ProjectPreview key={project.slug} project={project} />
-            ))}
-          </div>
-        </section>
-
-        <section id="about" className="section about" aria-labelledby="about-title">
-          <header className="about-heading">
-            <p className="about-label">About me</p>
-            <h2 id="about-title">{profile.name}</h2>
-            <p className="about-location">{profile.location}</p>
-          </header>
-          <div className="about-story">
-            <p className="about-lead">I’m a full-stack developer working on freelance web projects.</p>
-            <div className="about-copy">
-              {profile.bio.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-            </div>
-            <div className="about-actions">
-              <a className="button primary" href={profile.resume} download>
-                Download CV <span aria-hidden="true">↓</span>
-              </a>
-              <a className="text-link" href="#contact">
-                Get in touch <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-        </section>
-        <section id="stack" className="section">
-          <div className="stack-heading">
-            <SectionHeading lead="Technical" accent="skills" />
-            <div className="stack-strip" data-reveal>
-              <span className="stack-label">Stack console</span>
-              <StackConsole />
-            </div>
-          </div>
-          <div className="skill-grid">
-            {skillGroups.map(({ title, skills }) => (
-              <div key={title} className="skill-group" data-reveal>
-                <div className="skill-print" aria-hidden="true"><i /><i /><i /><i /></div>
-                <h3>{title}</h3>
-                <ul role="list">{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
-              </div>
-            ))}
-          </div>
-        </section>
-        <div className="career">
-          <CareerSection id="experience" title="Professional experience" empty="Work history hasn’t been published yet.">
-            {experience.length > 0 && experience.map(entry => <article key={entry.organization + entry.dates}><p className="label">{entry.dates}</p><h3>{entry.role}</h3><p>{entry.organization}</p><p>{entry.contribution}</p></article>)}
-          </CareerSection>
-          <div className="qualifications">
-            <CareerSection id="education" title="Education" empty="Education details haven’t been published yet.">
-              {education.length > 0 && education.map(entry => <article key={entry.institution + entry.qualification}><h3>{entry.qualification}</h3><p>{entry.institution} · {entry.dates}</p></article>)}
-            </CareerSection>
-            <CareerSection id="achievements" title="Achievements and certifications" empty="Awards and credentials haven’t been published yet.">
-              {credentials.length > 0 && credentials.map(entry => <article key={entry.title}><h3>{entry.href ? <a className="text-link" href={entry.href}>{entry.title}</a> : entry.title}</h3><p>{entry.issuer} · {entry.date}</p></article>)}
-            </CareerSection>
-          </div>
-        </div>
-        <section id="contact" className="section contact">
-          <div className="contact-orbits" aria-hidden="true"><i /><i /><i /></div>
-          <SectionHeading lead="Get in" accent="touch" />
-          <div className="contact-details"><p>Get in touch about development opportunities.</p>
-            <div className="actions">
-              <a href={profile.emailHref} className="contact-method"><span className="contact-icon" aria-hidden="true">✉</span>Email<span className="contact-value">{profile.email}</span></a>
-              <a href={`tel:${profile.phone}`} className="contact-method"><span className="contact-icon" aria-hidden="true">☎</span>Call<span className="contact-value">{profile.phone}</span></a>
-              <SocialLinks />
-            </div>
-          </div>
-        </section>
-      </SectionEntrances>
-    </main>
-  );
+  return <main id="main" tabIndex={-1}><Hero /><SectionEntrances>
+    <section id="work" className="section">
+      <div className="section-head"><div><p className="label">Portfolio // Selected work</p><h2>Featured projects</h2></div>
+        <nav className="work-index" aria-label="Selected projects">{projects.map(project => <a href={`#preview-${project.slug}`} key={project.slug}>{project.title} ↓</a>)}</nav></div>
+      <div className="project-gallery">{projects.map(project => <ProjectPreview key={project.slug} project={project} />)}</div>
+    </section>
+    <About /><Expertise projects={projects.map(({title, slug, technologies}) => ({title, slug, technologies}))} /><Career />
+    <section id="contact" className="section"><div className="contact glass">
+      <div className="contact-copy"><div><p className="label">Contact // Opportunities</p><h2>Get in touch</h2><p className="lead">Get in touch about development opportunities.</p></div>
+      <div className="contact-links"><SocialLinks /><a href={profile.emailHref}>{profile.email}</a><a href={`tel:+91${profile.phone}`}>{profile.phone}</a><CopyEmail email={profile.email}/></div></div>
+      <Inquiry email={profile.email} /></div></section>
+  </SectionEntrances></main>;
 }

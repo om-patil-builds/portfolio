@@ -27,6 +27,8 @@ export interface Project {
   links: { label: string; href: string; primary?: boolean }[];
 }
 
+const email = "ompatil0993@gmail.com";
+
 export const profile = {
   name: "Om Patil",
   initials: "op",
@@ -38,8 +40,8 @@ export const profile = {
     "I build responsive React interfaces and the APIs behind them using Node.js, Express, and MongoDB.",
     "On GeoIntelligent, I built the backend and the first version of the frontend. My teammate then refined the interface and added motion.",
   ],
-  email: "ompatil0993@gmail.com",
-  emailHref: "mailto:ompatil@gmail.com",
+  email,
+  emailHref: `mailto:${email}`,
   phone: "7666126076",
   linkedin: "https://www.linkedin.com/in/om-patil-6500ab31a",
   resume: "/OmPatil-Resume.pdf",
@@ -49,8 +51,11 @@ export const profile = {
   ],
 };
 
-export const experience: Experience[] = []; // Placeholder for verified role history.
-export const education: { qualification: string; institution: string; dates: string }[] = [];
+export const experience: Experience[] = [
+  { role: "MERN Stack Intern", organization: "ARobiX Ai Pvt Ltd, Nashik", dates: "Current · Remote", contribution: "Developing MERN features, integrating REST APIs and AI functionality, and collaborating through Git and GitHub." },
+  { role: "MERN Stack Intern", organization: "SoftCrowd Technologies, Nashik", dates: "Jan–Feb 2026 · Onsite", contribution: "Completed a one-month internship building web applications with MongoDB, Express.js, React.js, and Node.js as part of a team." },
+];
+export const education: { qualification: string; institution: string; dates: string }[] = [{ institution: "Sir Visvesvaraya Institute of Technology, Chincholi, Nashik", qualification: "B.E. in Computer Engineering", dates: "2023–2027 · In progress" }];
 export const credentials: { title: string; issuer: string; date: string; href?: string }[] = [];
 
 export const stackLayers = [
@@ -140,5 +145,6 @@ export const navigation = [
   { label: "Projects", href: "/#work" },
   { label: "About", href: "/#about" },
   { label: "Skills", href: "/#stack" },
+  { label: "Experience", href: "/#experience" },
   { label: "Contact", href: "/#contact" },
 ];

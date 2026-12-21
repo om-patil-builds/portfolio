@@ -1,0 +1,1830 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Om Patil — MERN Stack Developer &amp; Freelancer (2027 Portfolio)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#93000B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B91C1C',
+        'light-on-primary-container': '#FFCDC7',
+        'light-secondary': '#006A63',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#99EFE5',
+        'light-on-secondary-container': '#006F67',
+        'light-tertiary': '#00497F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0061A6',
+        'light-on-tertiary-container': '#C1DBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FC',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FC',
+        'light-surface-dim': '#DCD9DD',
+        'light-surface-bright': '#FBF8FC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2F7',
+        'light-surface-container': '#F0EDF1',
+        'light-surface-container-high': '#EAE7EB',
+        'light-surface-container-highest': '#E4E1E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#FFDAD6',
+        'light-on-surface-variant': '#5B403D',
+        'light-outline': '#8F6F6C',
+        'light-outline-variant': '#E4BEB9',
+        'light-inverse-surface': '#303033',
+        'light-inverse-on-surface': '#F3F0F4',
+        'light-inverse-primary': '#FFB4AB',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFB4AB',
+        'dark-on-primary': '#690005',
+        'dark-primary-container': '#B91C1C',
+        'dark-on-primary-container': '#FFCDC7',
+        'dark-secondary': '#80D5CB',
+        'dark-on-secondary': '#003733',
+        'dark-secondary-container': '#007068',
+        'dark-on-secondary-container': '#9AF0E5',
+        'dark-tertiary': '#A0CAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0061A6',
+        'dark-on-tertiary-container': '#C1DBFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131316',
+        'dark-on-background': '#E4E1E6',
+        'dark-surface': '#131316',
+        'dark-surface-dim': '#131316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0E0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#2A2A2D',
+        'dark-surface-container-highest': '#353438',
+        'dark-on-surface': '#E4E1E6',
+        'dark-surface-variant': '#5B403D',
+        'dark-on-surface-variant': '#E4BEB9',
+        'dark-outline': '#AB8985',
+        'dark-outline-variant': '#5B403D',
+        'dark-inverse-surface': '#E4E1E6',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#B91C1C',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '96px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .ambient-canvas {
+      background-color: #FBF8FC;
+      background-image:
+        radial-gradient(64rem 42rem at 88% 6%, rgba(147, 0, 11, 0.045), transparent 60%),
+        radial-gradient(56rem 38rem at 8% 36%, rgba(0, 106, 99, 0.045), transparent 62%),
+        radial-gradient(50rem 36rem at 82% 78%, rgba(0, 73, 127, 0.035), transparent 60%);
+    }
+    .glass-nav {
+      background: rgba(251, 248, 252, 0.76);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: 0 10px 30px -14px rgba(27, 27, 30, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: 0 16px 38px -18px rgba(27, 27, 30, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+    .glass-subsurface {
+      background: rgba(246, 242, 247, 0.66);
+      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .metallic-bezel {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(230, 226, 232, 0.78) 50%, rgba(255, 255, 255, 0.9) 100%);
+      box-shadow: 0 24px 48px -20px rgba(27, 27, 30, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .device-stage-3d {
+      perspective: 1100px;
+    }
+    .device-frame-3d {
+      transform: rotateY(-3deg) rotateX(1.5deg);
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), box-shadow 280ms cubic-bezier(0.2, 0, 0, 1);
+      transform-style: preserve-3d;
+    }
+    .device-stage-3d:hover .device-frame-3d {
+      transform: rotateY(0deg) rotateX(0deg) translateY(-2px);
+    }
+    @media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+      .device-frame-3d,
+      .device-stage-3d:hover .device-frame-3d {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="ambient-canvas text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="min-h-[1024px] flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Floating Glass Navigation Bar -->
+    <header class="sticky top-3 z-30 px-gutter-md md:px-page-margin pt-gutter-sm">
+      <div class="max-w-[1320px] mx-auto px-gutter-md md:px-gutter-lg h-16 glass-nav border border-light-outline-variant/80 rounded-lg flex items-center justify-between gap-gutter-lg relative overflow-hidden">
+        <a href="#top" class="flex items-center gap-gutter-sm group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-primary transition-transform duration-state-change group-hover:scale-125" aria-hidden="true"></span>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tracking-tight">OM PATIL</span>
+          <span data-design-text-token="label-sm" class="hidden sm:inline-flex font-label text-label-sm text-light-secondary px-gutter-sm py-gutter-xs bg-white/65 backdrop-blur-sm border border-light-outline-variant/80 rounded-full">MERN · 2027</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+          <a href="#projects" class="nav-spy-link font-title text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Projects</span>
+          </a>
+          <a href="#about" class="nav-spy-link font-title text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <a href="#expertise" class="nav-spy-link font-title text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Expertise</span>
+          </a>
+          <a href="#experience" class="nav-spy-link font-title text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Experience</span>
+          </a>
+          <a href="#exploring" class="nav-spy-link font-title text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Exploring</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="cmd-palette-trigger" aria-label="Open command palette" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs glass-subsurface border border-light-outline-variant/80 rounded font-label text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+            <span data-design-text-token="label-sm">⌘K</span>
+          </button>
+          <a href="#contact" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-primary text-light-on-primary rounded-md font-title text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg">Start a Project</span>
+          </a>
+        </div>
+
+        <!-- Scroll Storytelling Progress Hairline -->
+        <div id="scroll-progress-bar" class="absolute bottom-0 left-0 h-1 bg-light-primary transition-[width] duration-75" style="width: 0%;" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- HERO SECTION -->
+      <section class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin pt-gutter-xl pb-section border-b border-light-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+
+          <!-- Hero Left: Identity & Statement -->
+          <div class="lg:col-span-7 flex flex-col justify-between gap-gutter-xl py-gutter-md">
+            <div class="flex flex-col gap-gutter-lg">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <!-- COMPONENT: chip-with-icon -->
+                <button type="button" id="availability-chip" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-white/75 backdrop-blur-sm text-light-secondary border border-light-outline-variant/90 rounded-full font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-light-secondary">
+                  <span class="material-symbols-outlined text-label-lg" aria-hidden="true">bolt</span>
+                  <span data-design-text-token="label-md">Available for 2027 Roles &amp; Freelance</span>
+                </button>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">NASHIK, INDIA · B.E. 2027</span>
+              </div>
+
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+                Engineering real-time web systems &amp; AI-ready products.
+              </h1>
+
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+                I&#39;m Om Patil — a MERN Stack Developer and Freelancer building responsive React interfaces, Socket.IO real-time engines, and BullMQ-backed APIs that scale cleanly from prototype to production.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                <!-- COMPONENT: button-primary -->
+                <a href="#projects" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-light-primary text-light-on-primary rounded-md font-title text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:translate-y-px">
+                  <span data-design-text-token="label-lg">Explore Featured Work</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+                </a>
+
+                <!-- COMPONENT: button-secondary -->
+                <a href="#experience" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-white/75 backdrop-blur-sm text-light-on-surface border border-light-outline-variant rounded-md font-title text-label-lg transition-colors duration-state-change ease-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+                  <span data-design-text-token="label-lg">View Resume &amp; Experience</span>
+                </a>
+
+                <button type="button" id="copy-email-hero" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-md text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+                  <span data-design-text-token="label-md" id="copy-email-hero-text">ompatil0993@gmail.com</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Column Architectural Metric Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-lg border-t border-light-outline-variant">
+              <div class="p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">02</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Production Internships</span>
+              </div>
+              <div class="p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">MERN + AI</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Full-Stack &amp; ML Integration</span>
+              </div>
+              <div class="p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-xs">
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-secondary tabular-nums">Redis · WS</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Queues &amp; Real-Time Systems</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Right: Interactive Portrait Card -->
+          <div class="lg:col-span-5 flex flex-col">
+            <div class="flex-1 flex flex-col justify-between glass-surface border border-light-outline-variant/85 rounded-lg p-gutter-md gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">PORTRAIT // 2027</span>
+                  <button type="button" id="portrait-reconstruct-btn" class="hidden md:inline-flex items-center gap-1 px-gutter-xs py-0.5 glass-subsurface border border-light-outline-variant/80 rounded-sm font-label text-label-sm text-light-secondary hover:border-light-secondary transition-colors duration-state-change" title="Trigger pixel particle reconstruction">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">grain</span>
+                    <span data-design-text-token="label-sm">Reconstruct</span>
+                  </button>
+                </div>
+                <div class="inline-flex gap-gutter-xs p-gutter-xs glass-subsurface border border-light-outline-variant/80 rounded" role="group" aria-label="Portrait mode selector">
+                  <button type="button" data-portrait-mode="builder" class="portrait-mode-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-sm">
+                    <span data-design-text-token="label-sm">Builder</span>
+                  </button>
+                  <button type="button" data-portrait-mode="freelance" class="portrait-mode-btn px-gutter-sm py-gutter-xs text-light-on-surface-variant rounded-sm font-label text-label-sm hover:text-light-on-surface">
+                    <span data-design-text-token="label-sm">Freelance</span>
+                  </button>
+                  <button type="button" data-portrait-mode="ai" class="portrait-mode-btn px-gutter-sm py-gutter-xs text-light-on-surface-variant rounded-sm font-label text-label-sm hover:text-light-on-surface">
+                    <span data-design-text-token="label-sm">AI Lab</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="portrait-stage" class="relative overflow-hidden rounded border border-light-outline-variant bg-light-surface-container-low aspect-[4/4]">
+                <img id="om-portrait-img" src="images/image_1.png" alt="Studio portrait of Om Patil, MERN Stack Developer" class="w-full h-full object-cover object-top transition-transform duration-surface-enter ease-surface-enter hover:scale-[1.02]">
+                <!-- Pixel Reconstruction Particle Layer (Desktop interactive, lightweight fallback on mobile) -->
+                <canvas id="portrait-particle-canvas" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+                <!-- Signature Interactive 3D Glass & Brushed-Metal Prism HUD -->
+                <div class="hidden md:flex items-center gap-gutter-xs absolute bottom-3 right-3 px-gutter-sm py-gutter-xs bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant rounded-md">
+                  <canvas id="hero-3d-prism" width="52" height="52" class="w-[52px] h-[52px] cursor-grab active:cursor-grabbing" aria-label="Interactive 3D glass and titanium prism"></canvas>
+                  <div class="flex flex-col pr-1">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">3D PRISM</span>
+                    <span data-design-text-token="label-sm" id="prism-axis-label" class="font-label text-label-sm text-light-secondary">DRAG / TILT</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Telemetry Readout -->
+              <div class="p-gutter-md glass-subsurface border border-light-outline-variant/80 rounded flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" id="portrait-role-title" class="font-label text-label-md text-light-primary">CURRENTLY: MERN STACK INTERN @ AROBIX AI</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">ONLINE</span>
+                </div>
+                <p data-design-text-token="body-md" id="portrait-role-desc" class="font-body text-body-md text-light-on-surface-variant">
+                  Shipping React interfaces, REST APIs, and AI/ML web integrations in production.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FEATURED PROJECTS -->
+      <section id="projects" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">SELECTED WORK // PRODUCTION BUILDS</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+              Featured Projects
+            </h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
+            Switch between Overview and Architecture on each flagship build to inspect the real-time and queue-backed engineering underneath.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xl">
+
+          <!-- Project 1: SkillSwap (7/5 Asymmetric Split) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg p-gutter-lg glass-surface border border-light-outline-variant/85 rounded-lg items-stretch">
+            <div class="lg:col-span-7 device-stage-3d flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">3D DEVICE STAGE · SKILLSWAP OS</span>
+                <div class="inline-flex gap-gutter-xs p-0.5 glass-subsurface border border-light-outline-variant/80 rounded" role="group" aria-label="SkillSwap display mode">
+                  <button type="button" data-demo-toggle="skillswap" data-demo-mode="showcase" class="demo-toggle-btn px-gutter-sm py-0.5 bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-sm">Showcase</button>
+                  <button type="button" data-demo-toggle="skillswap" data-demo-mode="reel" class="demo-toggle-btn px-gutter-sm py-0.5 text-light-on-surface-variant rounded-sm font-label text-label-sm hover:text-light-on-surface">Demo Reel</button>
+                </div>
+              </div>
+              <div class="device-frame-3d metallic-bezel p-2 rounded-lg border border-light-outline-variant/90 flex-1 flex flex-col">
+                <div class="flex items-center justify-between px-2 pb-1.5 text-light-on-surface-variant">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-light-primary/70" aria-hidden="true"></span>
+                    <span class="w-2 h-2 rounded-full bg-light-secondary/70" aria-hidden="true"></span>
+                    <span class="w-2 h-2 rounded-full bg-light-outline/50" aria-hidden="true"></span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">skillswap.ompatil.dev</span>
+                </div>
+                <div class="relative overflow-hidden rounded border border-light-outline-variant bg-light-surface-container-low aspect-video">
+                  <img id="skillswap-showcase-img" src="images/image_2.png" alt="SkillSwap real-time peer-to-peer learning platform interface" class="w-full h-full object-cover">
+                  <div id="skillswap-demo-reel" hidden class="w-full h-full bg-light-on-surface text-white p-gutter-md flex flex-col justify-between">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                      <span class="font-label text-label-sm text-emerald-400">● SOCKET.IO STREAM · 18ms LATENCY</span>
+                      <span class="font-label text-label-sm text-white/60">ROOM #REACT-MENTOR-04</span>
+                    </div>
+                    <div id="skillswap-reel-feed" class="flex flex-col gap-2 my-auto font-body text-body-md">
+                      <div class="p-2 rounded bg-white/10 border border-white/10 max-w-[85%]">
+                        <span class="font-label text-label-sm text-emerald-300">Om (Mentor):</span> Walk through useOptimistic + Socket.IO ack callbacks?
+                      </div>
+                      <div class="p-2 rounded bg-light-primary/40 border border-white/15 max-w-[85%] self-end">
+                        <span class="font-label text-label-sm text-red-200">Riya (Learner):</span> Yes! Presence state synced instantly on reconnect.
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                      <span id="skillswap-reel-status" class="font-label text-label-sm text-white/70">Typing indicator &amp; JWT handshake verified</span>
+                      <span class="font-label text-label-sm text-emerald-400">LIVE DEMO</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">REAL-TIME P2P LEARNING</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">WEBSOCKETS · MERN</span>
+                </div>
+
+                <h3 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">SkillSwap</h3>
+
+                <!-- Interactive Overview / Architecture Tabs -->
+                <div data-project-tabs="skillswap" class="flex flex-col gap-gutter-md">
+                  <div role="tablist" aria-label="SkillSwap inspection modes" class="inline-flex gap-gutter-xs p-gutter-xs glass-subsurface border border-light-outline-variant/80 rounded w-fit">
+                    <button role="tab" type="button" aria-selected="true" data-tab-target="skillswap-overview" class="proj-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-title text-label-lg">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">deployed_code</span>
+                      <span data-design-text-token="label-lg">Overview</span>
+                    </button>
+                    <button role="tab" type="button" aria-selected="false" data-tab-target="skillswap-arch" class="proj-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs text-light-on-surface-variant rounded-sm font-title text-label-lg hover:text-light-on-surface">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+                      <span data-design-text-token="label-lg">Architecture</span>
+                    </button>
+                  </div>
+
+                  <div id="skillswap-overview" role="tabpanel" class="flex flex-col gap-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      Peer-to-peer skill exchange platform where learners create profiles, discover matching mentors, send connection requests, and collaborate inside low-latency Socket.IO chat rooms with live typing indicators and online presence.
+                    </p>
+                  </div>
+
+                  <div id="skillswap-arch" role="tabpanel" hidden class="flex flex-col gap-gutter-sm p-gutter-md glass-subsurface border border-light-outline-variant/80 rounded">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+                      React.js Client → Express.js + JWT Auth → Socket.IO Rooms → MongoDB
+                    </p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                      Stateless JWT handshake authenticates WebSocket connections, syncing presence state and message persistence with zero polling overhead.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">React.js</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Node.js</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Express.js</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">MongoDB</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Socket.IO</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">JWT</span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+                <a href="https://github.com/om-patil-builds" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs font-title text-label-lg text-light-primary hover:underline">
+                  <span data-design-text-token="label-lg">Inspect Repository</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+                </a>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">REAL-TIME CHAT</span>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Project 2: GeoIntel (5/7 Reversed Asymmetric Split) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg p-gutter-lg glass-surface border border-light-outline-variant/85 rounded-lg items-stretch">
+            <div class="lg:col-span-5 flex flex-col justify-between gap-gutter-lg order-2 lg:order-1">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">LOCATION INTELLIGENCE</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">BULLMQ · REDIS</span>
+                </div>
+
+                <h3 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">GeoIntel</h3>
+
+                <!-- Interactive Overview / Architecture Tabs -->
+                <div data-project-tabs="geointel" class="flex flex-col gap-gutter-md">
+                  <div role="tablist" aria-label="GeoIntel inspection modes" class="inline-flex gap-gutter-xs p-gutter-xs glass-subsurface border border-light-outline-variant/80 rounded w-fit">
+                    <button role="tab" type="button" aria-selected="true" data-tab-target="geointel-overview" class="proj-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-title text-label-lg">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">deployed_code</span>
+                      <span data-design-text-token="label-lg">Overview</span>
+                    </button>
+                    <button role="tab" type="button" aria-selected="false" data-tab-target="geointel-arch" class="proj-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs text-light-on-surface-variant rounded-sm font-title text-label-lg hover:text-light-on-surface">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+                      <span data-design-text-token="label-lg">Architecture</span>
+                    </button>
+                  </div>
+
+                  <div id="geointel-overview" role="tabpanel" class="flex flex-col gap-gutter-sm">
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      Full-stack place data extraction platform enabling keyword, city, and radius business discovery via Google Places API—complete with deduplication, search history tracking, interactive map visualization, and CSV/Excel exports.
+                    </p>
+                  </div>
+
+                  <div id="geointel-arch" role="tabpanel" hidden class="flex flex-col gap-gutter-sm p-gutter-md glass-subsurface border border-light-outline-variant/80 rounded">
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+                      React Map UI → Express REST API → BullMQ + Redis Workers → MongoDB
+                    </p>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                      Offloads large-scale Google Places extraction and validation into asynchronous Redis-backed worker queues, keeping API responses instant.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">React.js</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">BullMQ</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Redis</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Google Places API</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">MongoDB</span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+                <a href="https://github.com/om-patil-builds" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs font-title text-label-lg text-light-primary hover:underline">
+                  <span data-design-text-token="label-lg">Inspect Repository</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+                </a>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">DATA PIPELINE</span>
+              </footer>
+            </div>
+
+            <div class="lg:col-span-7 device-stage-3d flex flex-col gap-gutter-sm order-1 lg:order-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">3D DEVICE STAGE · GEOINTEL ENGINE</span>
+                <div class="inline-flex gap-gutter-xs p-0.5 glass-subsurface border border-light-outline-variant/80 rounded" role="group" aria-label="GeoIntel display mode">
+                  <button type="button" data-demo-toggle="geointel" data-demo-mode="showcase" class="demo-toggle-btn px-gutter-sm py-0.5 bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-sm">Showcase</button>
+                  <button type="button" data-demo-toggle="geointel" data-demo-mode="reel" class="demo-toggle-btn px-gutter-sm py-0.5 text-light-on-surface-variant rounded-sm font-label text-label-sm hover:text-light-on-surface">Demo Reel</button>
+                </div>
+              </div>
+              <div class="device-frame-3d metallic-bezel p-2 rounded-lg border border-light-outline-variant/90 flex-1 flex flex-col">
+                <div class="flex items-center justify-between px-2 pb-1.5 text-light-on-surface-variant">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-light-secondary/70" aria-hidden="true"></span>
+                    <span class="w-2 h-2 rounded-full bg-light-primary/70" aria-hidden="true"></span>
+                    <span class="w-2 h-2 rounded-full bg-light-outline/50" aria-hidden="true"></span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">geointel.ompatil.dev</span>
+                </div>
+                <div class="relative overflow-hidden rounded border border-light-outline-variant bg-light-surface-container-low aspect-video">
+                  <img id="geointel-showcase-img" src="images/image_3.png" alt="GeoIntel location intelligence and map analytics dashboard" class="w-full h-full object-cover">
+                  <div id="geointel-demo-reel" hidden class="w-full h-full bg-light-on-surface text-white p-gutter-md flex flex-col justify-between">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                      <span class="font-label text-label-sm text-teal-300">● BULLMQ + REDIS QUEUE · 4 WORKERS</span>
+                      <span class="font-label text-label-sm text-white/60">RADIUS: 15KM NASHIK</span>
+                    </div>
+                    <div id="geointel-reel-feed" class="grid grid-cols-2 gap-2 my-auto font-label text-label-sm">
+                      <div class="p-2 rounded bg-white/10 border border-white/10">
+                        <div class="text-teal-300">JOB #8421 · PLACES</div>
+                        <div class="text-white/80 mt-1">142 venues extracted</div>
+                      </div>
+                      <div class="p-2 rounded bg-white/10 border border-white/10">
+                        <div class="text-red-300">DEDUPE · MONGODB</div>
+                        <div class="text-white/80 mt-1">98.4% unique records</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                      <span id="geointel-reel-status" class="font-label text-label-sm text-white/70">CSV/Excel export pipeline ready</span>
+                      <span class="font-label text-label-sm text-teal-300">LIVE DEMO</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ABOUT ME -->
+      <section id="about" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">ABOUT ME // MINDSET</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+              Built in Nashik. Engineered for the 2027 web.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Currently pursuing my B.E. in Computer Engineering (2023–2027) while shipping production MERN applications and AI integrations.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface text-pretty">
+              I care about the intersection of clean architectural backends and tactile, responsive frontends. Whether I am wiring a Socket.IO presence layer, designing a BullMQ worker queue, or integrating AI/ML capabilities into a React workflow, I build software that feels immediate and intentional.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <div class="p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">speed</span>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Real-Time First</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">WebSockets, live typing states, and optimistic UI updates.</p>
+              </div>
+              <div class="p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-md text-light-secondary" aria-hidden="true">layers</span>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Queue Scale</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">Redis &amp; BullMQ workers for heavy API extraction jobs.</p>
+              </div>
+              <div class="p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">auto_awesome</span>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">AI-Ready Craft</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Practical AI/ML feature integration inside modern web apps.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TECHNICAL EXPERTISE (Immersive Skills & Tech Stack Matrix) -->
+      <section id="expertise" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">TECHNICAL EXPERTISE // INTERACTIVE MATRIX</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+              Skills &amp; Tech Stack Matrix
+            </h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
+            Filter by engineering layer or select any technology cell to inspect production proof, architecture role, and paired tools.
+          </p>
+        </div>
+
+        <!-- Domain Filter Tabs & Ecosystem View Switcher -->
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div role="tablist" aria-label="Tech stack matrix domains" class="inline-flex flex-wrap gap-gutter-xs p-gutter-xs glass-subsurface border border-light-outline-variant/80 rounded-md w-fit">
+              <button role="tab" type="button" aria-selected="true" data-matrix-filter="all" class="matrix-filter-btn px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded font-title text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">All Stack (16)</span>
+              </button>
+              <button role="tab" type="button" aria-selected="false" data-matrix-filter="frontend" class="matrix-filter-btn px-gutter-md py-gutter-sm text-light-on-surface-variant rounded font-title text-label-lg transition-colors duration-state-change hover:text-light-on-surface">
+                <span data-design-text-token="label-lg">Frontend</span>
+              </button>
+              <button role="tab" type="button" aria-selected="false" data-matrix-filter="backend" class="matrix-filter-btn px-gutter-md py-gutter-sm text-light-on-surface-variant rounded font-title text-label-lg transition-colors duration-state-change hover:text-light-on-surface">
+                <span data-design-text-token="label-lg">Backend &amp; Real-Time</span>
+              </button>
+              <button role="tab" type="button" aria-selected="false" data-matrix-filter="data" class="matrix-filter-btn px-gutter-md py-gutter-sm text-light-on-surface-variant rounded font-title text-label-lg transition-colors duration-state-change hover:text-light-on-surface">
+                <span data-design-text-token="label-lg">Databases &amp; Queues</span>
+              </button>
+              <button role="tab" type="button" aria-selected="false" data-matrix-filter="aiops" class="matrix-filter-btn px-gutter-md py-gutter-sm text-light-on-surface-variant rounded font-title text-label-lg transition-colors duration-state-change hover:text-light-on-surface">
+                <span data-design-text-token="label-lg">AI &amp; DevOps</span>
+              </button>
+            </div>
+
+            <div class="inline-flex gap-gutter-xs p-gutter-xs glass-subsurface border border-light-outline-variant/80 rounded-md" role="group" aria-label="Expertise visualization mode">
+              <button type="button" data-eco-view="grid" class="eco-view-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded font-label text-label-md">Matrix Grid</button>
+              <button type="button" data-eco-view="ecosystem" class="eco-view-btn px-gutter-md py-gutter-xs text-light-on-surface-variant rounded font-label text-label-md hover:text-light-on-surface">Ecosystem Map</button>
+            </div>
+          </div>
+
+          <!-- Matrix Grid / Ecosystem + Live Inspector Dock -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+            <!-- Left 8 cols: Interactive Skill Cells OR Interactive Technology Ecosystem -->
+            <div class="lg:col-span-8 flex flex-col">
+              <div id="tech-ecosystem-map" hidden class="p-gutter-lg glass-surface border border-light-outline-variant/85 rounded-lg flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">INTERACTIVE TECHNOLOGY ECOSYSTEM · CLICK ANY NODE</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">LIVE DEPENDENCY GRAPH</span>
+                </div>
+                <svg id="ecosystem-svg" viewBox="0 0 760 380" class="w-full h-auto rounded border border-light-outline-variant/70 bg-light-surface-container-low/60" role="img" aria-label="Interactive technology ecosystem graph">
+                  <g id="eco-links" stroke="#E4BEB9" stroke-width="1.5"></g>
+                  <g id="eco-nodes"></g>
+                </svg>
+              </div>
+              <div id="tech-matrix-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-gutter-sm">
+              <button type="button" data-domain="frontend" data-skill="react" class="matrix-cell text-left p-gutter-md bg-light-surface-container-low border border-light-primary rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">FRONTEND</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">React.js</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">CORE STACK</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="backend" data-skill="node" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">BACKEND</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Node.js</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">CORE STACK</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="backend" data-skill="express" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">BACKEND</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Express.js</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">REST &amp; MVC</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="data" data-skill="mongodb" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">DATA</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">MongoDB</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">CORE STACK</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="backend" data-skill="socketio" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">REAL-TIME</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Socket.IO</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">WEBSOCKETS</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="data" data-skill="bullmq" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">QUEUES</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">BullMQ</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ASYNC JOBS</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="data" data-skill="redis" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">CACHE</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Redis</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">IN-MEMORY</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="frontend" data-skill="tailwind" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">FRONTEND</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">TailwindCSS</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">UI SYSTEMS</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="aiops" data-skill="aiml" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">AI / ML</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">AI Web APIs</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">AROBIX AI</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="frontend" data-skill="javascript" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">LANGUAGE</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">JavaScript</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ES2026</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="backend" data-skill="jwt" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">SECURITY</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">JWT Auth</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">RBAC &amp; TOKENS</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="data" data-skill="mysql" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">SQL</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">MySQL</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">RELATIONAL</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="aiops" data-skill="docker" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">DEVOPS</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Docker</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">CONTAINERS</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="aiops" data-skill="places" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">GEO API</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Places API</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">GEOINTEL</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="frontend" data-skill="htmlcss" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">WEB CORE</span>
+                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">HTML5 / CSS3</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">SEMANTIC &amp; SEO</span>
+                </div>
+              </button>
+
+              <button type="button" data-domain="aiops" data-skill="git" class="matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">WORKFLOW</span>
+                  <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Git &amp; Postman</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">CI &amp; TESTING</span>
+                </div>
+              </button>
+            </div>
+            </div>
+
+            <!-- Right 4 cols: Live Stack Inspector Panel -->
+            <aside aria-live="polite" class="lg:col-span-4 p-gutter-lg glass-surface border border-light-outline-variant/85 rounded-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+                <span data-design-text-token="label-sm" id="inspector-domain" class="font-label text-label-sm text-light-primary">FRONTEND · CORE STACK</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">INSPECTOR</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" id="inspector-title" class="font-headline text-headline-md text-light-on-surface">React.js</h3>
+                <p data-design-text-token="body-md" id="inspector-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Architecting modular, component-driven interfaces with optimistic state updates, custom hooks, and responsive grid systems.
+                </p>
+              </div>
+
+              <div class="p-gutter-md glass-subsurface border border-light-outline-variant/80 rounded flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">SHIPPED PROOF</span>
+                <span data-design-text-token="label-md" id="inspector-proof" class="font-label text-label-md text-light-on-surface">SkillSwap · GeoIntel · Arobix AI</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">PAIRED WITH</span>
+                <div id="inspector-paired" class="flex flex-wrap gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">TailwindCSS</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Axios</span>
+                  <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">Socket.IO</span>
+                </div>
+              </div>
+            </aside>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERIENCE & ACHIEVEMENTS -->
+      <section id="experience" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-sm mb-gutter-xl">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">EXPERIENCE &amp; EDUCATION</span>
+          <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
+            Track Record &amp; Milestones
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Exp 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">CURRENT · REMOTE</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">ACTIVE</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">MERN Stack Intern</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Arobix AI Pvt Ltd · Nashik</p>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Developing full-stack React.js, Node.js, Express.js, and MongoDB features, integrating REST APIs, and embedding AI/ML technologies into web products.
+              </p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant pt-gutter-md border-t border-light-outline-variant">React · Node · AI/ML · Git</span>
+          </article>
+
+          <!-- Exp 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">01/2026 – 02/2026 · ONSITE</span>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">MERN Stack Intern</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">SoftCrowd Technologies · Nashik</p>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Completed an intensive onsite MERN Stack internship collaborating on team-based full-stack web applications using MongoDB, Express.js, React.js, and Node.js.
+              </p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant pt-gutter-md border-t border-light-outline-variant">MERN · Team Delivery</span>
+          </article>
+
+          <!-- Education -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg bg-light-surface-container-low border border-light-outline-variant rounded-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">2023 – 2027 · EDUCATION</span>
+                <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">B.E. Computer Engineering</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">SVIT, Chincholi, Nashik</p>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Pursuing Bachelor of Engineering in Computer Engineering with focus on distributed web systems, databases, and software architecture.
+              </p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant pt-gutter-md border-t border-light-outline-variant">Class of 2027</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- CURRENTLY EXPLORING -->
+      <section id="exploring" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">2027 R&amp;D LAB // CURRENTLY EXPLORING</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface">
+              What&#39;s Next on My Bench
+            </h2>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">ACTIVE EXPERIMENTS</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <div class="p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">AI INTERFACES</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Streaming Agentic UIs</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Designing low-latency React interfaces that stream AI tool-calls and structured outputs cleanly.
+            </p>
+          </div>
+          <div class="p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">DISTRIBUTED SYSTEMS</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Resilient Queue Pipelines</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">
+                  Scaling BullMQ, Redis Streams, and rate-limited third-party API orchestrations for data-heavy apps.
+                </p>
+          </div>
+          <div class="p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">INFRASTRUCTURE</span>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Dockerized MERN Stacks</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Standardizing multi-container Node, MongoDB, and Redis setups for reproducible deployments.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEVELOPER PLAYGROUND (Interactive Architecture & API Sandbox) -->
+      <section id="playground" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section border-b border-light-outline-variant">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">DEVELOPER PLAYGROUND // LIVE SANDBOX</span>
+            <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+              Test the Engineering Underneath
+            </h2>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
+            Run live simulated requests against Om&#39;s core production patterns—WebSocket handshakes, BullMQ Redis queues, and AI streaming endpoints.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg glass-surface border border-light-outline-variant/85 rounded-lg p-gutter-lg">
+          <div class="lg:col-span-5 flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">SELECT SIMULATION PRESET</span>
+              <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Playground simulation presets">
+                <button type="button" data-pg-preset="ws" class="pg-preset-btn text-left p-gutter-md glass-subsurface border border-light-primary rounded-md flex items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">SkillSwap Socket.IO Handshake</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">JWT Auth → Room Join → Presence Sync</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">WS</span>
+                </button>
+                <button type="button" data-pg-preset="bullmq" class="pg-preset-btn text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex items-center justify-between gap-gutter-sm hover:border-light-primary">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">GeoIntel BullMQ + Redis Queue</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Places API → Worker Dedupe → MongoDB</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">QUEUE</span>
+                </button>
+                <button type="button" data-pg-preset="ai" class="pg-preset-btn text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex items-center justify-between gap-gutter-sm hover:border-light-primary">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Arobix AI Streaming Pipeline</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">React Client → Express SSE → ML Inference</span>
+                  </div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">AI/ML</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm">
+              <button type="button" id="pg-run-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-light-primary text-light-on-primary rounded-md font-title text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg">Run Simulation</span>
+              </button>
+              <span data-design-text-token="label-sm" id="pg-latency" class="font-label text-label-sm text-light-secondary">READY · 18ms EST</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-light-on-surface text-white rounded-md border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md min-h-[260px]">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span class="font-label text-label-sm text-white/70" id="pg-endpoint">WSS // api.skillswap.dev/socket.io/?EIO=4</span>
+              <span class="font-label text-label-sm text-emerald-400" id="pg-status">200 OK · IDLE</span>
+            </div>
+            <pre id="pg-output" class="font-label text-label-sm text-white/90 whitespace-pre-wrap leading-relaxed overflow-x-auto my-auto">{
+  &#34;event&#34;: &#34;connection:ready&#34;,
+  &#34;auth&#34;: &#34;JWT_BEARER_VERIFIED&#34;,
+  &#34;room&#34;: &#34;react-architecture-04&#34;,
+  &#34;presence&#34;: [&#34;om_patil&#34;, &#34;mentor_pool&#34;],
+  &#34;ackLatencyMs&#34;: 18
+}</pre>
+            <div class="flex items-center justify-between border-t border-white/10 pt-2">
+              <span class="font-label text-label-sm text-white/60">SANDBOX RUNTIME · ZERO-DEPENDENCY</span>
+              <span class="font-label text-label-sm text-white/80">⌘K TO JUMP</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT & SOCIAL LINKS -->
+      <section id="contact" class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl p-gutter-xl glass-surface border border-light-outline-variant/85 rounded-lg">
+          <div class="lg:col-span-6 flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">CONTACT // OPEN FOR OPPORTUNITIES</span>
+              <h2 data-design-text-token="display-md" class="font-headline text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+                Let&#39;s build something fast and unforgettable.
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Available for freelance MERN builds, full-stack product engineering, and 2027 software developer roles.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-gutter-sm">
+              <a href="https://github.com/om-patil-builds" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm glass-subsurface border border-light-outline-variant/80 rounded-md font-title text-label-lg text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">GitHub</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+              </a>
+              <a href="https://www.linkedin.com/in/om-patil-6500ab31a" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm glass-subsurface border border-light-outline-variant/80 rounded-md font-title text-label-lg text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">LinkedIn</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_outward</span>
+              </a>
+              <button type="button" id="copy-email-footer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm glass-subsurface border border-light-outline-variant/80 rounded-md font-title text-label-lg text-light-on-surface hover:border-light-secondary hover:text-light-secondary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">mail</span>
+                <span data-design-text-token="label-lg" id="copy-email-footer-text">Copy ompatil0993@gmail.com</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Inquiry Composer -->
+          <div class="lg:col-span-6 p-gutter-lg glass-subsurface border border-light-outline-variant/80 rounded-md flex flex-col gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">QUICK INQUIRY</span>
+            <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Inquiry topic">
+              <button type="button" class="inquiry-topic-btn px-gutter-md py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border border-light-secondary rounded-full font-label text-label-md" data-topic="Full-Stack MVP">
+                <span data-design-text-token="label-md">Full-Stack MVP</span>
+              </button>
+              <button type="button" class="inquiry-topic-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-full font-label text-label-md hover:border-light-primary" data-topic="2027 Engineering Role">
+                <span data-design-text-token="label-md">2027 Engineering Role</span>
+              </button>
+              <button type="button" class="inquiry-topic-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-full font-label text-label-md hover:border-light-primary" data-topic="API &amp; Backend Architecture">
+                <span data-design-text-token="label-md">API &amp; Architecture</span>
+              </button>
+            </div>
+
+            <form id="contact-form" class="flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">YOUR NAME</span>
+                  <input type="text" required placeholder="Alex Rivera" class="px-gutter-md py-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">EMAIL ADDRESS</span>
+                  <input type="email" required placeholder="alex@company.com" class="px-gutter-md py-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+                </label>
+              </div>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">PROJECT BRIEF OR ROLE DETAILS</span>
+                <textarea rows="3" required placeholder="Tell me about what we&#39;re building..." class="px-gutter-md py-gutter-sm bg-light-surface-container-lowest border border-light-outline-variant rounded font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0"></textarea>
+              </label>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="label-sm" id="form-status" class="font-label text-label-sm text-light-secondary">Topic: Full-Stack MVP</span>
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-light-primary text-light-on-primary rounded-md font-title text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+                  <span data-design-text-token="label-lg">Send Inquiry</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-light-outline-variant/80 glass-subsurface">
+      <div class="max-w-[1320px] mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">© 2027 OM PATIL · NASHIK, MAHARASHTRA</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">+91 76661 26076 · ompatil0993@gmail.com</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // 1. Portrait Mode Switcher
+      const portraitData = {
+        builder: {
+          title: 'CURRENTLY: MERN STACK INTERN @ AROBIX AI',
+          desc: 'Shipping React interfaces, REST APIs, and AI/ML web integrations in production.'
+        },
+        freelance: {
+          title: 'FREELANCE: FULL-STACK MVPS & APIS',
+          desc: 'Partnering with founders to build real-time Socket.IO & BullMQ-powered web products.'
+        },
+        ai: {
+          title: '2027 LAB: AGENTIC WEB & REDIS PIPELINES',
+          desc: 'Exploring streaming LLM UIs, Redis Streams, and Dockerized MERN microservices.'
+        }
+      };
+
+      const portraitBtns = document.querySelectorAll('.portrait-mode-btn');
+      const roleTitle = document.getElementById('portrait-role-title');
+      const roleDesc = document.getElementById('portrait-role-desc');
+
+      portraitBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const mode = btn.getAttribute('data-portrait-mode');
+          portraitBtns.forEach(function (b) {
+            b.className = 'portrait-mode-btn px-gutter-sm py-gutter-xs text-light-on-surface-variant rounded-sm font-label text-label-sm hover:text-light-on-surface';
+          });
+          btn.className = 'portrait-mode-btn px-gutter-sm py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-sm';
+          if (portraitData[mode]) {
+            roleTitle.textContent = portraitData[mode].title;
+            roleDesc.textContent = portraitData[mode].desc;
+          }
+        });
+      });
+
+      // 2. Project Overview / Architecture Tabs
+      document.querySelectorAll('[data-project-tabs]').forEach(function (group) {
+        const buttons = group.querySelectorAll('.proj-tab-btn');
+        const panels = group.querySelectorAll('[role="tabpanel"]');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetId = btn.getAttribute('data-tab-target');
+            buttons.forEach(function (b) {
+              b.setAttribute('aria-selected', 'false');
+              b.className = 'proj-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs text-light-on-surface-variant rounded-sm font-title text-label-lg hover:text-light-on-surface';
+            });
+            btn.setAttribute('aria-selected', 'true');
+            btn.className = 'proj-tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-title text-label-lg';
+            panels.forEach(function (panel) {
+              if (panel.id === targetId) {
+                panel.removeAttribute('hidden');
+              } else {
+                panel.setAttribute('hidden', '');
+              }
+            });
+          });
+        });
+      });
+
+      // 3. Immersive Skills & Tech Stack Matrix
+      const skillDetails = {
+        react: { domain: 'FRONTEND · CORE STACK', title: 'React.js', desc: 'Architecting modular, component-driven interfaces with optimistic state updates, custom hooks, and responsive grid systems.', proof: 'SkillSwap · GeoIntel · Arobix AI', paired: ['TailwindCSS', 'Axios', 'Socket.IO'] },
+        node: { domain: 'BACKEND · CORE STACK', title: 'Node.js', desc: 'Building event-driven server runtimes, asynchronous REST services, and scalable worker processes.', proof: 'SkillSwap · GeoIntel · SoftCrowd', paired: ['Express.js', 'BullMQ', 'MongoDB'] },
+        express: { domain: 'BACKEND · REST & MVC', title: 'Express.js', desc: 'Structuring clean MVC REST APIs with middleware pipelines, validation, and role-based JWT security.', proof: 'SkillSwap · GeoIntel · Arobix AI', paired: ['Node.js', 'JWT Auth', 'Postman'] },
+        mongodb: { domain: 'DATA · CORE STACK', title: 'MongoDB', desc: 'Designing flexible document schemas, aggregation pipelines, and indexed collections for fast reads.', proof: 'SkillSwap · GeoIntel · Internships', paired: ['Express.js', 'Node.js', 'Redis'] },
+        socketio: { domain: 'REAL-TIME · WEBSOCKETS', title: 'Socket.IO', desc: 'Powering low-latency bi-directional chat rooms, typing indicators, and live online/offline presence.', proof: 'SkillSwap Real-Time Chat', paired: ['React.js', 'JWT Auth', 'Node.js'] },
+        bullmq: { domain: 'QUEUES · ASYNC JOBS', title: 'BullMQ', desc: 'Orchestrating background job queues, retries, and rate-limited API extraction pipelines at scale.', proof: 'GeoIntel Place Extraction', paired: ['Redis', 'Node.js', 'Places API'] },
+        redis: { domain: 'CACHE · IN-MEMORY', title: 'Redis', desc: 'Backing BullMQ worker queues and accelerating frequent lookups with low-latency in-memory storage.', proof: 'GeoIntel Queue Pipeline', paired: ['BullMQ', 'Node.js', 'Docker'] },
+        tailwind: { domain: 'FRONTEND · UI SYSTEMS', title: 'TailwindCSS', desc: 'Shipping consistent token-driven design systems and responsive mobile-first layouts rapidly.', proof: 'Portfolio 2027 · Arobix AI', paired: ['React.js', 'HTML5 / CSS3', 'Responsive'] },
+        aiml: { domain: 'AI / ML · AROBIX AI', title: 'AI Web APIs', desc: 'Integrating AI/ML models and intelligent automation features directly into production MERN web apps.', proof: 'Arobix AI Pvt Ltd (Current)', paired: ['React.js', 'Node.js', 'REST APIs'] },
+        javascript: { domain: 'LANGUAGE · ES2026', title: 'JavaScript', desc: 'Writing clean, async-first full-stack JavaScript across browser state machines and Node.js services.', proof: 'All MERN & Freelance Builds', paired: ['React.js', 'Node.js', 'Axios'] },
+        jwt: { domain: 'SECURITY · RBAC & TOKENS', title: 'JWT Auth', desc: 'Implementing stateless token authentication, protected routes, and secure WebSocket handshakes.', proof: 'SkillSwap · GeoIntel', paired: ['Express.js', 'Socket.IO', 'MongoDB'] },
+        mysql: { domain: 'SQL · RELATIONAL', title: 'MySQL', desc: 'Modeling normalized relational tables, joins, and transactional queries for structured data workloads.', proof: 'SVIT Engineering · Backend Apps', paired: ['Node.js', 'Express.js', 'OOPs'] },
+        docker: { domain: 'DEVOPS · CONTAINERS', title: 'Docker', desc: 'Containerizing MERN services, Redis queues, and MongoDB instances for reproducible deployments.', proof: 'GeoIntel · 2027 R&D Lab', paired: ['Node.js', 'Redis', 'Git & GitHub'] },
+        places: { domain: 'GEO API · GEOINTEL', title: 'Google Places API', desc: 'Extracting, validating, and deduplicating radius-based business intelligence with interactive map views.', proof: 'GeoIntel Platform', paired: ['BullMQ', 'Redis', 'React.js'] },
+        htmlcss: { domain: 'WEB CORE · SEMANTIC & SEO', title: 'HTML5 / CSS3', desc: 'Crafting accessible, semantic markup and SEO-optimized responsive layouts across viewports.', proof: 'All Web Projects', paired: ['TailwindCSS', 'JavaScript', 'React.js'] },
+        git: { domain: 'WORKFLOW · CI & TESTING', title: 'Git & Postman', desc: 'Managing team-based branching workflows on GitHub and validating API contracts in Postman.', proof: 'Arobix AI · SoftCrowd Tech', paired: ['Express.js', 'Docker', 'Node.js'] }
+      };
+
+      const filterBtns = document.querySelectorAll('.matrix-filter-btn');
+      const matrixCells = document.querySelectorAll('.matrix-cell');
+      const inspDomain = document.getElementById('inspector-domain');
+      const inspTitle = document.getElementById('inspector-title');
+      const inspDesc = document.getElementById('inspector-desc');
+      const inspProof = document.getElementById('inspector-proof');
+      const inspPaired = document.getElementById('inspector-paired');
+
+      function selectSkillCell(cell) {
+        const key = cell.getAttribute('data-skill');
+        matrixCells.forEach(function (c) {
+          c.className = 'matrix-cell text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary';
+        });
+        cell.className = 'matrix-cell text-left p-gutter-md bg-light-surface-container-low border border-light-primary rounded-md flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:border-light-primary';
+        const data = skillDetails[key];
+        if (data && inspDomain && inspTitle && inspDesc && inspProof && inspPaired) {
+          inspDomain.textContent = data.domain;
+          inspTitle.textContent = data.title;
+          inspDesc.textContent = data.desc;
+          inspProof.textContent = data.proof;
+          inspPaired.innerHTML = data.paired.map(function (p) {
+            return '<span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface">' + p + '</span>';
+          }).join('');
+        }
+      }
+
+      matrixCells.forEach(function (cell) {
+        cell.addEventListener('click', function () {
+          selectSkillCell(cell);
+        });
+      });
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const domain = btn.getAttribute('data-matrix-filter');
+          filterBtns.forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.className = 'matrix-filter-btn px-gutter-md py-gutter-sm text-light-on-surface-variant rounded font-title text-label-lg transition-colors duration-state-change hover:text-light-on-surface';
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'matrix-filter-btn px-gutter-md py-gutter-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded font-title text-label-lg transition-colors duration-state-change';
+
+          let firstVisible = null;
+          matrixCells.forEach(function (cell) {
+            const cellDomain = cell.getAttribute('data-domain');
+            if (domain === 'all' || cellDomain === domain) {
+              cell.removeAttribute('hidden');
+              if (!firstVisible) firstVisible = cell;
+            } else {
+              cell.setAttribute('hidden', '');
+            }
+          });
+          if (firstVisible) selectSkillCell(firstVisible);
+        });
+      });
+
+      // 4. Copy Email Micro-interactions
+      function setupCopy(btnId, textId, defaultText) {
+        const btn = document.getElementById(btnId);
+        const label = document.getElementById(textId);
+        if (!btn || !label) return;
+        btn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('ompatil0993@gmail.com').catch(function () {});
+          }
+          label.textContent = 'Copied to clipboard';
+          setTimeout(function () {
+            label.textContent = defaultText;
+          }, 1800);
+        });
+      }
+      setupCopy('copy-email-hero', 'copy-email-hero-text', 'ompatil0993@gmail.com');
+      setupCopy('copy-email-footer', 'copy-email-footer-text', 'Copy ompatil0993@gmail.com');
+
+      // 5. Inquiry Topic Chips & Form
+      const topicBtns = document.querySelectorAll('.inquiry-topic-btn');
+      const formStatus = document.getElementById('form-status');
+      let selectedTopic = 'Full-Stack MVP';
+
+      topicBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedTopic = btn.getAttribute('data-topic') || 'Full-Stack MVP';
+          topicBtns.forEach(function (b) {
+            b.className = 'inquiry-topic-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-full font-label text-label-md hover:border-light-primary';
+          });
+          btn.className = 'inquiry-topic-btn px-gutter-md py-gutter-xs bg-light-secondary-container text-light-on-secondary-container border border-light-secondary rounded-full font-label text-label-md';
+          if (formStatus) {
+            formStatus.textContent = 'Topic: ' + selectedTopic;
+          }
+        });
+      });
+
+      const contactForm = document.getElementById('contact-form');
+      if (contactForm) {
+        contactForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (formStatus) {
+            formStatus.textContent = 'Inquiry queued for ' + selectedTopic + ' — Om will reply shortly.';
+          }
+          contactForm.reset();
+        });
+      }
+
+      // 6. Scroll Storytelling Progress & Active Nav Spy
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const spyLinks = document.querySelectorAll('.nav-spy-link');
+      const sections = ['projects', 'about', 'expertise', 'experience', 'exploring'].map(function (id) {
+        return document.getElementById(id);
+      }).filter(Boolean);
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (progressBar && docHeight > 0) {
+          progressBar.style.width = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)).toFixed(1) + '%';
+        }
+        let currentId = '';
+        sections.forEach(function (sec) {
+          if (sec.getBoundingClientRect().top <= 180) currentId = sec.id;
+        });
+        spyLinks.forEach(function (link) {
+          const href = link.getAttribute('href');
+          if (href === '#' + currentId) {
+            link.classList.add('text-light-primary');
+            link.classList.remove('text-light-on-surface-variant');
+          } else {
+            link.classList.remove('text-light-primary');
+            link.classList.add('text-light-on-surface-variant');
+          }
+        });
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      // 7. Signature Interactive 3D Glass & Titanium Prism (Desktop)
+      const prismCanvas = document.getElementById('hero-3d-prism');
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prismCanvas && prismCanvas.getContext && window.innerWidth >= 768) {
+        const pCtx = prismCanvas.getContext('2d');
+        const verts = [
+          [0, -1.25, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, 1.25, 0]
+        ];
+        const faces = [
+          [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1],
+          [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]
+        ];
+        let rotX = 0.42, rotY = 0.65, dragging = false, lastX = 0, lastY = 0;
+
+        prismCanvas.addEventListener('pointerdown', function (e) {
+          dragging = true; lastX = e.clientX; lastY = e.clientY;
+        });
+        window.addEventListener('pointerup', function () { dragging = false; });
+        window.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          rotY += (e.clientX - lastX) * 0.015;
+          rotX += (e.clientY - lastY) * 0.015;
+          lastX = e.clientX; lastY = e.clientY;
+        });
+
+        function renderPrism() {
+          if (!dragging && !reducedMotion) rotY += 0.012;
+          pCtx.clearRect(0, 0, 52, 52);
+          const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+          const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+          const proj = verts.map(function (v) {
+            const x1 = v[0] * cosY - v[2] * sinY;
+            const z1 = v[0] * sinY + v[2] * cosY;
+            const y2 = v[1] * cosX - z1 * sinX;
+            const z2 = v[1] * sinX + z1 * cosX;
+            const scale = 18 / (3.4 - z2 * 0.5);
+            return { x: 26 + x1 * scale, y: 26 + y2 * scale, z: z2 };
+          });
+
+          const sorted = faces.map(function (f, idx) {
+            const avgZ = (proj[f[0]].z + proj[f[1]].z + proj[f[2]].z) / 3;
+            return { f: f, z: avgZ, idx: idx };
+          }).sort(function (a, b) { return a.z - b.z; });
+
+          sorted.forEach(function (item) {
+            const p0 = proj[item.f[0]], p1 = proj[item.f[1]], p2 = proj[item.f[2]];
+            pCtx.beginPath();
+            pCtx.moveTo(p0.x, p0.y);
+            pCtx.lineTo(p1.x, p1.y);
+            pCtx.lineTo(p2.x, p2.y);
+            pCtx.closePath();
+            const isCrimson = item.idx % 2 === 0;
+            pCtx.fillStyle = isCrimson ? 'rgba(147, 0, 11, 0.18)' : 'rgba(0, 106, 99, 0.18)';
+            pCtx.fill();
+            pCtx.strokeStyle = isCrimson ? 'rgba(147, 0, 11, 0.72)' : 'rgba(27, 27, 30, 0.55)';
+            pCtx.lineWidth = 1;
+            pCtx.stroke();
+          });
+
+          if (!reducedMotion) requestAnimationFrame(renderPrism);
+        }
+        renderPrism();
+      }
+
+      // 8. Portrait Pixel Reconstruction & Particle Effect (Desktop)
+      const partCanvas = document.getElementById('portrait-particle-canvas');
+      const reconBtn = document.getElementById('portrait-reconstruct-btn');
+      const portraitStage = document.getElementById('portrait-stage');
+      if (partCanvas && partCanvas.getContext && portraitStage && !reducedMotion && window.innerWidth >= 768) {
+        const ctx = partCanvas.getContext('2d');
+        let particles = [];
+        let animProgress = 1;
+
+        function spawnReconstructionWave() {
+          const w = portraitStage.clientWidth || 400;
+          const h = portraitStage.clientHeight || 400;
+          partCanvas.width = w;
+          partCanvas.height = h;
+          particles = [];
+          const step = 18;
+          for (let y = 10; y < h; y += step) {
+            for (let x = 10; x < w; x += step) {
+              particles.push({
+                tx: x, ty: y,
+                sx: x + (Math.random() - 0.5) * 90,
+                sy: y + (Math.random() - 0.5) * 90,
+                accent: (x + y) % 3 === 0 ? '#93000B' : '#006A63'
+              });
+            }
+          }
+          animProgress = 0;
+          requestAnimationFrame(stepParticles);
+        }
+
+        function stepParticles() {
+          animProgress = Math.min(1, animProgress + 0.045);
+          ctx.clearRect(0, 0, partCanvas.width, partCanvas.height);
+          if (animProgress < 1) {
+            const ease = 1 - Math.pow(1 - animProgress, 3);
+            const alpha = (1 - ease) * 0.85;
+            particles.forEach(function (p) {
+              const cx = p.sx + (p.tx - p.sx) * ease;
+              const cy = p.sy + (p.ty - p.sy) * ease;
+              ctx.fillStyle = p.accent;
+              ctx.globalAlpha = alpha;
+              ctx.fillRect(cx, cy, 3, 3);
+            });
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(stepParticles);
+          }
+        }
+
+        if (reconBtn) reconBtn.addEventListener('click', spawnReconstructionWave);
+        portraitBtns.forEach(function (b) { b.addEventListener('click', spawnReconstructionWave); });
+      }
+
+      // 9. 3D Device Mockup Showcase / Live Demo Reel Toggle
+      document.querySelectorAll('.demo-toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const proj = btn.getAttribute('data-demo-toggle');
+          const mode = btn.getAttribute('data-demo-mode');
+          document.querySelectorAll('[data-demo-toggle="' + proj + '"]').forEach(function (b) {
+            b.className = 'demo-toggle-btn px-gutter-sm py-0.5 text-light-on-surface-variant rounded-sm font-label text-label-sm hover:text-light-on-surface';
+          });
+          btn.className = 'demo-toggle-btn px-gutter-sm py-0.5 bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded-sm font-label text-label-sm';
+
+          const imgEl = document.getElementById(proj + '-showcase-img');
+          const reelEl = document.getElementById(proj + '-demo-reel');
+          if (imgEl && reelEl) {
+            if (mode === 'reel') {
+              imgEl.setAttribute('hidden', '');
+              reelEl.removeAttribute('hidden');
+            } else {
+              reelEl.setAttribute('hidden', '');
+              imgEl.removeAttribute('hidden');
+            }
+          }
+        });
+      });
+
+      // 10. Interactive Technology Ecosystem Graph
+      const ecoViewBtns = document.querySelectorAll('.eco-view-btn');
+      const matrixGridEl = document.getElementById('tech-matrix-grid');
+      const ecoMapEl = document.getElementById('tech-ecosystem-map');
+      const ecoLinksG = document.getElementById('eco-links');
+      const ecoNodesG = document.getElementById('eco-nodes');
+
+      const ecoGraphNodes = [
+        { id: 'react', label: 'React.js', x: 130, y: 95, color: '#93000B' },
+        { id: 'tailwind', label: 'TailwindCSS', x: 130, y: 205, color: '#93000B' },
+        { id: 'javascript', label: 'JavaScript', x: 130, y: 310, color: '#93000B' },
+        { id: 'node', label: 'Node.js', x: 360, y: 120, color: '#006A63' },
+        { id: 'express', label: 'Express.js', x: 360, y: 225, color: '#006A63' },
+        { id: 'socketio', label: 'Socket.IO', x: 360, y: 320, color: '#006A63' },
+        { id: 'mongodb', label: 'MongoDB', x: 560, y: 95, color: '#93000B' },
+        { id: 'redis', label: 'Redis', x: 560, y: 205, color: '#93000B' },
+        { id: 'bullmq', label: 'BullMQ', x: 560, y: 310, color: '#93000B' },
+        { id: 'aiml', label: 'AI Web APIs', x: 690, y: 155, color: '#00497F' },
+        { id: 'docker', label: 'Docker', x: 690, y: 265, color: '#00497F' }
+      ];
+      const ecoGraphLinks = [
+        ['react', 'tailwind'], ['react', 'node'], ['react', 'socketio'], ['javascript', 'react'],
+        ['node', 'express'], ['express', 'mongodb'], ['express', 'socketio'], ['node', 'bullmq'],
+        ['bullmq', 'redis'], ['redis', 'docker'], ['node', 'aiml'], ['express', 'aiml']
+      ];
+
+      function renderEcosystemGraph(activeId) {
+        if (!ecoLinksG || !ecoNodesG) return;
+        const pos = {};
+        ecoGraphNodes.forEach(function (n) { pos[n.id] = n; });
+
+        ecoLinksG.innerHTML = ecoGraphLinks.map(function (pair) {
+          const a = pos[pair[0]], b = pos[pair[1]];
+          const isHot = pair[0] === activeId || pair[1] === activeId;
+          return '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + (isHot ? '#93000B' : '#E4BEB9') + '" stroke-width="' + (isHot ? '2.5' : '1.2') + '" stroke-opacity="' + (isHot ? '0.9' : '0.65') + '" />';
+        }).join('');
+
+        ecoNodesG.innerHTML = ecoGraphNodes.map(function (n) {
+          const isSel = n.id === activeId;
+          return '<g class="eco-node cursor-pointer" data-eco-skill="' + n.id + '">' +
+            '<rect x="' + (n.x - 54) + '" y="' + (n.y - 20) + '" width="108" height="40" rx="6" fill="' + (isSel ? '#FFFFFF' : '#FBF8FC') + '" stroke="' + (isSel ? '#93000B' : '#E4BEB9') + '" stroke-width="' + (isSel ? '2' : '1.2') + '" />' +
+            '<circle cx="' + (n.x - 38) + '" cy="' + n.y + '" r="4" fill="' + n.color + '" />' +
+            '<text x="' + (n.x - 26) + '" y="' + (n.y + 4) + '" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600" fill="#1B1B1E">' + n.label + '</text>' +
+          '</g>';
+        }).join('');
+
+        ecoNodesG.querySelectorAll('.eco-node').forEach(function (nodeEl) {
+          nodeEl.addEventListener('click', function () {
+            const skillId = nodeEl.getAttribute('data-eco-skill');
+            const matchingCell = document.querySelector('.matrix-cell[data-skill="' + skillId + '"]');
+            if (matchingCell) selectSkillCell(matchingCell);
+            renderEcosystemGraph(skillId);
+          });
+        });
+      }
+      renderEcosystemGraph('react');
+
+      ecoViewBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const view = btn.getAttribute('data-eco-view');
+          ecoViewBtns.forEach(function (b) {
+            b.className = 'eco-view-btn px-gutter-md py-gutter-xs text-light-on-surface-variant rounded font-label text-label-md hover:text-light-on-surface';
+          });
+          btn.className = 'eco-view-btn px-gutter-md py-gutter-xs bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded font-label text-label-md';
+          if (matrixGridEl && ecoMapEl) {
+            if (view === 'ecosystem') {
+              matrixGridEl.setAttribute('hidden', '');
+              ecoMapEl.removeAttribute('hidden');
+            } else {
+              ecoMapEl.setAttribute('hidden', '');
+              matrixGridEl.removeAttribute('hidden');
+            }
+          }
+        });
+      });
+
+      // 11. Developer Playground Sandbox
+      const pgData = {
+        ws: {
+          endpoint: 'WSS // api.skillswap.dev/socket.io/?EIO=4',
+          latency: '18ms ACK · VERIFIED',
+          json: '{\n  "event": "connection:ready",\n  "auth": "JWT_BEARER_VERIFIED",\n  "room": "react-architecture-04",\n  "presence": ["om_patil", "mentor_pool"],\n  "ackLatencyMs": 18\n}'
+        },
+        bullmq: {
+          endpoint: 'POST // api.geointel.dev/v1/extract/places',
+          latency: '42ms QUEUED · REDIS',
+          json: '{\n  "queue": "places-extraction",\n  "jobId": "geo_8421",\n  "workerStatus": "completed",\n  "extracted": 142,\n  "deduplicated": 139,\n  "exportFormat": ["CSV", "XLSX"]\n}'
+        },
+        ai: {
+          endpoint: 'POST // api.arobix.internal/v2/stream',
+          latency: '64ms TTFT · SSE',
+          json: '{\n  "pipeline": "arobix-web-ai",\n  "transport": "Server-Sent Events",\n  "model": "inference-v2",\n  "tokensPerSec": 112,\n  "status": "STREAM_COMPLETE"\n}'
+        }
+      };
+      let currentPg = 'ws';
+      const pgEndpoint = document.getElementById('pg-endpoint');
+      const pgOutput = document.getElementById('pg-output');
+      const pgStatus = document.getElementById('pg-status');
+      const pgLatency = document.getElementById('pg-latency');
+      const pgRunBtn = document.getElementById('pg-run-btn');
+
+      document.querySelectorAll('.pg-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentPg = btn.getAttribute('data-pg-preset') || 'ws';
+          document.querySelectorAll('.pg-preset-btn').forEach(function (b) {
+            b.className = 'pg-preset-btn text-left p-gutter-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md flex items-center justify-between gap-gutter-sm hover:border-light-primary';
+          });
+          btn.className = 'pg-preset-btn text-left p-gutter-md glass-subsurface border border-light-primary rounded-md flex items-center justify-between gap-gutter-sm';
+          const d = pgData[currentPg];
+          if (d && pgEndpoint && pgOutput && pgLatency) {
+            pgEndpoint.textContent = d.endpoint;
+            pgOutput.textContent = d.json;
+            pgLatency.textContent = 'READY · ' + d.latency;
+            if (pgStatus) pgStatus.textContent = '200 OK · READY';
+          }
+        });
+      });
+
+      if (pgRunBtn) {
+        pgRunBtn.addEventListener('click', function () {
+          if (pgStatus) pgStatus.textContent = 'EXECUTING...';
+          setTimeout(function () {
+            const d = pgData[currentPg];
+            if (d && pgOutput && pgStatus && pgLatency) {
+              pgOutput.textContent = d.json;
+              pgStatus.textContent = '200 OK · EXECUTED';
+              pgLatency.textContent = 'DONE · ' + d.latency;
+            }
+          }, 220);
+        });
+      }
+
+      // 12. Floating AI Portfolio Assistant (Om.AI)
+      const aiTrigger = document.getElementById('ai-assistant-trigger');
+      const aiDrawer = document.getElementById('ai-assistant-drawer');
+      const aiClose = document.getElementById('ai-assistant-close');
+      const aiMessages = document.getElementById('ai-chat-messages');
+      const aiForm = document.getElementById('ai-chat-form');
+      const aiInput = document.getElementById('ai-chat-input');
+
+      const aiKnowledge = {
+        stack: 'Om builds production full-stack apps with React.js, Node.js, Express.js, MongoDB, Socket.IO, BullMQ, Redis, JWT, and Docker—plus AI/ML web integrations at Arobix AI Pvt Ltd.',
+        geointel: 'GeoIntel uses Express + BullMQ + Redis worker queues to asynchronously extract, deduplicate, and export Google Places API business data without blocking the React map UI.',
+        availability: 'Om Patil is currently a MERN Stack Intern at Arobix AI Pvt Ltd (B.E. Computer Engineering 2023–2027) and is open to 2027 developer roles and freelance full-stack builds.'
+      };
+
+      function appendAiReply(userText, replyText) {
+        if (!aiMessages) return;
+        const uEl = document.createElement('div');
+        uEl.className = 'self-end px-3 py-2 rounded-md bg-light-primary text-light-on-primary font-body text-body-md max-w-[85%]';
+        uEl.textContent = userText;
+        aiMessages.appendChild(uEl);
+
+        const aEl = document.createElement('div');
+        aEl.className = 'self-start px-3 py-2 rounded-md glass-subsurface border border-light-outline-variant/80 text-light-on-surface font-body text-body-md max-w-[90%]';
+        aEl.textContent = replyText;
+        aiMessages.appendChild(aEl);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      if (aiTrigger && aiDrawer) {
+        aiTrigger.addEventListener('click', function () {
+          aiDrawer.toggleAttribute('hidden');
+        });
+      }
+      if (aiClose && aiDrawer) {
+        aiClose.addEventListener('click', function () {
+          aiDrawer.setAttribute('hidden', '');
+        });
+      }
+      document.querySelectorAll('.ai-quick-prompt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-ai-key');
+          appendAiReply(btn.textContent.trim(), aiKnowledge[key] || aiKnowledge.stack);
+        });
+      });
+      if (aiForm && aiInput) {
+        aiForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const q = aiInput.value.trim();
+          if (!q) return;
+          const lower = q.toLowerCase();
+          let ans = aiKnowledge.stack;
+          if (lower.includes('geo') || lower.includes('redis') || lower.includes('bull')) ans = aiKnowledge.geointel;
+          else if (lower.includes('hire') || lower.includes('role') || lower.includes('avail') || lower.includes('2027')) ans = aiKnowledge.availability;
+          appendAiReply(q, ans);
+          aiInput.value = '';
+        });
+      }
+
+      // 13. Interactive Command Palette (Cmd+K / Ctrl+K)
+      const cmdModal = document.getElementById('cmd-palette-modal');
+      const cmdTrigger = document.getElementById('cmd-palette-trigger');
+      const cmdClose = document.getElementById('cmd-palette-close');
+      const cmdSearch = document.getElementById('cmd-palette-search');
+      const cmdItems = document.querySelectorAll('.cmd-action-item');
+
+      function openCmdPalette() {
+        if (!cmdModal) return;
+        cmdModal.removeAttribute('hidden');
+        if (cmdSearch) { cmdSearch.value = ''; cmdSearch.focus(); }
+      }
+      function closeCmdPalette() {
+        if (cmdModal) cmdModal.setAttribute('hidden', '');
+      }
+      if (cmdTrigger) cmdTrigger.addEventListener('click', openCmdPalette);
+      if (cmdClose) cmdClose.addEventListener('click', closeCmdPalette);
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (cmdModal && cmdModal.hasAttribute('hidden')) openCmdPalette();
+          else closeCmdPalette();
+        } else if (e.key === 'Escape') {
+          closeCmdPalette();
+        }
+      });
+      if (cmdSearch) {
+        cmdSearch.addEventListener('input', function () {
+          const q = cmdSearch.value.toLowerCase();
+          cmdItems.forEach(function (item) {
+            const match = item.textContent.toLowerCase().includes(q);
+            if (match) item.removeAttribute('hidden');
+            else item.setAttribute('hidden', '');
+          });
+        });
+      }
+      cmdItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+          const action = item.getAttribute('data-cmd-action');
+          closeCmdPalette();
+          if (action && action.startsWith('#')) {
+            const target = document.querySelector(action);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          } else if (action === 'ai' && aiDrawer) {
+            aiDrawer.removeAttribute('hidden');
+          } else if (action === 'eco') {
+            const ecoBtn = document.querySelector('[data-eco-view="ecosystem"]');
+            if (ecoBtn) ecoBtn.click();
+            const exp = document.getElementById('expertise');
+            if (exp) exp.scrollIntoView({ behavior: 'smooth' });
+          } else if (action === 'copy') {
+            const heroCopy = document.getElementById('copy-email-hero');
+            if (heroCopy) heroCopy.click();
+          }
+        });
+      });
+    })();
+  </script>
+
+  <!-- Floating AI Portfolio Assistant (Om.AI) -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-gutter-sm">
+    <div id="ai-assistant-drawer" hidden class="w-[340px] max-w-[90vw] glass-nav border border-light-outline-variant/90 rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between border-b border-light-outline-variant pb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">OM.AI // PORTFOLIO ASSISTANT</span>
+        </div>
+        <button type="button" id="ai-assistant-close" aria-label="Close AI assistant" class="text-light-on-surface-variant hover:text-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="ai-chat-messages" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto">
+        <div class="self-start px-3 py-2 rounded-md glass-subsurface border border-light-outline-variant/80 text-light-on-surface font-body text-body-md">
+          Ask me about Om&#39;s MERN stack, GeoIntel&#39;s BullMQ architecture, or 2027 availability.
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" data-ai-key="stack" class="ai-quick-prompt px-2.5 py-1 glass-subsurface border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface hover:border-light-primary">Core Stack</button>
+        <button type="button" data-ai-key="geointel" class="ai-quick-prompt px-2.5 py-1 glass-subsurface border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface hover:border-light-primary">GeoIntel Scale</button>
+        <button type="button" data-ai-key="availability" class="ai-quick-prompt px-2.5 py-1 glass-subsurface border border-light-outline-variant rounded-full font-label text-label-sm text-light-on-surface hover:border-light-primary">2027 Roles</button>
+      </div>
+      <form id="ai-chat-form" class="flex items-center gap-2">
+        <input id="ai-chat-input" type="text" placeholder="Ask Om.AI..." class="flex-1 px-3 py-1.5 bg-light-surface-container-lowest border border-light-outline-variant rounded font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+        <button type="submit" class="px-3 py-1.5 bg-light-primary text-light-on-primary rounded font-label text-label-sm hover:bg-light-primary-container">Ask</button>
+      </form>
+    </div>
+
+    <button type="button" id="ai-assistant-trigger" aria-label="Open Om.AI portfolio assistant" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm glass-nav border border-light-outline-variant/90 rounded-full font-title text-label-lg text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_awesome</span>
+      <span data-design-text-token="label-lg">Ask Om.AI</span>
+    </button>
+  </div>
+
+  <!-- Interactive Command Palette Modal (Cmd+K / Ctrl+K) -->
+  <div id="cmd-palette-modal" hidden class="fixed inset-0 z-50 bg-light-on-background/35 backdrop-blur-sm flex items-start justify-center pt-24 px-gutter-md" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="w-full max-w-lg glass-nav border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-2">
+        <div class="flex items-center gap-2 flex-1">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">terminal</span>
+          <input id="cmd-palette-search" type="text" placeholder="Type a command or jump to section..." class="w-full bg-transparent border-none font-body text-body-md text-light-on-surface focus:ring-0 p-0">
+        </div>
+        <button type="button" id="cmd-palette-close" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-primary">ESC</button>
+      </div>
+      <div class="flex flex-col gap-1">
+        <button type="button" data-cmd-action="#projects" class="cmd-action-item text-left px-3 py-2 rounded hover:bg-light-surface-container-low flex items-center justify-between font-title text-label-lg text-light-on-surface">
+          <span>Jump to Featured Projects</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">#projects</span>
+        </button>
+        <button type="button" data-cmd-action="eco" class="cmd-action-item text-left px-3 py-2 rounded hover:bg-light-surface-container-low flex items-center justify-between font-title text-label-lg text-light-on-surface">
+          <span>Open Technology Ecosystem Map</span>
+          <span class="font-label text-label-sm text-light-secondary">GRAPH</span>
+        </button>
+        <button type="button" data-cmd-action="#playground" class="cmd-action-item text-left px-3 py-2 rounded hover:bg-light-surface-container-low flex items-center justify-between font-title text-label-lg text-light-on-surface">
+          <span>Launch Developer Playground</span>
+          <span class="font-label text-label-sm text-light-primary">SANDBOX</span>
+        </button>
+        <button type="button" data-cmd-action="ai" class="cmd-action-item text-left px-3 py-2 rounded hover:bg-light-surface-container-low flex items-center justify-between font-title text-label-lg text-light-on-surface">
+          <span>Ask Om.AI Portfolio Assistant</span>
+          <span class="font-label text-label-sm text-light-secondary">AI</span>
+        </button>
+        <button type="button" data-cmd-action="copy" class="cmd-action-item text-left px-3 py-2 rounded hover:bg-light-surface-container-low flex items-center justify-between font-title text-label-lg text-light-on-surface">
+          <span>Copy Email (ompatil0993@gmail.com)</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">CLIPBOARD</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/portfolio";
+import { ProjectNotes } from "./project-notes";
 import { ProjectReveal } from "./project-reveal";
 
 export function ProjectFigure({ project, detailed = false }: {
@@ -13,13 +14,14 @@ export function ProjectFigure({ project, detailed = false }: {
 
   return (
     <figure>
+      <div className="device-label"><span className="label muted">Project showcase</span><span className="chip">{project.mobileImage ? "Desktop + mobile" : "Desktop"}</span></div>
       <div className="preview-matte">
         {!detailed && (
           <Link className="figure-link" href={`/work/${project.slug}`} tabIndex={-1}
             aria-label={`Read the ${project.title} case study`} />
         )}
         <div className="preview-window">
-          <div className="window-bar" aria-hidden="true"><i/><i/><i/></div>
+          <div className="window-bar" aria-hidden="true"><i/><i/><i/><span>{project.title}</span></div>
           <Image
             src={project.image}
             alt={project.imageAlt}
@@ -47,7 +49,7 @@ export function ProjectPreview({ project }: { project: Project }) {
       </div>
       <ProjectFigure project={project} />
       <div className="project-copy">
-        <p>{project.summary}</p>
+        <ProjectNotes summary={project.summary} sections={project.sections} />
         <ul className="tags" aria-label="Technologies">
           {project.technologies.map(tool => <li key={tool}>{tool}</li>)}
         </ul>

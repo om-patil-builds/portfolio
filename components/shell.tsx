@@ -3,23 +3,20 @@ import { navigation, profile } from "@/content/portfolio";
 import { ThemeSwitch } from "./theme-switch";
 import { SocialLinks } from "./social-link";
 
+import { SectionNavigation } from "./section-navigation";
+import { NavigationMenu } from "./navigation-menu";
+import { ScrollProgress } from "./scroll-progress";
+
 export function Header() {
   return (
     <header className="header">
-      <div className="shell header-inner">
-        <Link href="/" className="brand">
-          <span className="monogram" aria-hidden="true">{profile.initials}</span>
-          <span className="brand-name">{profile.name}</span>
-        </Link>
-        <nav className="nav-area" aria-label="Main navigation">
-          {navigation.map(item => (
-            <a key={item.href} href={item.href}>
-              {item.label}{item.href === "/#contact" && <span aria-hidden="true">↗</span>}
-            </a>
-          ))}
-        </nav>
-        <ThemeSwitch />
+      <div className="header-inner">
+        <Link href="/" className="brand"><i aria-hidden="true" />{profile.name}<span className="chip">MERN · 2027</span></Link>
+        <SectionNavigation />
+        <div className="nav-tools"><NavigationMenu /><ThemeSwitch /><Link className="button primary" href="/#contact">Start a Project</Link></div>
+        <ScrollProgress />
       </div>
+      <noscript><nav className="fallback-nav" aria-label="Section links">{navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}</nav></noscript>
     </header>
   );
 }

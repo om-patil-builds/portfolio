@@ -17,7 +17,7 @@ function samplePortrait(canvas: HTMLCanvasElement, photo: HTMLImageElement, boun
   const sample = sampler.getContext("2d");
   if (!context || !sample) return;
 
-  const scale = Math.min(bounds.width / photo.naturalWidth, bounds.height / photo.naturalHeight);
+  const scale = Math.max(bounds.width / photo.naturalWidth, bounds.height / photo.naturalHeight);
   const width = photo.naturalWidth * scale / bounds.width * columns;
   const height = photo.naturalHeight * scale / bounds.height * rows;
   sample.imageSmoothingQuality = "high";
