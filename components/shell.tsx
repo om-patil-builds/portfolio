@@ -9,11 +9,11 @@ import { ScrollProgress } from "./scroll-progress";
 
 export function Header() {
   return (
-    <header className="header">
+    <header className="header" style={{ viewTransitionName: "site-header" }}>
       <div className="header-inner">
         <Link href="/" className="brand"><i aria-hidden="true" />{profile.name}<span className="chip">MERN · 2027</span></Link>
         <SectionNavigation />
-        <div className="nav-tools"><NavigationMenu /><ThemeSwitch /><Link className="button primary" href="/#contact">Start a Project</Link></div>
+        <div className="nav-tools"><NavigationMenu /><ThemeSwitch /><Link className="button primary" href="/#contact" data-magnetic><span className="magnetic-inner">Start a Project</span></Link></div>
         <ScrollProgress />
       </div>
       <noscript><nav className="fallback-nav" aria-label="Section links">{navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}</nav></noscript>
@@ -31,7 +31,7 @@ export function Footer() {
       <div className="footer-links">
         <SocialLinks />
         <a href={profile.emailHref}>Email</a>
-        <a href={`tel:${profile.phone}`}>Call</a>
+        <a href={`tel:+91${profile.phone}`}>Call</a>
         <a href={profile.resume} download>Résumé ↓</a>
         <a href={profile.resume} target="_blank" rel="noreferrer">View résumé<span className="sr-only"> (opens in a new tab)</span></a>
         <a href="#top">Back to top ↑</a>

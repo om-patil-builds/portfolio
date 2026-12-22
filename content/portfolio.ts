@@ -12,6 +12,13 @@ export interface Experience {
   contribution: string;
 }
 
+export interface ArchitectureNode {
+  step: string;
+  stack: string;
+  detail: string;
+  sectionTitle?: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -20,9 +27,11 @@ export interface Project {
   technologies: string[];
   image: StaticImageData;
   mobileImage?: StaticImageData;
+  video?: { mp4?: string; webm?: string; label?: string };
   imageAlt: string;
   shareImage: string;
   caption: string;
+  architecture: ArchitectureNode[];
   sections: { title: string; body: string }[];
   links: { label: string; href: string; primary?: boolean }[];
 }
@@ -95,6 +104,12 @@ export const projects: Project[] = [
     imageAlt: "GeoIntel’s landing page pairs its business prospecting introduction with a globe traced by green arcs.",
     shareImage: "/work/geointelligent/home.webp",
     caption: "The GeoIntel landing page introduces location-based business discovery.",
+    architecture: [
+      { step: "Client UI", stack: "React", detail: "Business category & location search interface with refined UI motion.", sectionTitle: "Collaboration" },
+      { step: "API Layer", stack: "Node.js · Express", detail: "Backend REST endpoints orchestrating prospecting workflows and lead prioritization.", sectionTitle: "My contribution" },
+      { step: "Discovery & AI", stack: "Google Places API · Gemini", detail: "Fetches matching business listings by location and generates outreach summaries.", sectionTitle: "How it works" },
+      { step: "Database", stack: "MongoDB", detail: "Stores discovered business records and prioritized prospect data.", sectionTitle: "My contribution" },
+    ],
     sections: [
       { title: "How it works", body: "Users choose a business category and location. GeoIntel finds matching listings through Google Places and uses Gemini to generate business summaries that can inform outreach." },
       { title: "My contribution", body: "I worked on the backend and took the initial frontend from UI design through implementation." },
@@ -115,6 +130,11 @@ export const projects: Project[] = [
     imageAlt: "Empirical India homepage featuring roll-forming machinery and a product enquiry call to action.",
     shareImage: "/work/empirical-india.webp",
     caption: "The homepage introduces Empirical India’s roll-forming and manufacturing capabilities.",
+    architecture: [
+      { step: "App Router", stack: "Next.js", detail: "Structures machinery, product catalog, and customer enquiry pages.", sectionTitle: "About the project" },
+      { step: "UI Components", stack: "React", detail: "Presents roll-forming lines, manufacturing capabilities, and interactive showcases.", sectionTitle: "About the project" },
+      { step: "Utility Styling", stack: "Tailwind CSS", detail: "Delivers responsive layout and industrial presentation across public pages.", sectionTitle: "Technology" },
+    ],
     sections: [
       { title: "About the project", body: "A professional industrial website showcasing manufacturing capabilities, machinery, product catalogs, and customer enquiry solutions." },
       { title: "Technology", body: "The live site is built with Next.js and React, with Tailwind CSS utility classes visible in its public pages." },
@@ -132,6 +152,12 @@ export const projects: Project[] = [
     imageAlt: "Om Patil’s developer portfolio with the profile panel and MERN stack console.",
     shareImage: "/work/portfolio/share.png",
     caption: "One content record supplies the project summary, case study, and sharing metadata.",
+    architecture: [
+      { step: "Typed Data", stack: "TypeScript", detail: "Single typed collection driving project cards, case studies, and metadata.", sectionTitle: "Scope" },
+      { step: "Server Pages", stack: "Next.js App Router", detail: "Server-renders homepage and /work/[slug] routes with proxy.ts 404 handling.", sectionTitle: "Engineering decision" },
+      { step: "Client Islands", stack: "React Client", detail: "Isolates theme storage, 3D optical instruments, and stack console controls.", sectionTitle: "Engineering decision" },
+      { step: "Design System", stack: "Tailwind CSS", detail: "Tokenized light/dark glass surfaces, typography, and reduced-motion fallbacks.", sectionTitle: "Result" },
+    ],
     sections: [
       { title: "Scope", body: "This site serves two readers: someone scanning for a role match and someone exploring the implementation. It brings a compact work index and independently shareable project pages into the same reading flow." },
       { title: "Engineering decision", body: "The homepage and case studies render on the server from one typed collection. The theme switch handles browser storage in a small client component. The interactive stack console is isolated from the server-rendered page. Its reserved output area keeps nearby controls in place when a different layer is selected." },

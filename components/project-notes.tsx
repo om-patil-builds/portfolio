@@ -1,11 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import type { ArchitectureNode } from "@/content/portfolio";
+import { ProjectArchitecture } from "./project-architecture";
 
-export function ProjectNotes({ summary, sections }: { summary: string; sections: { title: string; body: string }[] }) {
-  const [details, setDetails] = useState(false);
-  return <div className="project-notes"><div className="switcher" role="group" aria-label="Project notes">
-    <button aria-pressed={!details} onClick={() => setDetails(false)}>Overview</button>
-    <button aria-pressed={details} onClick={() => setDetails(true)}>Project details</button>
-  </div>{details ? sections.map(section => <div key={section.title}><strong>{section.title}</strong><p>{section.body}</p></div>) : <p>{summary}</p>}</div>;
+export function ProjectNotes({
+  summary,
+  sections,
+  architecture,
+}: {
+  summary: string;
+  sections: { title: string; body: string }[];
+  architecture: ArchitectureNode[];
+}) {
+  const [tab, setTab] = useState<"overview" | "details" | "architecture">("overview");
+
+  return (
+    <div className="project-notes">
+      <div className="switcher" role="group" aria-label="Project notes">
+        <button type="button" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>
+          Overview
+        </button>
+        <button type="button" aria-pressed={tab === "details"} onClick={() => setTab("details")}>
+          Project details
+        </button>
+        <button type="button" aria-pressed={tab === "architecture"} onClick={() => setTab("architecture")}>
+          Architecture
+        </button>
+      </div>
+      {tab === "overview" && <p>{summary}</p>}
+      {tab === "details" &&
+        sections.map(section => (
+          <div key={section.title}>
+            <strong>{section.title}</strong>
+            <p>{section.body}</p>
+          </div>
+        ))}
+      {tab === "architecture" && <ProjectArchitecture flow={architecture} compact />}
+    </div>
+  );
 }

@@ -31,6 +31,6 @@ export function Inquiry({ email }: { email: string }) {
     <div className="field-pair"><label>Your name<input name="name" autoComplete="name" required /></label>
       <label>Email address<input name="email" type="email" autoComplete="email" required /></label></div>
     <label>Project brief or role details<textarea name="body" rows={3} required /></label>
-    <div className="actions"><small>Opens your email app</small><button className="button primary">Create email draft ↗</button></div>
+    <div className="actions"><small>Opens your email app</small><button className="button primary" data-magnetic><span className="magnetic-inner">Create email draft ↗</span></button></div>
   </form>;
 }

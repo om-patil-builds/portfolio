@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
+import { CaseArchitectureSection } from "@/components/case-architecture-section";
 import { ProjectFigure } from "@/components/project";
-import { profile, projects } from "@/content/portfolio";
+import { profile, projects, skillGroups } from "@/content/portfolio";
+import { resolveCanonicalSkill } from "@/lib/skills-ecosystem";
 import { pageMetadata } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -19,13 +22,55 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CaseStudy({ params }: Props) {
   const project = findProject((await params).slug);
-  return <main id="main" tabIndex={-1} className="shell case">
-    <Link className="text-link" href="/#work">← Selected work</Link>
-    <p className="label marked">{project.category}</p><h1>{project.title}</h1>
-    <p className="case-summary">{project.summary}</p>
-    <ul className="tags">{project.technologies.map(tool => <li key={tool}>{tool}</li>)}</ul>
-    <ProjectFigure project={project} detailed/>
-    {project.sections.map(({ title, body }) => <section key={title} className="section split"><h2>{title}</h2><p>{body}</p></section>)}
-    <div className="case-links">{project.links.map(link => <a key={link.href} className={link.primary ? "button secondary" : "text-link"} href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>)}<Link href="/#contact" className="button">Contact Om ↗</Link></div>
-  </main>;
+  const allSkills = skillGroups.flatMap(group => group.skills);
+  return (
+    <main id="main" tabIndex={-1} className="shell case">
+      <Link className="text-link" href="/#work">
+        ← Selected work
+      </Link>
+      <p className="label marked">{project.category}</p>
+      <ViewTransition name={`project-title-${project.slug}`} share="morph" default="none">
+        <h1>{project.title}</h1>
+      </ViewTransition>
+      <p className="case-summary">{project.summary}</p>
+      <ul className="tags" aria-label="Technologies">
+        {project.technologies.map(tool => {
+          const canonical = resolveCanonicalSkill(tool, allSkills);
+          return (
+            <li key={tool}>
+              {canonical ? (
+                <Link href={`/?skill=${encodeURIComponent(canonical)}#stack`} title={`Inspect ${canonical} in technical ecosystem`}>
+                  {tool}
+                </Link>
+              ) : (
+                tool
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <ProjectFigure project={project} detailed />
+      <CaseArchitectureSection flow={project.architecture} />
+      {project.sections.map(({ title, body }) => (
+        <section
+          key={title}
+          id={`section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+          className="section split"
+        >
+          <h2>{title}</h2>
+          <p>{body}</p>
+        </section>
+      ))}
+      <div className="case-links">
+        {project.links.map(link => (
+          <a key={link.href} className={link.primary ? "button secondary" : "text-link"} href={link.href}>
+            {link.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+        <Link href="/#contact" className="button" data-magnetic>
+          <span className="magnetic-inner">Contact Om ↗</span>
+        </Link>
+      </div>
+    </main>
+  );
 }

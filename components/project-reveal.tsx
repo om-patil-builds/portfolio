@@ -44,5 +44,5 @@ export function ProjectReveal({ id, children }: { id: string; children: ReactNod
     };
   }, []);
 
-  return <article id={id} className="project-row" ref={article}>{children}</article>;
+  return <div className="project-slot"><article id={id} className="project-row" ref={article}>{children}</article></div>;
 }

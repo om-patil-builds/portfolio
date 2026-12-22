@@ -1,152 +1,336 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePortraitState } from "./portrait-panel";
+import {
+  PORTRAIT_FRAGMENT_SHADER,
+  PORTRAIT_VERTEX_SHADER,
+} from "./shaders/portrait-reconstruct";
 
-type Point = { x: number; y: number };
-type Cell = { energy: number; opacity: number };
-
-function samplePortrait(canvas: HTMLCanvasElement, photo: HTMLImageElement, bounds: DOMRect) {
-  // One canvas pixel per mosaic tile. CSS scales the overlay over the untouched photo.
-  const tileSize = Math.max(7, Math.round(bounds.width / 44));
-  const columns = Math.ceil(bounds.width / tileSize);
-  const rows = Math.ceil(bounds.height / tileSize);
-  const context = canvas.getContext("2d");
-  const sampler = document.createElement("canvas");
-  sampler.width = columns;
-  sampler.height = rows;
-  const sample = sampler.getContext("2d");
-  if (!context || !sample) return;
-
-  const scale = Math.max(bounds.width / photo.naturalWidth, bounds.height / photo.naturalHeight);
-  const width = photo.naturalWidth * scale / bounds.width * columns;
-  const height = photo.naturalHeight * scale / bounds.height * rows;
-  sample.imageSmoothingQuality = "high";
-  sample.drawImage(photo, (columns - width) / 2, (rows - height) / 2, width, height);
-  const image = sample.getImageData(0, 0, columns, rows);
-  for (let alpha = 3; alpha < image.data.length; alpha += 4) image.data[alpha] = 0;
-  canvas.width = columns;
-  canvas.height = rows;
-  return { context, image, cellWidth: bounds.width / columns, cellHeight: bounds.height / rows };
+function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
 }
 
-type Grid = NonNullable<ReturnType<typeof samplePortrait>>;
-
-function brush(grid: Grid, cells: Map<number, Cell>, from: Point, to: Point) {
-  const { cellWidth, cellHeight, image } = grid;
-  const radius = Math.min(90, image.width * cellWidth * .21);
-  const left = Math.max(0, Math.floor((Math.min(from.x, to.x) - radius) / cellWidth));
-  const right = Math.min(image.width - 1, Math.floor((Math.max(from.x, to.x) + radius) / cellWidth));
-  const top = Math.max(0, Math.floor((Math.min(from.y, to.y) - radius) / cellHeight));
-  const bottom = Math.min(image.height - 1, Math.floor((Math.max(from.y, to.y) + radius) / cellHeight));
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const lengthSquared = dx * dx + dy * dy || 1;
-
-  // Distance to the swept segment keeps a fast stroke continuous between pointer samples.
-  for (let row = top; row <= bottom; row++) {
-    for (let col = left; col <= right; col++) {
-      const x = (col + .5) * cellWidth - from.x;
-      const y = (row + .5) * cellHeight - from.y;
-      const along = Math.max(0, Math.min(1, (x * dx + y * dy) / lengthSquared));
-      const distance = Math.hypot(x - along * dx, y - along * dy);
-      const grain = ((col * 41 ^ row * 59) & 15) / 15;
-      const strength = Math.min(1, (1 - distance / radius) * 1.8 - grain * .32);
-      if (strength <= .02) continue;
-      const index = row * image.width + col;
-      const cell = cells.get(index);
-      if (cell) cell.energy = Math.max(cell.energy, strength);
-      else cells.set(index, { energy: strength, opacity: 0 });
-    }
+function hexToRgbNormalized(hex: string, fallback: [number, number, number]): [number, number, number] {
+  const clean = hex.trim().replace("#", "");
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16) / 255;
+    const g = parseInt(clean[1] + clean[1], 16) / 255;
+    const b = parseInt(clean[2] + clean[2], 16) / 255;
+    return Number.isNaN(r) ? fallback : [r, g, b];
   }
+  if (clean.length === 6) {
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    return Number.isNaN(r) ? fallback : [r, g, b];
+  }
+  return fallback;
 }
 
 export function PortraitDissolve() {
-  const overlay = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { reconstructNonce } = usePortraitState();
+  const triggerWaveRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const canvas = overlay.current;
+    if (reconstructNonce > 0) {
+      triggerWaveRef.current?.();
+    }
+  }, [reconstructNonce]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
     const panel = canvas?.parentElement;
     const photo = panel?.querySelector("img");
     if (!canvas || !panel || !photo) return;
 
-    const motion = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
-    const cells = new Map<number, Cell>();
-    let grid: Grid | undefined;
-    let previous: Point | undefined;
-    let pointerId: number | undefined;
-    let frame = 0;
-    let lastFrame = 0;
+    const desktopMotion = matchMedia(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference) and (forced-colors: none)",
+    );
+    const finePointer = matchMedia("(pointer: fine) and (hover: hover)");
 
-    function draw(now: number) {
-      if (!grid) return;
-      const delta = lastFrame ? now - lastFrame : 16;
-      lastFrame = now;
-      for (const [index, cell] of cells) {
-        const ease = cell.energy > cell.opacity ? 26 : 85;
-        cell.opacity += (cell.energy - cell.opacity) * (1 - Math.exp(-delta / ease));
-        cell.energy = Math.max(0, cell.energy - delta / 420);
-        if (cell.energy === 0 && cell.opacity < .005) {
-          cells.delete(index);
-          cell.opacity = 0;
-        }
-        grid.image.data[index * 4 + 3] = Math.round(cell.opacity * 255);
-      }
-      grid.context.putImageData(grid.image, 0, 0);
-      frame = cells.size ? requestAnimationFrame(draw) : 0;
-      if (!frame) lastFrame = 0;
+    if (!desktopMotion.matches) {
+      triggerWaveRef.current = null;
+      return;
     }
 
-    const move = (event: PointerEvent) => {
-      if (!motion.matches || !event.isPrimary || !photo.complete || !photo.naturalWidth) return;
-      const bounds = panel.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-      grid ??= samplePortrait(canvas, photo, bounds);
-      if (!grid) return;
+    const gl =
+      canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: false }) ??
+      canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
 
-      if (event.pointerId !== pointerId) previous = undefined;
-      pointerId = event.pointerId;
-      const point = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
-      brush(grid, cells, previous ?? point, point);
-      previous = point;
-      if (!frame) frame = requestAnimationFrame(draw);
+    if (!gl) {
+      triggerWaveRef.current = null;
+      return;
+    }
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, PORTRAIT_VERTEX_SHADER);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, PORTRAIT_FRAGMENT_SHADER);
+    const program = vs && fs ? gl.createProgram() : null;
+    if (!vs || !fs || !program) {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      return;
+    }
+
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return;
+    }
+
+    const quadBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+
+    const posLoc = gl.getAttribLocation(program, "aPosition");
+    const texture = gl.createTexture();
+    let textureReady = false;
+
+    const uniforms = {
+      uTexture: gl.getUniformLocation(program, "uTexture"),
+      uResolution: gl.getUniformLocation(program, "uResolution"),
+      uUvScale: gl.getUniformLocation(program, "uUvScale"),
+      uUvOffset: gl.getUniformLocation(program, "uUvOffset"),
+      uTime: gl.getUniformLocation(program, "uTime"),
+      uWave: gl.getUniformLocation(program, "uWave"),
+      uPointer: gl.getUniformLocation(program, "uPointer"),
+      uLensAlpha: gl.getUniformLocation(program, "uLensAlpha"),
+      uVelocity: gl.getUniformLocation(program, "uVelocity"),
+      uPrimary: gl.getUniformLocation(program, "uPrimary"),
+      uSecondary: gl.getUniformLocation(program, "uSecondary"),
     };
 
-    function release(event: PointerEvent) {
-      if (event.pointerId !== pointerId) return;
-      previous = undefined;
-      pointerId = undefined;
-      for (const cell of cells.values()) cell.energy = 0;
+    let primaryRgb: [number, number, number] = [0.576, 0.0, 0.043];
+    let secondaryRgb: [number, number, number] = [0.0, 0.416, 0.388];
+
+    function syncThemeColors() {
+      const style = getComputedStyle(document.documentElement);
+      primaryRgb = hexToRgbNormalized(style.getPropertyValue("--accent"), [0.576, 0.0, 0.043]);
+      secondaryRgb = hexToRgbNormalized(style.getPropertyValue("--teal"), [0.0, 0.416, 0.388]);
     }
 
-    function reset() {
-      cancelAnimationFrame(frame);
-      frame = lastFrame = 0;
-      previous = undefined;
-      pointerId = undefined;
-      cells.clear();
-      grid?.context.clearRect(0, 0, grid.image.width, grid.image.height);
-      grid = undefined;
+    let uvScale: [number, number] = [1, 1];
+
+    function syncGeometry() {
+      if (!canvas || !panel || !photo || !gl) return;
+      const rect = panel.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+
+      if (photo.naturalWidth && photo.naturalHeight) {
+        const imgRatio = photo.naturalWidth / photo.naturalHeight;
+        const boxRatio = rect.width / rect.height;
+        uvScale = boxRatio > imgRatio ? [1, imgRatio / boxRatio] : [boxRatio / imgRatio, 1];
+      }
+    }
+
+    function uploadTexture() {
+      if (!gl || !photo || !photo.complete || !photo.naturalWidth || !texture) return;
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
+      textureReady = true;
+      syncGeometry();
+    }
+
+    let waveProgress = -1;
+    let waveStart = 0;
+    const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    let lensAlpha = 0;
+    let targetLens = 0;
+    let velocity = 0;
+    let lastPointerTime = 0;
+    let frame = 0;
+    let lastFrame = 0;
+    let disposed = false;
+
+    function startLoop() {
+      if (!frame && !disposed && desktopMotion.matches) {
+        lastFrame = 0;
+        frame = requestAnimationFrame(render);
+      }
+    }
+
+    function startWave() {
+      if (!desktopMotion.matches || !textureReady) return;
+      waveStart = performance.now();
+      waveProgress = -0.18;
+      startLoop();
+    }
+
+    triggerWaveRef.current = startWave;
+
+    function render(now: number) {
+      frame = 0;
+      if (disposed || !gl || !textureReady || !desktopMotion.matches) return;
+
+      const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+      lastFrame = now;
+
+      if (waveProgress >= -0.2) {
+        const elapsed = (now - waveStart) / 920;
+        waveProgress = elapsed >= 1.25 ? -1 : -0.18 + elapsed * 1.43;
+      }
+
+      // Fade lens when pointer pauses (> 240ms) or leaves
+      if (targetLens > 0 && now - lastPointerTime > 260) {
+        targetLens = 0;
+      }
+
+      const lerpFactor = 1 - Math.exp(-dt * 12);
+      pointer.x += (pointer.tx - pointer.x) * lerpFactor;
+      pointer.y += (pointer.ty - pointer.y) * lerpFactor;
+      lensAlpha += (targetLens - lensAlpha) * (1 - Math.exp(-dt * (targetLens > lensAlpha ? 14 : 5.5)));
+      velocity *= Math.exp(-dt * 8);
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      const waveActive = waveProgress >= -0.2 && waveProgress <= 1.25;
+      if (waveActive || lensAlpha > 0.003) {
+        gl.useProgram(program);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+
+        gl.uniform1i(uniforms.uTexture, 0);
+        gl.uniform2f(uniforms.uResolution, canvas!.width, canvas!.height);
+        gl.uniform2f(uniforms.uUvScale, uvScale[0], uvScale[1]);
+        gl.uniform2f(uniforms.uUvOffset, 0, 0);
+        gl.uniform1f(uniforms.uTime, now * 0.001);
+        gl.uniform1f(uniforms.uWave, waveProgress);
+        gl.uniform2f(uniforms.uPointer, pointer.x, pointer.y);
+        gl.uniform1f(uniforms.uLensAlpha, lensAlpha);
+        gl.uniform1f(uniforms.uVelocity, velocity);
+        gl.uniform3fv(uniforms.uPrimary, primaryRgb);
+        gl.uniform3fv(uniforms.uSecondary, secondaryRgb);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        frame = requestAnimationFrame(render);
+      } else {
+        lastFrame = 0;
+      }
+    }
+
+    syncThemeColors();
+    syncGeometry();
+
+    let bootTimer = 0;
+    if (photo.complete && photo.naturalWidth) {
+      uploadTexture();
+      bootTimer = window.setTimeout(startWave, 140);
     }
 
     const events = new AbortController();
-    const options = { signal: events.signal, passive: true };
-    const resize = new ResizeObserver(reset);
-    resize.observe(panel);
-    panel.addEventListener("pointerdown", move, options);
-    panel.addEventListener("pointermove", move, options);
-    for (const type of ["pointerup", "pointerleave", "pointercancel"] as const) {
-      panel.addEventListener(type, release, options);
-    }
-    photo.addEventListener("load", reset, options);
-    window.addEventListener("blur", reset, options);
-    document.addEventListener("visibilitychange", reset, options);
-    motion.addEventListener("change", reset, options);
+    const { signal } = events;
+
+    photo.addEventListener(
+      "load",
+      () => {
+        uploadTexture();
+        startWave();
+      },
+      { signal },
+    );
+
+    panel.addEventListener(
+      "pointermove",
+      event => {
+        if (!desktopMotion.matches || !finePointer.matches || !textureReady) return;
+        if (event.pointerType !== "mouse") return;
+        const rect = panel.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+        const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+        const speed = Math.hypot(nx - pointer.tx, ny - pointer.ty) * 18;
+        velocity = Math.min(2.5, velocity * 0.6 + speed);
+        pointer.tx = nx;
+        pointer.ty = ny;
+        targetLens = 1;
+        lastPointerTime = performance.now();
+        startLoop();
+      },
+      { signal, passive: true },
+    );
+
+    const clearLens = () => {
+      targetLens = 0;
+    };
+    panel.addEventListener("pointerleave", clearLens, { signal });
+    panel.addEventListener("pointercancel", clearLens, { signal });
+
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastFrame = 0;
+      waveProgress = -1;
+      targetLens = 0;
+      lensAlpha = 0;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    };
+
+    desktopMotion.addEventListener("change", () => {
+      if (!desktopMotion.matches) reset();
+    }, { signal });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) reset();
+    }, { signal });
+
+    const resizeObserver = new ResizeObserver(syncGeometry);
+    resizeObserver.observe(panel);
+
+    const themeObserver = new MutationObserver(syncThemeColors);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     return () => {
+      disposed = true;
+      window.clearTimeout(bootTimer);
+      triggerWaveRef.current = null;
       events.abort();
-      resize.disconnect();
-      reset();
+      resizeObserver.disconnect();
+      themeObserver.disconnect();
+      cancelAnimationFrame(frame);
+      gl.deleteTexture(texture);
+      gl.deleteBuffer(quadBuffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     };
   }, []);
 
-  return <canvas ref={overlay} className="portrait-dissolve" aria-hidden="true" width={1} height={1} />;
+  return <canvas ref={canvasRef} className="portrait-dissolve" aria-hidden="true" width={1} height={1} />;
 }

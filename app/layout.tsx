@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header, Footer } from "@/components/shell";
+import { LenisProvider } from "@/components/lenis-provider";
+import { HomePointerEffects } from "@/components/home-pointer-effects";
+import { XRayOverlay } from "@/components/xray-overlay";
 import { indexable, siteUrl } from "@/lib/site";
 
 import "./globals.css";
@@ -18,6 +21,6 @@ const initialTheme = `(function(){var t;try{t=localStorage.getItem("theme")}catc
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
     <head><script dangerouslySetInnerHTML={{ __html: initialTheme }}/></head>
-    <body id="top"><a href="#main" className="skip">Skip to content</a><Header />{children}<Footer /></body>
+    <body id="top"><a href="#main" className="skip">Skip to content</a><HomePointerEffects /><XRayOverlay /><LenisProvider><Header />{children}<Footer /></LenisProvider></body>
   </html>;
 }
