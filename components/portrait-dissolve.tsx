@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePortraitState } from "./portrait-panel";
 import {
   PORTRAIT_FRAGMENT_SHADER,
@@ -36,9 +36,18 @@ function hexToRgbNormalized(hex: string, fallback: [number, number, number]): [n
   return fallback;
 }
 
+const motionQuery = "(min-width: 768px) and (prefers-reduced-motion: no-preference) and (forced-colors: none)";
+
+function subscribeMotion(update: () => void) {
+  const media = matchMedia(motionQuery);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
 export function PortraitDissolve() {
+  const enabled = useSyncExternalStore(subscribeMotion, () => matchMedia(motionQuery).matches, () => false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { reconstructNonce } = usePortraitState();
+  const reconstructNonce = usePortraitState();
   const triggerWaveRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -48,21 +57,14 @@ export function PortraitDissolve() {
   }, [reconstructNonce]);
 
   useEffect(() => {
+    if (!enabled) return;
     const canvas = canvasRef.current;
     const optics = canvas?.parentElement;
     const panel = canvas?.closest(".portrait-pane") as HTMLElement | null;
     const photo = optics?.querySelector("img");
     if (!canvas || !panel || !photo) return;
 
-    const desktopMotion = matchMedia(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference) and (forced-colors: none)",
-    );
     const finePointer = matchMedia("(pointer: fine) and (hover: hover)");
-
-    if (!desktopMotion.matches) {
-      triggerWaveRef.current = null;
-      return;
-    }
 
     const gl =
       canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: false }) ??
@@ -156,6 +158,7 @@ export function PortraitDissolve() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, photo);
       textureReady = true;
+      panel?.setAttribute("data-ready", "");
       syncGeometry();
     }
 
@@ -172,14 +175,14 @@ export function PortraitDissolve() {
     let disposed = false;
 
     function startLoop() {
-      if (!frame && !disposed && desktopMotion.matches) {
+      if (!frame && !disposed) {
         lastFrame = 0;
         frame = requestAnimationFrame(render);
       }
     }
 
     function startWave() {
-      if (!desktopMotion.matches || !textureReady) return;
+      if (!textureReady) return;
       waveStart = performance.now();
       waveProgress = -0.18;
       startLoop();
@@ -189,7 +192,7 @@ export function PortraitDissolve() {
 
     function render(now: number) {
       frame = 0;
-      if (disposed || !gl || !textureReady || !desktopMotion.matches) return;
+      if (disposed || !gl || !textureReady) return;
 
       const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
       lastFrame = now;
@@ -275,7 +278,7 @@ export function PortraitDissolve() {
     panel.addEventListener(
       "pointermove",
       event => {
-        if (!desktopMotion.matches || !finePointer.matches || !textureReady) return;
+        if (!finePointer.matches || !textureReady) return;
         if (event.pointerType !== "mouse") return;
         const rect = panel.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -313,9 +316,6 @@ export function PortraitDissolve() {
       gl.clear(gl.COLOR_BUFFER_BIT);
     };
 
-    desktopMotion.addEventListener("change", () => {
-      if (!desktopMotion.matches) reset();
-    }, { signal });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) reset();
     }, { signal });
@@ -330,7 +330,9 @@ export function PortraitDissolve() {
     });
 
     return () => {
+      reset();
       disposed = true;
+      panel.removeAttribute("data-ready");
       window.clearTimeout(bootTimer);
       triggerWaveRef.current = null;
       events.abort();
@@ -343,7 +345,7 @@ export function PortraitDissolve() {
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, []);
+  }, [enabled]);
 
   return <canvas ref={canvasRef} className="portrait-dissolve" aria-hidden="true" width={1} height={1} />;
 }

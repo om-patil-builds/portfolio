@@ -43,10 +43,10 @@ export const profile = {
   initials: "op",
   portrait: "/images/om-enhanced.webp",
   role: "MERN Stack Developer",
-  introduction: "Full-stack web development, from the interface to the database.",
+  introduction: "I build responsive websites and full-stack applications, from React interfaces to Node.js APIs and MongoDB databases.",
   location: "Nashik, India",
   bio: [
-    "I build responsive React interfaces and the APIs behind them using Node.js, Express, and MongoDB.",
+    "I’m a computer engineering student in Nashik. I like working on both sides of a request, from the search field someone types in to the query that finds the right records.",
     "On GeoIntelligent, I built the backend and the first version of the frontend. My teammate then refined the interface and added motion.",
   ],
   email,
@@ -65,7 +65,20 @@ export const experience: Experience[] = [
   { role: "MERN Stack Intern", organization: "SoftCrowd Technologies, Nashik", dates: "Jan–Feb 2026 · Onsite", contribution: "Completed a one-month internship building web applications with MongoDB, Express.js, React.js, and Node.js as part of a team." },
 ];
 export const education: { qualification: string; institution: string; dates: string }[] = [{ institution: "Sir Visvesvaraya Institute of Technology, Chincholi, Nashik", qualification: "B.E. in Computer Engineering", dates: "2023–2027 · In progress" }];
-export const credentials: { title: string; issuer: string; date: string; href?: string }[] = [];
+export const services = [
+  { name: "Business websites", detail: "A responsive Next.js site where visitors can browse your products, explore your services and send an enquiry.", example: "Empirical India", href: "/work/empirical-india" },
+  { name: "Full-stack applications", detail: "React applications with sign-in, searchable records and dashboards connected to a Node.js backend.", example: "GeoIntelligent Platform", href: "/work/geointelligent-platform" },
+  { name: "APIs & integrations", detail: "Express APIs that validate incoming data, store it in MongoDB and connect your app to services like Google Places.", example: "Backend architecture", href: "/work/geointelligent-platform#case-arch-heading" },
+];
+
+export const award = {
+  title: "SmartTransit",
+  event: "Build For Bharat Hackathon 2026",
+  organizer: "TenAI’s Consulting India Pvt. Ltd.",
+  result: "First place",
+  contribution: "I tested the APIs for our team’s public transport system, which lets passengers track buses and operators monitor their fleet.",
+  outcome: "Our team also earned access to an accelerator program.",
+};
 
 export const stackLayers = [
   { layer: "Client", sample: "root.render(<App />)" },
@@ -124,7 +137,7 @@ export const projects: Project[] = [
     slug: "empirical-india",
     title: "Empirical India",
     category: "Collaborative industrial manufacturing website",
-    summary: "A professional industrial website showcasing manufacturing capabilities, machinery, product catalogs, and customer enquiry solutions.",
+    summary: "A manufacturing website where buyers can compare roll-forming machinery and send product enquiries.",
     technologies: ["Next.js", "React", "Tailwind CSS"],
     image: empiricalIndia,
     imageAlt: "Empirical India homepage featuring roll-forming machinery and a product enquiry call to action.",
@@ -136,8 +149,8 @@ export const projects: Project[] = [
       { step: "Utility Styling", stack: "Tailwind CSS", detail: "Delivers responsive layout and industrial presentation across public pages.", sectionTitle: "Technology" },
     ],
     sections: [
-      { title: "About the project", body: "A professional industrial website showcasing manufacturing capabilities, machinery, product catalogs, and customer enquiry solutions." },
-      { title: "Technology", body: "The live site is built with Next.js and React, with Tailwind CSS utility classes visible in its public pages." },
+      { title: "About the project", body: "The product catalogue connects machinery specifications to an enquiry form so buyers can contact Empirical India about a particular production line." },
+      { title: "Technology", body: "The site uses Next.js for routing, React components for the product catalogue and Tailwind CSS for responsive layouts." },
     ],
     links: [{ label: "Visit Website", href: "https://www.empiricalindia.com/", primary: true }],
   },
@@ -149,13 +162,13 @@ export const projects: Project[] = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
     image: portfolioPreview,
     mobileImage: mobilePreview,
-    imageAlt: "Om Patil’s developer portfolio with the profile panel and MERN stack console.",
+    imageAlt: "Om Patil’s portfolio with his portrait, developer introduction and core technologies.",
     shareImage: "/work/portfolio/share.png",
     caption: "One content record supplies the project summary, case study, and sharing metadata.",
     architecture: [
       { step: "Typed Data", stack: "TypeScript", detail: "Single typed collection driving project cards, case studies, and metadata.", sectionTitle: "Scope" },
       { step: "Server Pages", stack: "Next.js App Router", detail: "Server-renders homepage and /work/[slug] routes with proxy.ts 404 handling.", sectionTitle: "Engineering decision" },
-      { step: "Client Islands", stack: "React Client", detail: "Isolates theme storage, 3D optical instruments, and stack console controls.", sectionTitle: "Engineering decision" },
+      { step: "Client Islands", stack: "React Client", detail: "Isolates theme storage, interactive 3D previews, and stack console controls.", sectionTitle: "Engineering decision" },
       { step: "Design System", stack: "Tailwind CSS", detail: "Tokenized light/dark glass surfaces, typography, and reduced-motion fallbacks.", sectionTitle: "Result" },
     ],
     sections: [
@@ -168,9 +181,11 @@ export const projects: Project[] = [
 ];
 
 export const navigation = [
-  { label: "Projects", href: "/#work" },
-  { label: "About", href: "/#about" },
-  { label: "Skills", href: "/#stack" },
-  { label: "Experience", href: "/#experience" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Home", href: "/#home", description: "Hero" },
+  { label: "About", href: "/#about", description: "About me, experience & education" },
+  { label: "Freelance", href: "/#freelance", description: "Web development services" },
+  { label: "Skills", href: "/#stack", description: "Technical skills & ecosystem" },
+  { label: "Projects", href: "/#work", description: "Featured projects" },
+  { label: "Awards", href: "/#achievements", description: "Awards & achievements" },
+  { label: "Contact", href: "/#contact", description: "Get in touch" },
 ];

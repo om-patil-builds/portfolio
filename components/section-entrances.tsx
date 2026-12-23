@@ -21,7 +21,7 @@ export function SectionEntrances({ children }: { children: ReactNode }) {
         const { gsap } = await import("gsap");
         if (disposed || preference.matches) return;
         for (const { target } of visible) {
-          const items = target.querySelectorAll("[data-reveal], #experience article");
+          const items = target.querySelectorAll("[data-reveal]");
           if (!items.length) continue;
           const tween = gsap.from(items, {
             y: 10, duration: .42, stagger: .065, ease: "power2.out", clearProps: "transform",

@@ -9,7 +9,7 @@ import { indexable, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const sans = localFont({ src: "./fonts/instrumentsans-latin.woff2", variable: "--body", weight: "400 700", display: "swap" });
-const display = localFont({ src: "./fonts/redhattext-latin.woff2", variable: "--display", weight: "400 700", display: "swap" });
+const serif = localFont({ src: "./fonts/instrument-serif.woff2", variable: "--serif", weight: "400", style: "italic", display: "swap" });
 const mono = localFont({ src: "./fonts/splinesansmono-latin.woff2", variable: "--mono", weight: "400 700", display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const initialTheme = `(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
+  return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
     <head><script dangerouslySetInnerHTML={{ __html: initialTheme }}/></head>
     <body id="top"><a href="#main" className="skip">Skip to content</a><HomePointerEffects /><XRayOverlay /><LenisProvider><Header />{children}<Footer /></LenisProvider></body>
   </html>;

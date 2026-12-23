@@ -43,6 +43,7 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
       const resolved = resolveCanonicalSkill(requested, allSkills);
       if (!resolved) return;
       setDomain("All");
+      setLayerSyncActive(false);
       setSkill(resolved);
       setActiveLayer(getSkillMeta(resolved).layer);
       setMap(true);
@@ -96,9 +97,9 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
   }
 
   return (
-    <section id="stack" className="section">
-      <p className="label">Expertise // Technology matrix</p>
-      <h2>Technical expertise</h2>
+    <section id="stack" className="section" tabIndex={-1} aria-labelledby="skills-heading">
+      <p className="label">03 / Toolkit</p>
+      <h2 id="skills-heading">Technical <em>skills</em></h2>
       <div className="skill-toolbar">
         <div className="switcher" role="group" aria-label="Filter technical skills">
           {["All", ...skillGroups.map(g => g.title)].map(title => (
@@ -111,18 +112,19 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
                 const group = skillGroups.find(item => item.title === title);
                 if (group && !group.skills.includes(skill)) {
                   const first = group.skills[0];
+                  setLayerSyncActive(false);
                   setSkill(first);
                   setActiveLayer(getSkillMeta(first).layer);
                 }
               }}
             >
-              {title === "All" ? `All stack (${count})` : title}
+              {title === "All" ? `All (${count})` : title === "Developer tools & AI" ? "Tools & AI" : title.split(" ")[0]}
             </button>
           ))}
         </div>
         <div className="switcher" role="group" aria-label="Expertise view">
           <button type="button" aria-pressed={!map} onClick={() => setMap(false)}>
-            Matrix grid
+            List
           </button>
           <button type="button" aria-pressed={map} onClick={() => setMap(true)}>
             Ecosystem map
@@ -143,6 +145,7 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
           <div className="matrix">
             {groups.map(group => (
               <div className="domain" key={group.title}>
+                <h3>{group.title}</h3>
                 <div className="nodes">
                   {group.skills.map(name => {
                     const isLayerMatch = layerSyncActive && getSkillMeta(name).layer === activeLayer;
@@ -154,7 +157,6 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
                         onClick={() => selectSkill(name)}
                         aria-pressed={skill === name}
                       >
-                        <small>{group.title}</small>
                         <strong>{name}</strong>
                       </button>
                     );

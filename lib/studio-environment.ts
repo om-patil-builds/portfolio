@@ -6,7 +6,6 @@ export function mountStudioEnvironment(
   { accent, teal, dark }: { accent: string; teal: string; dark: boolean },
 ): () => void {
   const pmrem = new THREE.PMREMGenerator(gl);
-  pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(dark ? "#16161a" : "#f4eff6");
@@ -38,7 +37,8 @@ export function mountStudioEnvironment(
     disposables.push(geo, mat);
   }
 
-  const target = pmrem.fromScene(envScene, 0.04);
+  // The studio only contains four broad light panels. Small cube faces suffice.
+  const target = pmrem.fromScene(envScene, 0.04, 0.1, 100, { size: 64 });
   for (const item of disposables) item.dispose();
   pmrem.dispose();
 

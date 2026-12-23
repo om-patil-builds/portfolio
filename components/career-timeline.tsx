@@ -43,9 +43,9 @@ export function CareerTimeline({ items }: { items: MilestoneItem[] }) {
           const cards = container.querySelectorAll<HTMLElement>(".career-card");
           gsap.fromTo(
             fill,
-            { scaleX: 0 },
+            { scaleY: 0 },
             {
-              scaleX: 1,
+              scaleY: 1,
               ease: "none",
               scrollTrigger: {
                 trigger: container,
@@ -98,61 +98,18 @@ export function CareerTimeline({ items }: { items: MilestoneItem[] }) {
     };
   }, [items.length]);
 
-  function focusMilestone(index: number) {
-    setActiveIndex(index);
-    const el = containerRef.current?.querySelectorAll<HTMLElement>(".career-card")[index];
-    el?.focus({ preventScroll: true });
-  }
-
   return (
-    <div ref={containerRef} className="career-timeline">
-      <div className="career-rail" aria-label="Career milestone progress">
-        <div className="career-rail-track" aria-hidden="true">
-          <span ref={railFillRef} className="career-rail-fill" />
-        </div>
-        <div className="career-stops">
-          {items.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`career-stop${index <= activeIndex ? " is-reached" : ""}`}
-              aria-pressed={activeIndex === index}
-              onClick={() => focusMilestone(index)}
-            >
-              <span className="career-stop-dot" aria-hidden="true" />
-              <span className="career-stop-label">
-                {String(index + 1).padStart(2, "0")} · {item.dates}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="career-grid">
-        {items.map((item, index) => {
-          const card = (
-            <article
-              key={item.id}
-              tabIndex={-1}
-              className={`career-card${activeIndex === index ? " is-active" : ""}`}
-            >
-              <p className="label teal">{item.dates}</p>
-              <h3>{item.title}</h3>
-              <small>{item.subtitle}</small>
-              <p>{item.body}</p>
-            </article>
-          );
-
-          if (item.kind === "education") {
-            return (
-              <div key={item.id} id="education">
-                {card}
-              </div>
-            );
-          }
-          return card;
-        })}
-      </div>
+    <div id="experience" ref={containerRef} className="career-timeline">
+      <span className="career-rail" aria-hidden="true"><span ref={railFillRef} /></span>
+      {items.map((item, index) => (
+        <article key={item.id} id={item.kind === "education" ? "education" : undefined}
+          className={`career-card${index <= activeIndex ? " is-active" : ""}`}>
+          <p className="label">{item.dates}</p>
+          <h3>{item.title}</h3>
+          <strong>{item.subtitle}</strong>
+          <p>{item.body}</p>
+        </article>
+      ))}
     </div>
   );
 }

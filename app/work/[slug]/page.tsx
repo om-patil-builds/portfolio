@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CaseStudy({ params }: Props) {
   const project = findProject((await params).slug);
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
   const allSkills = skillGroups.flatMap(group => group.skills);
   return (
     <main id="main" tabIndex={-1} className="shell case">
@@ -67,10 +68,14 @@ export default async function CaseStudy({ params }: Props) {
             {link.label} <span aria-hidden="true">↗</span>
           </a>
         ))}
-        <Link href="/#contact" className="button" data-magnetic>
+        <Link href="/#contact" className="button primary" data-magnetic>
           <span className="magnetic-inner">Contact Om ↗</span>
         </Link>
       </div>
+      <Link href={`/work/${next.slug}`} className="next-case">
+        <span className="label">Next case study</span>
+        <strong>{next.title} ↗</strong>
+      </Link>
     </main>
   );
 }

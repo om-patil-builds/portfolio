@@ -37,11 +37,14 @@ export function ProjectStage({
   const hasVideo = Boolean(project.video?.webm || project.video?.mp4);
 
   useEffect(() => {
+    if (!nearView) return;
     const media = matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
     const checkWebGL = () => {
       try {
         const test = document.createElement("canvas");
-        return Boolean(test.getContext("webgl2") || test.getContext("webgl"));
+        const gl = test.getContext("webgl2");
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        return Boolean(gl);
       } catch {
         return false;
       }
@@ -54,7 +57,7 @@ export function ProjectStage({
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
-  }, []);
+  }, [nearView]);
 
   useEffect(() => {
     const node = stageRef.current;

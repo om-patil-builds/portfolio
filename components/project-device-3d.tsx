@@ -514,13 +514,22 @@ export function ProjectDevice3D({
   const pointerOffset = useRef({ x: 0, y: 0, hovered: false });
 
   useEffect(() => {
-    const themeObserver = new MutationObserver(() => setPalette(readPalette()));
+    if (!activeInView) return;
+    const sync = () => {
+      const next = readPalette();
+      setPalette(current => current.dark === next.dark ? current : next);
+    };
+    const themeObserver = new MutationObserver(sync);
+    const frame = requestAnimationFrame(sync);
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme"],
     });
-    return () => themeObserver.disconnect();
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      themeObserver.disconnect();
+    };
+  }, [activeInView]);
 
   const animating = hovered || dragging || (mode === "video" && videoReady);
 

@@ -47,8 +47,8 @@ const ALL_COMMANDS: CommandItem[] = [
     id: `nav-${item.href}`,
     category: "Navigation" as const,
     label: item.label,
-    hint: item.href,
-    keywords: `section jump ${item.label} ${item.href}`,
+    hint: item.description,
+    keywords: `section jump ${item.description} ${item.label} ${item.href}`,
     action: { type: "nav" as const, href: item.href },
   })),
   ...projects.map(project => ({
@@ -175,9 +175,15 @@ export function NavigationMenu() {
     if (!q) {
       return ALL_COMMANDS.filter(item => item.category !== "Skills");
     }
-    return ALL_COMMANDS.filter(
-      item => item.label.toLowerCase().includes(q) || item.keywords.toLowerCase().includes(q),
-    );
+    // An exact skill name should outrank a project that uses the skill.
+    const rank = (item: CommandItem) => {
+      const label = item.label.toLowerCase();
+      if (label === q) return 0;
+      if (label.startsWith(q)) return 1;
+      if (label.includes(q)) return 2;
+      return item.keywords.toLowerCase().includes(q) ? 3 : 4;
+    };
+    return ALL_COMMANDS.filter(item => rank(item) < 4).sort((a, b) => rank(a) - rank(b));
   }, [search]);
 
   const safeActiveIndex = filtered.length ? Math.min(activeIndex, filtered.length - 1) : 0;
@@ -190,7 +196,10 @@ export function NavigationMenu() {
       case "nav":
         closePalette(false);
         if (pathname === "/" && action.href.startsWith("/#")) {
-          document.getElementById(action.href.slice(2))?.scrollIntoView({ behavior: motionBehavior });
+          const section = document.getElementById(action.href.slice(2));
+          window.history.pushState(null, "", action.href);
+          section?.focus({ preventScroll: true });
+          section?.scrollIntoView({ behavior: motionBehavior });
         } else {
           router.push(action.href);
         }
@@ -203,7 +212,9 @@ export function NavigationMenu() {
         closePalette(false);
         if (pathname === "/") {
           window.dispatchEvent(new CustomEvent("portfolio:select-skill", { detail: { skill: action.skill } }));
-          document.getElementById("stack")?.scrollIntoView({ behavior: motionBehavior });
+          const stack = document.getElementById("stack");
+          stack?.focus({ preventScroll: true });
+          stack?.scrollIntoView({ behavior: motionBehavior });
         } else {
           router.push(`/?skill=${encodeURIComponent(action.skill)}#stack`);
         }
@@ -261,6 +272,7 @@ export function NavigationMenu() {
     <dialog
       ref={dialog}
       className="menu-dialog"
+      data-lenis-prevent
       aria-label="Command palette"
       onClose={() => {
         if (shouldRestoreFocus.current) {
@@ -282,6 +294,10 @@ export function NavigationMenu() {
             ref={searchInput}
             id="menu-search"
             type="search"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="commands"
+            aria-activedescendant={filtered.length ? `command-${safeActiveIndex}` : undefined}
             placeholder="Search sections, projects, skills…"
             value={search}
             onChange={event => {
@@ -294,15 +310,15 @@ export function NavigationMenu() {
           type="button"
           className="chip palette-esc"
           onClick={() => closePalette(true)}
-          aria-label="Close command palette"
+          aria-label="Esc — Close command palette"
         >
           ESC
         </button>
       </div>
 
-      <div ref={listRef} className="palette-list" role="listbox" aria-label="Commands">
+      <div id="commands" ref={listRef} className="palette-list" role="listbox" aria-label="Commands">
         {filtered.length === 0 ? (
-          <p className="palette-empty" role="status">
+          <p className="palette-empty" role="option" aria-selected="false" aria-disabled="true">
             No matching sections, projects, or skills.
           </p>
         ) : (
@@ -311,6 +327,8 @@ export function NavigationMenu() {
               key={item.id}
               type="button"
               role="option"
+              id={`command-${index}`}
+              tabIndex={-1}
               aria-selected={index === safeActiveIndex}
               className={`palette-item${index === safeActiveIndex ? " is-active" : ""}`}
               onMouseEnter={() => setActiveIndex(index)}
@@ -341,11 +359,12 @@ export function NavigationMenu() {
         type="button"
         className="menu-trigger"
         onClick={openPalette}
-        aria-label="Open command palette"
+        aria-keyshortcuts="Control+K Meta+K"
         aria-haspopup="dialog"
       >
-        <span>Menu</span>
+        <span className="menu-label">Menu</span>
         <kbd>⌘ K</kbd>
+        <span className="sr-only">Open command palette</span>
       </button>
       {isClient ? createPortal(dialogElement, document.body) : null}
     </>

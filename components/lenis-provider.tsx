@@ -47,7 +47,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       options={{
         lerp: 0.085,
         smoothWheel: true,
-        anchors: { offset: -96 },
+        stopInertiaOnNavigate: true,
         respectReducedMotion: true,
       }}
     >

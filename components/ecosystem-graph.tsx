@@ -129,7 +129,7 @@ export function EcosystemGraph({
   return (
     <div className="ecosystem-stage glass" ref={stageRef}>
       <div className="eco-header">
-        <span className="label muted">Dependency topology · {visibleSkills.size} nodes</span>
+        <span className="label muted">Connections · {visibleSkills.size} nodes</span>
         <div className="eco-legend" aria-hidden="true">
           <span className="eco-legend-item is-active">
             <i /> Active path
@@ -140,7 +140,7 @@ export function EcosystemGraph({
         </div>
       </div>
 
-      {stageSize.width >= 640 && curves.length > 0 && (
+      {stageSize.width > 0 && curves.length > 0 && (
         <svg
           className="eco-edges"
           width={stageSize.width}

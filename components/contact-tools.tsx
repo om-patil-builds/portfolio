@@ -12,7 +12,7 @@ export function CopyEmail({ email }: { email: string }) {
       setStatus("Select the address to copy it");
     }
   }
-  return <button className="copy-email" onClick={copy}><span className="symbol" aria-hidden="true">content_copy</span> {email}<span role="status">{status}</span></button>;
+  return <button className="copy-email" aria-label="Copy email address" onClick={copy}><span className="symbol" aria-hidden="true">content_copy</span><span role="status">{status}</span></button>;
 }
 
 export function Inquiry({ email }: { email: string }) {
