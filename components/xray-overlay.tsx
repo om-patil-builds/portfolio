@@ -15,7 +15,7 @@ interface BlueprintBox {
 
 const REGION_BLUEPRINTS: { selector: string; label: string; meta: string }[] = [
   { selector: "header.header", label: "CLIENT SHELL", meta: "Sticky Glass · ViewTransition(site-header)" },
-  { selector: "#home", label: "SERVER + R3F HERO", meta: "Eager LCP Photo · GLSL Shader · R3F Prism" },
+  { selector: "#home", label: "SERVER + GLSL HERO", meta: "Eager LCP Photo · WebGL2 Pixel Reconstruction" },
   { selector: "#work", label: "3D WORK SHOWCASE", meta: "IntersectionObserver · Procedural R3F Rigs" },
   { selector: "#about", label: "SERVER SECTION", meta: "Static RSC · Tokenized Domains" },
   { selector: "#stack", label: "ECOSYSTEM ISLAND", meta: "SVG Bezier Graph · Synced StackConsole" },

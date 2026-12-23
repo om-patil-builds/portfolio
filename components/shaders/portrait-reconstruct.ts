@@ -16,12 +16,13 @@ export const PORTRAIT_FRAGMENT_SHADER = /* glsl */ `
   uniform vec2 uUvScale;
   uniform vec2 uUvOffset;
   uniform float uTime;
-  uniform float uWave;       // -0.25 .. 1.25 sweep progress, < 0 inactive
-  uniform vec2 uPointer;     // normalized 0..1 top-left origin
-  uniform float uLensAlpha;  // 0..1 hover lens intensity
-  uniform float uVelocity;   // smoothed pointer speed
-  uniform vec3 uPrimary;     // theme oxblood / coral
-  uniform vec3 uSecondary;   // theme teal
+  uniform float uWave;        // -0.2 .. 1.24 sweep progress, < 0 inactive
+  uniform vec2 uPointer;      // normalized 0..1 top-left origin
+  uniform vec2 uVelocityVec;  // smoothed directional pointer velocity
+  uniform float uLensAlpha;   // 0..1 smooth cursor dispersion envelope
+  uniform float uVelocity;    // scalar speed magnitude
+  uniform vec3 uPrimary;      // theme carmine / coral
+  uniform vec3 uSecondary;    // theme teal
 
   varying vec2 vUv;
 
@@ -32,7 +33,6 @@ export const PORTRAIT_FRAGMENT_SHADER = /* glsl */ `
   }
 
   vec2 toCoverUv(vec2 uv) {
-    // WebGL vUv.y goes bottom->top (0..1); map to image cover coordinates cleanly
     vec2 centered = (uv - 0.5) * uUvScale + 0.5 + uUvOffset;
     return clamp(centered, 0.001, 0.999);
   }
@@ -41,70 +41,84 @@ export const PORTRAIT_FRAGMENT_SHADER = /* glsl */ `
     vec2 uv = vUv;
     vec2 pointerUv = vec2(uPointer.x, 1.0 - uPointer.y);
 
-    float waveAlpha = 0.0;
-    vec2 waveOffset = vec2(0.0);
-    float edgeHighlight = 0.0;
-    float gridSize = 54.0;
+    float waveField = 0.0;
+    float waveCrest = 0.0;
+    vec2 waveDisplace = vec2(0.0);
 
-    // 1. Diagonal Pixel Reconstruction Wavefront
+    // 1. Two-stage optical scan & reconstruction wavefront
     if (uWave >= -0.2 && uWave <= 1.25) {
-      float diag = (uv.x * 0.62 + (1.0 - uv.y) * 0.38);
+      float diag = (uv.x * 0.65 + (1.0 - uv.y) * 0.35);
       float dist = diag - uWave;
-      float band = exp(-pow(dist / 0.115, 2.0));
-      float leadEdge = exp(-pow((dist + 0.025) / 0.036, 2.0));
+      float bandNorm = dist / 0.115;
+      float crestNorm = (dist + 0.022) / 0.028;
+      float band = exp(-(bandNorm * bandNorm));
+      waveCrest = exp(-(crestNorm * crestNorm));
 
-      vec2 coarseCell = floor(uv * 54.0);
+      vec2 coarseCell = floor(uv * 48.0);
       float rnd = hash21(coarseCell);
-      float cellGate = smoothstep(0.12, 0.95, band * (0.68 + 0.52 * rnd));
-
-      waveAlpha = cellGate;
-      edgeHighlight = leadEdge * (0.55 + 0.45 * rnd);
-      waveOffset = (vec2(rnd - 0.5, fract(rnd * 13.7) - 0.5)) * (0.018 * band);
+      waveField = smoothstep(0.10, 0.90, band * (0.72 + 0.48 * rnd));
+      waveDisplace = vec2(rnd - 0.5, fract(rnd * 17.3) - 0.5) * (0.016 * band);
     }
 
-    // 2. Cursor-Reactive Optical Lens & Micro-Lattice
-    float lensMask = 0.0;
-    vec2 lensOffset = vec2(0.0);
+    // 2. Smooth cursor-driven kinetic pixel dispersion & elastic reconstruction
+    float cursorField = 0.0;
+    float coreField = 0.0;
+    vec2 cursorDisplace = vec2(0.0);
     if (uLensAlpha > 0.002) {
       float aspect = uResolution.x / max(uResolution.y, 1.0);
       vec2 delta = (uv - pointerUv) * vec2(aspect, 1.0);
       float d = length(delta);
-      float radius = 0.175 + min(uVelocity * 0.04, 0.045);
-      lensMask = smoothstep(radius, 0.015, d) * uLensAlpha;
 
-      float pulse = 1.0 + sin(d * 42.0 - uTime * 5.0) * 0.08;
-      lensOffset = normalize(delta + vec2(0.0001)) * (0.0065 * lensMask * pulse);
-      gridSize = mix(54.0, 76.0, lensMask);
+      float outerRadius = 0.215 + min(uVelocity * 0.028, 0.048);
+      float innerRadius = outerRadius * 0.56;
+
+      cursorField = smoothstep(outerRadius, 0.01, d) * uLensAlpha;
+      coreField = smoothstep(innerRadius, 0.0, d) * uLensAlpha;
+
+      vec2 trailDir = vec2(-uVelocityVec.x, uVelocityVec.y);
+      vec2 radialDir = delta / max(d, 0.0001);
+      float cellNoise = hash21(floor(uv * 52.0) + 3.7) - 0.5;
+
+      cursorDisplace =
+        (trailDir * (0.020 * cursorField)) +
+        (radialDir * (0.0055 * coreField)) +
+        (vec2(cellNoise, fract(cellNoise * 9.1) - 0.5) * (0.0065 * coreField));
     }
 
-    float totalEffect = clamp(max(waveAlpha, lensMask), 0.0, 1.0);
-    if (totalEffect < 0.003) {
+    float effect = clamp(max(waveField, cursorField), 0.0, 1.0);
+    if (effect < 0.003) {
       discard;
     }
 
-    // Quantized pixel cell coordinates + local cell border line
-    vec2 gridUv = (floor((uv + waveOffset) * gridSize) + 0.5) / gridSize;
-    vec2 cellFrac = fract((uv + waveOffset) * gridSize);
-    float cellBorder = smoothstep(0.08, 0.0, min(min(cellFrac.x, 1.0 - cellFrac.x), min(cellFrac.y, 1.0 - cellFrac.y)));
+    // Adaptive voxel density: fine perimeter lattice tightening into architectural voxels near core
+    float cellDensity = mix(82.0, 44.0, clamp(max(coreField, waveCrest), 0.0, 1.0));
+    vec2 displacedUv = uv + waveDisplace + cursorDisplace;
+    vec2 snappedUv = (floor(displacedUv * cellDensity) + 0.5) / cellDensity;
 
-    vec2 sampleUv = mix(toCoverUv(uv + lensOffset), toCoverUv(gridUv), totalEffect * 0.92);
+    vec2 cellFrac = fract(displacedUv * cellDensity);
+    float edgeDist = min(min(cellFrac.x, 1.0 - cellFrac.x), min(cellFrac.y, 1.0 - cellFrac.y));
+    float seam = smoothstep(0.068, 0.0, edgeDist);
 
-    // Subtle RGB spectral dispersion along active wave / lens
-    float chroma = (0.0038 * totalEffect) + (0.0045 * edgeHighlight);
+    vec2 sampleUv = mix(toCoverUv(displacedUv), toCoverUv(snappedUv), clamp(effect * 0.90, 0.0, 1.0));
+
+    // Subtle optical chromatic micro-dispersion (restrained & glass-accurate)
+    float chroma = (0.0030 * effect) + (0.0038 * waveCrest);
     float r = texture2D(uTexture, sampleUv + vec2(chroma, 0.0)).r;
     float g = texture2D(uTexture, sampleUv).g;
     float b = texture2D(uTexture, sampleUv - vec2(chroma, 0.0)).b;
     vec3 reconstructed = vec3(r, g, b);
 
-    // Luminance-weighted oxblood / teal cell telemetry tint
     float luma = dot(reconstructed, vec3(0.299, 0.587, 0.114));
-    float toneSwitch = step(0.5, hash21(floor(uv * gridSize) + 7.1));
-    vec3 accentColor = mix(uPrimary, uSecondary, toneSwitch);
+    float pairPick = step(0.5, hash21(floor(displacedUv * cellDensity) + 11.4));
+    vec3 seamTint = mix(uPrimary, uSecondary, pairPick);
 
-    vec3 outColor = reconstructed;
-    outColor = mix(outColor, accentColor * (0.55 + luma * 0.75), cellBorder * (0.38 * totalEffect + 0.45 * edgeHighlight));
-    outColor += accentColor * (edgeHighlight * 0.22);
+    vec3 outColor = mix(
+      reconstructed,
+      mix(reconstructed, seamTint * (0.58 + luma * 0.65), 0.72),
+      seam * (0.38 * effect + 0.48 * waveCrest)
+    );
+    outColor += seamTint * (waveCrest * 0.18);
 
-    gl_FragColor = vec4(outColor, clamp(totalEffect * 0.94, 0.0, 0.96));
+    gl_FragColor = vec4(outColor, clamp(effect * 0.94, 0.0, 0.95));
   }
 `;

@@ -49,8 +49,9 @@ export function PortraitDissolve() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const panel = canvas?.parentElement;
-    const photo = panel?.querySelector("img");
+    const optics = canvas?.parentElement;
+    const panel = canvas?.closest(".portrait-pane") as HTMLElement | null;
+    const photo = optics?.querySelector("img");
     if (!canvas || !panel || !photo) return;
 
     const desktopMotion = matchMedia(
@@ -111,6 +112,7 @@ export function PortraitDissolve() {
       uTime: gl.getUniformLocation(program, "uTime"),
       uWave: gl.getUniformLocation(program, "uWave"),
       uPointer: gl.getUniformLocation(program, "uPointer"),
+      uVelocityVec: gl.getUniformLocation(program, "uVelocityVec"),
       uLensAlpha: gl.getUniformLocation(program, "uLensAlpha"),
       uVelocity: gl.getUniformLocation(program, "uVelocity"),
       uPrimary: gl.getUniformLocation(program, "uPrimary"),
@@ -160,6 +162,7 @@ export function PortraitDissolve() {
     let waveProgress = -1;
     let waveStart = 0;
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    const velVec = { x: 0, y: 0 };
     let lensAlpha = 0;
     let targetLens = 0;
     let velocity = 0;
@@ -192,20 +195,25 @@ export function PortraitDissolve() {
       lastFrame = now;
 
       if (waveProgress >= -0.2) {
-        const elapsed = (now - waveStart) / 920;
-        waveProgress = elapsed >= 1.25 ? -1 : -0.18 + elapsed * 1.43;
+        const linearT = Math.max(0, (now - waveStart) / 960);
+        const eased = 1 - Math.pow(Math.max(0, 1 - Math.min(linearT, 1)), 1.65);
+        waveProgress = linearT >= 1.06 ? -1 : -0.10 + eased * 1.28;
       }
 
-      // Fade lens when pointer pauses (> 240ms) or leaves
-      if (targetLens > 0 && now - lastPointerTime > 260) {
+      // Hold pointer lens long enough to witness elastic pixel reconstruction after cursor pauses
+      if (targetLens > 0 && now - lastPointerTime > 360) {
         targetLens = 0;
       }
 
       const lerpFactor = 1 - Math.exp(-dt * 12);
       pointer.x += (pointer.tx - pointer.x) * lerpFactor;
       pointer.y += (pointer.ty - pointer.y) * lerpFactor;
-      lensAlpha += (targetLens - lensAlpha) * (1 - Math.exp(-dt * (targetLens > lensAlpha ? 14 : 5.5)));
-      velocity *= Math.exp(-dt * 8);
+      const decayRate = targetLens > lensAlpha ? 16 : 3.2;
+      lensAlpha += (targetLens - lensAlpha) * (1 - Math.exp(-dt * decayRate));
+      const velDecay = Math.exp(-dt * 6.5);
+      velocity *= velDecay;
+      velVec.x *= velDecay;
+      velVec.y *= velDecay;
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -230,6 +238,7 @@ export function PortraitDissolve() {
         gl.uniform1f(uniforms.uTime, now * 0.001);
         gl.uniform1f(uniforms.uWave, waveProgress);
         gl.uniform2f(uniforms.uPointer, pointer.x, pointer.y);
+        gl.uniform2f(uniforms.uVelocityVec, velVec.x, velVec.y);
         gl.uniform1f(uniforms.uLensAlpha, lensAlpha);
         gl.uniform1f(uniforms.uVelocity, velocity);
         gl.uniform3fv(uniforms.uPrimary, primaryRgb);
@@ -272,8 +281,12 @@ export function PortraitDissolve() {
         if (!rect.width || !rect.height) return;
         const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
         const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-        const speed = Math.hypot(nx - pointer.tx, ny - pointer.ty) * 18;
-        velocity = Math.min(2.5, velocity * 0.6 + speed);
+        const dx = nx - pointer.tx;
+        const dy = ny - pointer.ty;
+        const speed = Math.hypot(dx, dy) * 20;
+        velocity = Math.min(2.4, velocity * 0.55 + speed);
+        velVec.x = Math.max(-1.4, Math.min(1.4, velVec.x * 0.55 + dx * 28));
+        velVec.y = Math.max(-1.4, Math.min(1.4, velVec.y * 0.55 + dy * 28));
         pointer.tx = nx;
         pointer.ty = ny;
         targetLens = 1;
