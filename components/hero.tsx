@@ -2,7 +2,7 @@ import Image from "next/image";
 import { profile } from "@/content/portfolio";
 import { PortraitPanel } from "./portrait-panel";
 import { SocialLinks } from "./social-link";
-import { PortraitDissolve } from "./portrait-dissolve";
+import { PortraitOptics } from "./portrait-optics";
 import { MagneticInner } from "./home-pointer-effects";
 import { Arrow } from "./mark";
 import { CoreStack } from "./core-stack";
@@ -80,7 +80,7 @@ export function Hero() {
               loading="eager"
               fetchPriority="high"
             />
-            <PortraitDissolve />
+            <PortraitOptics />
             <PixelEdge />
           </div>
         </PortraitPanel>

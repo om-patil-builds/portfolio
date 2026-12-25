@@ -5,7 +5,11 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 // The square texture uses top-left coordinates, independent of the pane size.
 export const shoulder = { x: 0.1, y: 0.73 };
 export const portraitMotion = "(prefers-reduced-motion: no-preference) and (forced-colors: none)";
-const PortraitContext = createContext<typeof shoulder | null>(null);
+const PortraitContext = createContext<{
+  replay: typeof shoulder | null;
+  wireframe: boolean;
+  setReliefReady: (ready: boolean) => void;
+}>({ replay: null, wireframe: false, setReliefReady: () => {} });
 
 export function usePortraitState() {
   return useContext(PortraitContext);
@@ -14,8 +18,11 @@ export function usePortraitState() {
 export function PortraitPanel({ children }: { children: ReactNode }) {
   const [replay, setReplay] = useState<typeof shoulder | null>(null);
 
+  const [reliefReady, setReliefReady] = useState(false);
+  const [wireframe, setWireframe] = useState(false);
+
   return (
-    <PortraitContext.Provider value={replay}>
+    <PortraitContext.Provider value={{ replay, wireframe: reliefReady && wireframe, setReliefReady }}>
       <figure className="portrait">
         <div
           className="portrait-pane"
@@ -53,7 +60,18 @@ export function PortraitPanel({ children }: { children: ReactNode }) {
             Replay effect
           </button>
           <span className="mono">
-            Fig. 01 <i /> Portrait
+            Fig. 01 <i /> {reliefReady ? (
+              <button
+                type="button"
+                className="portrait-mode mono"
+                title="Toggle jacket wireframe"
+                aria-label="Jacket wireframe"
+                aria-pressed={wireframe}
+                onClick={() => setWireframe(value => !value)}
+              >
+                {wireframe ? "Wireframe" : "Portrait"}
+              </button>
+            ) : "Portrait"}
           </span>
         </figcaption>
       </figure>

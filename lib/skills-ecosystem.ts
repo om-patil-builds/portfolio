@@ -106,13 +106,13 @@ const RAW_META: Record<string, SkillMeta> = {
   Vercel: {
     layer: 1,
     role: "Edge hosting",
-    summary: "Deploys Next.js and React frontends with preview branches and edge routing.",
+    summary: "Deploys Next.js, React, and Vite frontends with preview branches and edge routing.",
     connects: ["Next.js", "React.js", "GitHub", "Cloudflare"],
   },
   Render: {
     layer: 1,
     role: "API hosting",
-    summary: "Hosts Node.js and Express backend services with managed environment config.",
+    summary: "Hosts Node.js, Express, and WebSocket backend services with managed environment config.",
     connects: ["Node.js", "Express.js", "GitHub", "MongoDB"],
   },
   Cloudflare: {
@@ -209,10 +209,11 @@ export const LAYER_LABELS: Record<StackLayerIndex, string> = {
 };
 
 const SKILL_ALIASES: Record<string, string[]> = {
-  "React.js": ["React", "React.js"],
-  "Express.js": ["Express", "Express.js"],
+  "React.js": ["React", "React.js", "React 19"],
+  "Express.js": ["Express", "Express.js", "Express 5"],
   "Google Gemini": ["Google Gemini", "Gemini"],
   "Tailwind CSS": ["Tailwind CSS", "TailwindCSS"],
+  MongoDB: ["MongoDB", "MongoDB Atlas", "Mongoose"],
 };
 
 export function resolveCanonicalSkill(tech: string, allSkills: string[]): string | undefined {

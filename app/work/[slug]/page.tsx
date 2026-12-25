@@ -61,7 +61,7 @@ export default async function CaseStudy({ params }: Props) {
         })}
       </ul>
       <ProjectFigure project={project} detailed />
-      <CaseArchitectureSection flow={project.architecture} />
+      <CaseArchitectureSection flow={project.architecture} pipelineKind={project.pipelineKind} />
       {project.sections.map(({ title, body }) => (
         <section
           key={title}

@@ -36,7 +36,7 @@ function hexToRgbNormalized(
   return fallback;
 }
 
-const desktopQuery = "(min-width: 768px)";
+const desktopQuery = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
 
 function subscribeMotion(update: () => void) {
   const media = matchMedia(portraitMotion);
@@ -49,9 +49,9 @@ function subscribeMotion(update: () => void) {
   };
 }
 
-export function PortraitDissolve() {
+export function PortraitPixels() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const replay = usePortraitState();
+  const { replay } = usePortraitState();
   const origin = useRef<typeof replay>(null);
   // Keep the static photo on small screens until the first tap or replay.
   const enabled = useSyncExternalStore(

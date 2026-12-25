@@ -242,13 +242,16 @@
       .transit {
         background-size: 100% 25%, 3.06% 100%;
       }
+    }
+    @media (max-width: 768px) {
       #contact::before {
         background:
           linear-gradient(165deg, #fff8, #f7f8facc 32%, #e8ebef 47%),
           url("/art/arcade.svg") right top / 150% 48% no-repeat;
       }
       .inquiry::before {
-        inset: -16px -3vw;
+        inset: 0;
+        border-radius: 12px;
       }
     }
     @media (prefers-reduced-transparency: reduce) {

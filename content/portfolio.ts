@@ -1,4 +1,6 @@
 import type { StaticImageData } from "next/image";
+import voiceDesktop from "@/public/work/ai-voice-assistant/home.webp";
+import voiceMobile from "@/public/work/ai-voice-assistant/mobile.webp";
 import portfolioPreview from "@/public/work/portfolio/home.webp";
 import mobilePreview from "@/public/work/portfolio/mobile.webp";
 import geoDesktop from "@/public/work/geointelligent/home.webp";
@@ -33,6 +35,7 @@ export interface Project {
   imageAlt: string;
   shareImage: string;
   caption: string;
+  pipelineKind?: "voice";
   architecture: ArchitectureNode[];
   sections: { title: string; body: string }[];
   links: { label: string; href: string; primary?: boolean }[];
@@ -49,9 +52,10 @@ export const profile = {
     "I build responsive websites and full‑stack apps, from React interfaces to Node.js APIs and MongoDB databases.",
   location: "Nashik, India",
   bio: [
-    "I like working on both sides of a request.",
-    "I’m a computer engineering student in Nashik. On GeoIntelligent, I worked on everything from the search field someone types in to the query that finds the right businesses.",
-    "I built the backend and the first version of the frontend. My teammate then refined the interface and added motion.",
+    "Building ideas into digital solutions.",
+    "I'm Om Patil, a Full-Stack Developer, Freelancer and final-year Computer Engineering student based in Nashik, India.",
+    "I specialize in MERN stack development, building responsive web applications, reliable backend systems and AI-powered solutions.",
+    "I also take on freelance projects, focusing on clean code, performance and user-friendly digital experiences.",
   ],
   email,
   emailHref: `mailto:${email}`,
@@ -223,6 +227,103 @@ export const projects: Project[] = [
     links: [
       { label: "Live Demo", href: "https://geointel-five.vercel.app/", primary: true },
       { label: "GitHub", href: "https://github.com/om-patil-builds/geo-intelligence-platform" },
+    ],
+  },
+  {
+    slug: "ai-voice-assistant",
+    title: "Real-Time AI Voice Assistant",
+    category: "Full-stack conversational AI",
+    summary:
+      "A browser-based conversational AI voice assistant featuring low-latency voice activity detection, instant barge-in interruption, sentence-streaming speech playback, multilingual communication, and persistent session recovery.",
+    technologies: [
+      "React",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "WebSockets",
+      "Web Audio API",
+      "Groq Whisper",
+      "Edge Neural TTS",
+      "Vercel",
+      "Render",
+    ],
+    image: voiceDesktop,
+    mobileImage: voiceMobile,
+    imageAlt:
+      "Real-Time AI Voice Assistant interface showing WebSocket status, barge-in controls, daily quota tracking, and microphone trigger.",
+    shareImage: "/work/ai-voice-assistant/home.webp",
+    caption:
+      "The voice assistant pairs an AudioWorklet client with bidirectional WebSocket streaming, instant barge-in, and daily usage controls.",
+    pipelineKind: "voice",
+    architecture: [
+      {
+        step: "Microphone",
+        stack: "AudioWorklet · Web Audio",
+        detail:
+          "Captures 16 kHz mono PCM frames off the main thread using React 19, Vite, Web Audio API, and AudioWorklet with client-side silence filtering.",
+        sectionTitle: "Low-latency capture & barge-in",
+      },
+      {
+        step: "VAD",
+        stack: "Voice Activity · AbortController",
+        detail:
+          "Detects speech onset in real time and triggers an AbortController signal to immediately cancel in-flight LLM streams and active audio playback for instant barge-in.",
+        sectionTitle: "Low-latency capture & barge-in",
+      },
+      {
+        step: "STT",
+        stack: "Groq Whisper · Rate Guard",
+        detail:
+          "Transcribes English, Marathi, and Hindi speech with STT rate limiting, silence gating, and conditional Marathi transcription refinement.",
+        sectionTitle: "Multilingual speech & voice commands",
+      },
+      {
+        step: "LLM",
+        stack: "GPT-OSS-20B · Model Fallback",
+        detail:
+          "Streams conversational replies through Node.js, Express 5, and ws using GPT-OSS-20B with automatic rate-limit model fallback and multilingual voice-command guards.",
+        sectionTitle: "Reliability, quotas & recovery",
+      },
+      {
+        step: "TTS",
+        stack: "Edge Neural TTS · Web Speech",
+        detail:
+          "Synthesizes Microsoft Edge Neural TTS sentence-by-sentence as tokens stream, with Web Speech Synthesis API fallback when neural synthesis is unavailable.",
+        sectionTitle: "Sentence-streaming playback & resumption",
+      },
+      {
+        step: "Audio Playback",
+        stack: "PlaybackCursor · MongoDB",
+        detail:
+          "Schedules gapless sentence playback while tracking PlaybackCursor offsets for “continue” resumption and persisting sessions in MongoDB Atlas via Mongoose with automatic in-memory fallback.",
+        sectionTitle: "Sentence-streaming playback & resumption",
+      },
+    ],
+    sections: [
+      {
+        title: "Overview & stack",
+        body: "Built with React 19, Vite, Web Audio API, AudioWorklet, WebSockets, and the Web Speech Synthesis API on Vercel, backed by Node.js, Express 5, ws, and Mongoose on Render with MongoDB Atlas persistence.",
+      },
+      {
+        title: "Low-latency capture & barge-in",
+        body: "AudioWorklet captures microphone frames without blocking rendering while real-time voice activity detection monitors speech onset. Speaking mid-reply fires an AbortController that cancels active LLM generation and stops scheduled audio playback immediately.",
+      },
+      {
+        title: "Sentence-streaming playback & resumption",
+        body: "Streamed LLM tokens are segmented into sentences and synthesized concurrently via Microsoft Edge Neural TTS (with Web Speech Synthesis API fallback). A PlaybackCursor tracks sentence progress so users can interrupt anytime and resume seamlessly.",
+      },
+      {
+        title: "Multilingual speech & voice commands",
+        body: "Supports English, Marathi, and Hindi conversations through Groq Whisper with conditional Marathi transcription refinement. Multilingual voice commands include false-trigger prevention to avoid misfires on background speech or partial fragments.",
+      },
+      {
+        title: "Reliability, quotas & recovery",
+        body: "Enforces daily usage quotas, STT rate limiting, CORS origin validation, silence filtering, and automatic rate-limit model fallback from GPT-OSS-20B, alongside persistent session recovery with automatic in-memory database fallback and automated tests.",
+      },
+    ],
+    links: [
+      { label: "Live Demo", href: "https://ai-voice-assistant-tan-eight.vercel.app", primary: true },
+      { label: "GitHub", href: "https://github.com/om-patil-builds/ai-voice-assistant" },
     ],
   },
   {

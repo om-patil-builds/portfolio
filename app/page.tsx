@@ -241,14 +241,32 @@ function Contact() {
             Let’s talk <Arrow />
           </a>
         </h2>
-        <div className="email" data-reveal>
-          <a href={profile.emailHref}>{profile.email}</a>
-          <CopyEmail email={profile.email} />
+        <div className="contact-channels">
+          <div className="email" data-reveal>
+            <a href={profile.emailHref}>{profile.email}</a>
+            <CopyEmail email={profile.email} />
+          </div>
+          <div className="contact-links-row" data-reveal>
+            <a className="contact-phone" href={`tel:+91${profile.phone}`}>
+              <svg
+                className="contact-phone-icon"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
+              </svg>
+              <span>+91 {profile.phone}</span>
+            </a>
+            <SocialLinks />
+          </div>
         </div>
-        <a className="contact-phone" href={`tel:+91${profile.phone}`}>
-          +91 {profile.phone}
-        </a>
-        <SocialLinks />
       </div>
       <Inquiry />
     </section>
@@ -277,7 +295,10 @@ export default function Home() {
               {projects.map((project, i) => (
                 <a href={`#preview-${project.slug}`} key={project.slug}>
                   <span className="mono">0{i + 1}</span>
-                  {project.title.replace(" Platform", "").replace("Developer portfolio", "Portfolio")}
+                  {project.title
+                    .replace("Real-Time ", "")
+                    .replace(" Platform", "")
+                    .replace("Developer portfolio", "Portfolio")}
                 </a>
               ))}
             </nav>

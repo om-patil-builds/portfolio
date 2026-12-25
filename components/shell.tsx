@@ -43,20 +43,23 @@ export function Footer() {
     <footer className="shell footer">
       <div className="footer-identity">
         <Brand />
-        <span>
-          {profile.name}
-          <span className="mono">{profile.location}</span>
-        </span>
+        <div className="footer-meta">
+          <span className="footer-name">{profile.name}</span>
+          <span className="mono footer-location">{profile.location}</span>
+        </div>
       </div>
       <nav className="footer-links" aria-label="Footer">
-        <a href={profile.resume} download>
-          Download résumé <Arrow direction="download" />
+        <a className="footer-action" href={profile.resume} download>
+          <span>Download résumé</span>
+          <Arrow direction="download" />
         </a>
-        <a href={profile.resume} target="_blank" rel="noreferrer">
-          View PDF <Arrow />
+        <a className="footer-action" href={profile.resume} target="_blank" rel="noreferrer">
+          <span>View PDF</span>
+          <Arrow />
         </a>
-        <a href="#top">
-          Back to top <Arrow direction="up" />
+        <a className="footer-top" href="#top" aria-label="Back to top">
+          <span>Back to top</span>
+          <Arrow direction="up" />
         </a>
       </nav>
     </footer>

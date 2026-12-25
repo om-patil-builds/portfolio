@@ -16,20 +16,53 @@ function StackMark({ tool }: { tool: string }) {
       </svg>
     );
   }
+  if (tool === "WebSockets") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M7 17 17 7M7 7h10v10" />
+        <path d="M4 12a8 8 0 0 1 8-8m0 16a8 8 0 0 0 8-8" strokeOpacity="0.45" />
+      </svg>
+    );
+  }
+  if (tool === "Web Audio API") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M4 12h2l2-5 3 10 3-13 3 11 2-3h1" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (tool === "Groq Whisper") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="10" rx="3" />
+        <path d="M6 10a6 6 0 0 0 12 0M12 16v5m-4 0h8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (tool === "Edge Neural TTS") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z" strokeLinejoin="round" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" strokeLinecap="round" />
+      </svg>
+    );
+  }
   return <TechnologyIcon name={tool === "React" || tool === "Express" ? `${tool}.js` : tool} />;
 }
 
 export function ProjectFigure({
   project,
   detailed = false,
+  lead = false,
 }: {
   project: Project;
   detailed?: boolean;
+  lead?: boolean;
 }) {
   return (
     <figure>
       <ViewTransition name={`project-figure-${project.slug}`} share="morph" default="none">
-        <ProjectStage project={project} detailed={detailed} />
+        <ProjectStage project={project} detailed={detailed} lead={lead} />
       </ViewTransition>
       <figcaption>{project.caption}</figcaption>
     </figure>
@@ -41,7 +74,7 @@ export function ProjectPreview({ project, index }: { project: Project; index: nu
   const href = `/work/${project.slug}`;
   return (
     <ProjectReveal id={`preview-${project.slug}`}>
-      <ProjectFigure project={project} />
+      <ProjectFigure project={project} lead={lead} />
       <div className={lead ? "split geo-text" : "project-info"}>
         <div className="project-heading">
           <p className="mono">

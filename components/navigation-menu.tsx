@@ -56,7 +56,7 @@ const ALL_COMMANDS: CommandItem[] = [
     category: "Projects" as const,
     label: project.title,
     hint: "Case study ↗",
-    keywords: `${project.title} ${project.category} ${project.technologies.join(" ")}`,
+    keywords: `${project.title} ${project.category} ${project.summary} ${project.technologies.join(" ")} ${project.architecture.map(node => `${node.step} ${node.stack} ${node.detail}`).join(" ")}`,
     action: { type: "route" as const, href: `/work/${project.slug}` },
   })),
   {

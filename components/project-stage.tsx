@@ -16,14 +16,16 @@ const ProjectDevice3D = dynamic(
 export function ProjectStage({
   project,
   detailed = false,
+  lead = false,
 }: {
   project: Project;
   detailed?: boolean;
+  lead?: boolean;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null);
 
-  const studio = detailed || project.slug === "geointelligent-platform";
+  const studio = detailed || lead || project.slug === "ai-voice-assistant";
   const [mode, setMode] = useState<DeviceStageMode>(
     studio && project.mobileImage ? "both" : "desktop",
   );
