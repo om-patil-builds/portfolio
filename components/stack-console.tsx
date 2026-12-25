@@ -66,10 +66,7 @@ export function StackConsole({
 
   return (
     <div className="stack-console">
-      <div className="console-controls" role="group" aria-label="Preview a stack layer">
-        <span aria-hidden="true" className="console-prompt">
-          ›_
-        </span>
+      <div className="console-controls tabs" role="group" aria-label="Preview a stack layer">
         {stackLayers.map((item, index) => (
           <button
             key={item.layer}
@@ -82,7 +79,6 @@ export function StackConsole({
         ))}
       </div>
       <p className="console-output">
-        <span aria-hidden="true">❯ </span>
         <code>
           <span className="sr-only" aria-live="polite" aria-atomic="true">
             {sample}

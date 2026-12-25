@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Om Patil · Luminous Architecture</title>
+  <style>
+    @font-face {
+      font-family: Geist;
+      src: url("../../app/fonts/geist-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    * { box-sizing: border-box }
+    body {
+      --accent: #bd3026;
+      margin: 0;
+      background: #eef0f3;
+      color: #191918;
+      font: 500 15px/1.4 Geist, Arial, sans-serif;
+      letter-spacing: -.025em;
+    }
+    header, nav, .caption, footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #ccd1d8;
+      padding: 22px 3.5vw;
+    }
+    h1 { font-size: clamp(24px, 2.2vw, 38px); letter-spacing: -.055em; line-height: 1.1; margin: 4px 0 }
+    .eyebrow { color: #525963; font: 12px monospace; text-transform: uppercase; letter-spacing: .08em }
+    .eyebrow::before, .after strong::before {
+      content: "";
+      display: inline-block;
+      width: .66em;
+      height: .66em;
+      margin-right: .65em;
+      background: var(--accent);
+    }
+    [role=group] { display: flex; padding: 3px; background: #eef0f3; border-radius: 6px }
+    button {
+      padding: 0 14px;
+      height: 40px;
+      font: inherit;
+      border: none;
+      letter-spacing: inherit;
+      background: transparent;
+      color: inherit;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover, a:hover { color: var(--accent) }
+    button[aria-pressed=true] { background: #191918; color: white }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+    main, footer { margin: auto; width: 100%; max-width: var(--width) }
+    main {
+      padding: clamp(16px, 2.5vw, 44px);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(18px, 2.1vw, 38px);
+      background: #eef0f3;
+    }
+    a { color: inherit; text-decoration: none }
+    .caption { margin-bottom: 14px; font-size: clamp(14px, 1.45vw, 24px) }
+    .caption strong { font-weight: 610; letter-spacing: -.035em }
+    .caption span { font-size: .76em; color: #535961; font-variant-numeric: tabular-nums }
+    img { display: block; width: 100%; box-shadow: 0 1px 2px #181c2914, 0 8px 22px #181c2912 }
+    footer { color: #535961; font-size: 14px; padding: 0 clamp(16px, 2.5vw, 44px) 34px }
+    @media (max-width: 760px) {
+      header, nav { gap: 10px }
+      header { padding: 16px }
+      button { padding: 0 10px; font-size: 14px }
+      main { grid-template-columns: 1fr; gap: 26px }
+      .caption { font-size: 18px; margin-bottom: 8px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">Om Patil · Light theme</div>
+      <h1>Luminous Architecture</h1>
+    </div>
+    <nav aria-label="Screenshots">
+      <div role="group" aria-label="Viewport">
+        <button value="desktop" aria-pressed="true">Desktop</button>
+        <button value="tablet" aria-pressed="false">Tablet</button>
+        <button value="mobile" aria-pressed="false">Mobile</button>
+      </div>
+      <div role="group" aria-label="Extent">
+        <button value="hero" aria-pressed="true">Hero</button>
+        <button value="full" aria-pressed="false">Full page</button>
+      </div>
+    </nav>
+  </header>
+  <main aria-live="polite">
+    <a href="before/desktop-hero.webp" target="_blank" rel="noopener">
+      <div class="caption"><strong>Before</strong><span></span></div>
+      <img src="before/desktop-hero.webp" alt="Original light theme">
+    </a>
+    <a class="after" href="after/desktop-hero.webp" target="_blank" rel="noopener">
+      <div class="caption"><strong>After</strong><span></span></div>
+      <img src="after/desktop-hero.webp" alt="Luminous Architecture light theme">
+    </a>
+  </main>
+  <footer>
+    <span>Open either screenshot to see it at full size.</span>
+    <span>Full-page captures use reduced motion.</span>
+  </footer>
+  <script>
+    const sizes = { desktop: [1440, 960], tablet: [820, 1180], mobile: [390, 844] };
+    function display() {
+      const [device, extent] = [...document.querySelectorAll('[aria-pressed="true"]')].map(b => b.value);
+      const [width, height] = sizes[device];
+      document.body.style.setProperty('--width', (2 * width + 126) + 'px');
+      document.querySelectorAll('main a').forEach((link, i) => {
+        const version = i === 0 ? 'before' : 'after';
+        const src = version + '/' + device + '-' + extent + '.webp';
+        link.href = src;
+        link.querySelector('img').src = src;
+        link.querySelector('img').alt = device + ' ' + extent + ' view ' + version + ' the light theme update';
+        link.querySelector('span').textContent = (extent === 'hero' ? width + ' × ' + height : width + ' px wide') + ' ↗';
+      });
+    }
+    for (const button of document.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        for (const item of button.parentElement.children) item.setAttribute('aria-pressed', item === button);
+        display();
+      });
+    }
+    display();
+  </script>
+</body>
+</html>

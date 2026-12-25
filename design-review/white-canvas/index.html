@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Om Patil · Portfolio comparison</title>
+  <style>
+    @font-face{font-family:Geist;src:url(../../app/fonts/geist-latin.woff2)}
+    *{box-sizing:border-box}
+    body{margin:0 auto;padding:clamp(18px,3vw,54px);max-width:2080px;background:#f4f5f5;color:#191918;font:450 16px/1.45 Geist,Arial,sans-serif}
+    header,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    h1{font-size:clamp(28px,3.3vw,58px);font-weight:570;line-height:1;letter-spacing:-.06em;margin:0}
+    h1 span{color:#bd3026}
+    button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:10px 0}
+    select{background:white;border:1px solid #868686;border-radius:4px;padding:10px}
+    nav{justify-content:flex-start;border-block:1px solid #d4d5d5;gap:2px 24px;margin-top:28px}
+    button{border-bottom:2px solid transparent}
+    button:hover,button[aria-pressed=true]{color:#ad251f;border-color:currentColor}
+    :focus-visible{outline:3px solid #bd3026;outline-offset:3px}
+    main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,36px);margin:20px auto}
+    main.phone{max-width:816px}
+    figure{margin:0}
+    figcaption{font-weight:550;margin-bottom:10px}
+    figure:last-child figcaption{color:#ad251f}
+    a,img{display:block;width:100%}
+    img{outline:1px solid #0001}
+    p{color:#585650;font-size:14px}
+    @media(max-width:740px){main{grid-template-columns:1fr}main.phone{max-width:390px}nav{font-size:14px;gap:0 16px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Om Patil<span>.</span> Portfolio comparison</h1>
+    <select aria-label="Screenshot size and theme">
+      <option value="1440">Desktop · 1440 px · Light</option>
+      <option value="390">Phone · 390 px · Light</option>
+      <option value="1280">Desktop · 1280 px · Dark</option>
+    </select>
+  </header>
+  <nav aria-label="Compare sections">
+    <button value="home">Canvas</button>
+    <button value="about">About</button>
+    <button value="freelance">Business websites</button>
+    <button value="service1">Full-stack applications</button>
+    <button value="service2">APIs &amp; integrations</button>
+    <button value="stack" aria-pressed="true">Skills</button>
+    <button value="map">Ecosystem map</button>
+  </nav>
+  <p>Production screenshots with reduced motion. Open either image to inspect it at full resolution.</p>
+  <main aria-live="polite">
+    <figure><figcaption>Before</figcaption><a href="before/1440-stack.png"><img src="before/1440-stack.png" alt="Skills before"></a></figure>
+    <figure><figcaption>After</figcaption><a href="after/1440-stack.png"><img src="after/1440-stack.png" alt="Skills after"></a></figure>
+  </main>
+  <script>
+    const size = document.querySelector('select');
+    const buttons = document.querySelectorAll('button');
+    const gallery = document.querySelector('main');
+    let active = document.querySelector('[aria-pressed=true]');
+    function update() {
+      for (const button of buttons) button.setAttribute('aria-pressed',button===active);
+      gallery.classList.toggle('phone',size.value==='390');
+      for (const link of gallery.querySelectorAll('a')) {
+        const version = link.previousElementSibling.textContent.toLowerCase();
+        const file = version+'/'+size.value+'-'+active.value+'.png';
+        link.href = file;
+        link.firstChild.alt = active.textContent+' '+version+' at '+size.value+' px';
+        link.firstChild.src = file;
+      }
+    }
+    for (const button of buttons) button.onclick = () => { active = button; update(); };
+    size.onchange = update;
+    update();
+  </script>
+</body>
+</html>

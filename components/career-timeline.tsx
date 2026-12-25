@@ -1,12 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export interface MilestoneItem {
   id: string;
   dates: string;
   title: string;
   subtitle: string;
+  logo: string;
   body: string;
   kind: "experience" | "education";
 }
@@ -19,95 +23,104 @@ export function CareerTimeline({ items }: { items: MilestoneItem[] }) {
   useEffect(() => {
     const container = containerRef.current;
     const fill = railFillRef.current;
-    if (!container || !fill) return;
+    if (!container || !fill || items.length < 2) return;
 
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    if (preference.matches) {
-      fill.style.transform = "scale(1)";
-      return;
-    }
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const cards = Array.from(container.querySelectorAll<HTMLElement>(".career-card"));
+      const last = cards[cards.length - 1];
+      let stops: number[] = [];
+      let current = 0;
 
-    let disposed = false;
-    let ctx: { revert: () => void } | undefined;
+      function measure() {
+        // Each marker has the same inset from its article's top edge.
+        const length = last.offsetTop - cards[0].offsetTop;
+        if (!length) return;
+        stops = cards.map(card => (card.offsetTop - cards[0].offsetTop) / length);
+        gsap.set(fill, { height: length });
+      }
 
-    void (async () => {
-      try {
-        const [{ gsap }, { ScrollTrigger }] = await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-        if (disposed || preference.matches) return;
-        gsap.registerPlugin(ScrollTrigger);
+      function markProgress(progress: number) {
+        const next = Math.max(
+          0,
+          stops.findLastIndex(stop => stop <= progress),
+        );
+        if (next === current) return;
+        current = next;
+        setActiveIndex(next);
+      }
 
-        ctx = gsap.context(() => {
-          const cards = container.querySelectorAll<HTMLElement>(".career-card");
-          gsap.fromTo(
-            fill,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: container,
-                start: "top 78%",
-                end: "bottom 58%",
-                scrub: 0.35,
-                onUpdate: self => {
-                  const idx = Math.min(
-                    items.length - 1,
-                    Math.max(0, Math.floor(self.progress * items.length)),
-                  );
-                  setActiveIndex(idx);
-                },
-              },
+      measure();
+      const rail = gsap.fromTo(
+        fill,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          onUpdate() {
+            markProgress(this.progress());
+          },
+          scrollTrigger: {
+            trigger: container,
+            endTrigger: last,
+            start: "top 76%",
+            end: "top 70%",
+            scrub: 0.26,
+            onRefresh(self) {
+              measure();
+              markProgress(self.animation?.progress() ?? 0);
             },
-          );
+          },
+        },
+      );
+      gsap.from(container.querySelectorAll(".career-copy"), {
+        y: 6,
+        opacity: 0.76,
+        duration: 0.32,
+        stagger: 0.045,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: { trigger: container, start: "top 82%", once: true },
+      });
 
-          if (cards.length) {
-            gsap.from(cards, {
-              y: 14,
-              duration: 0.45,
-              stagger: 0.08,
-              ease: "power2.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: container,
-                start: "top 82%",
-                once: true,
-              },
-            });
-          }
-        }, container);
-      } catch {
-        fill.style.transform = "scale(1)";
-      }
-    })();
-
-    const onMotionChange = () => {
-      if (preference.matches) {
-        ctx?.revert();
-        fill.style.transform = "scale(1)";
-      }
-    };
-    preference.addEventListener("change", onMotionChange);
-
-    return () => {
-      disposed = true;
-      preference.removeEventListener("change", onMotionChange);
-      ctx?.revert();
-    };
+      const observer = new ResizeObserver(() => rail.scrollTrigger?.refresh());
+      cards.forEach(card => observer.observe(card));
+      return () => {
+        observer.disconnect();
+        setActiveIndex(0);
+      };
+    });
+    return () => media.revert();
   }, [items.length]);
 
   return (
     <div id="experience" ref={containerRef} className="career-timeline">
-      <span className="career-rail" aria-hidden="true"><span ref={railFillRef} /></span>
+      <span className="career-rail" aria-hidden="true">
+        <span ref={railFillRef} />
+      </span>
       {items.map((item, index) => (
-        <article key={item.id} id={item.kind === "education" ? "education" : undefined}
-          className={`career-card${index <= activeIndex ? " is-active" : ""}`}>
-          <p className="label">{item.dates}</p>
-          <h3>{item.title}</h3>
-          <strong>{item.subtitle}</strong>
-          <p>{item.body}</p>
+        <article
+          key={item.id}
+          id={item.kind === "education" ? "education" : undefined}
+          className={`career-card${index <= activeIndex ? " is-active" : ""}`}
+        >
+          <span className="mono">{item.dates}</span>
+          <div className="career-copy">
+            <h4>
+              {item.title}
+              <Image
+                className="career-logo"
+                src={item.logo}
+                width={36}
+                height={36}
+                alt=""
+                unoptimized
+              />
+            </h4>
+            {item.subtitle && <strong>{item.subtitle}</strong>}
+            <p>{item.body}</p>
+          </div>
         </article>
       ))}
     </div>

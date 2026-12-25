@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Contact form
+
+The contact form sends enquiries through `POST /api/contact` on the Next.js server. Nodemailer connects to Gmail using mandatory STARTTLS on port 587 or direct TLS on port 465. The authenticated account receives each message. Replying in Gmail addresses the visitor.
+
+1. Enable 2-Step Verification on the Gmail account that should receive enquiries and [create a dedicated Google app password](https://support.google.com/accounts/answer/185833?hl=en). Some managed accounts restrict this option.
+2. Set `GMAIL_USER` to the full Gmail address and `GMAIL_APP_PASSWORD` to the 16-character app password in the project’s ignored `.env` or `.env.local` file. See [the template](.env.example). The optional `SMTP_HOST` must be `smtp.gmail.com` and `SMTP_FROM` must be blank or match the login address. Set `SMTP_PORT=587` for STARTTLS. Omitting the port selects 465.
+3. Restart the Next.js server. For production, add the same settings to your host’s server environment and redeploy. Keep credentials out of the client bundle and version control. The host must allow outbound SMTP on the selected port.
+4. Submit an enquiry and check the destination inbox. The form clears when SMTP accepts the message. If delivery fails, the form keeps the input for retry.
+
+The route validates fields, restricts subjects to the three topics, checks browser origins and rejects a filled honeypot. It limits SMTP attempts in a rolling ten-minute window to three per sender address, five per client IP on Vercel and thirty total per running instance. Counters reset on restart. Use a hosting-level rate limit on `POST /api/contact` for shared enforcement across instances.
+
 ## Getting Started
 
 First, run the development server:

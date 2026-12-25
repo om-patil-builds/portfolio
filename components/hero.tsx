@@ -3,69 +3,89 @@ import { profile } from "@/content/portfolio";
 import { PortraitPanel } from "./portrait-panel";
 import { SocialLinks } from "./social-link";
 import { PortraitDissolve } from "./portrait-dissolve";
-import { Mark } from "./mark";
+import { MagneticInner } from "./home-pointer-effects";
+import { Arrow } from "./mark";
+import { CoreStack } from "./core-stack";
 
-const tools = [
-  ["react", "React.js"], ["nextdotjs", "Next.js"], ["typescript", "TypeScript"],
-  ["nodedotjs", "Node.js"], ["mongodb", "MongoDB"], ["tailwindcss", "Tailwind CSS"],
-];
+// The pixels follow the left shoulder on the same square as the cutout.
+function PixelEdge() {
+  return (
+    <svg className="edge" viewBox="0 0 48 48" aria-hidden="true">
+      <g fill="currentColor">
+        <path opacity=".18" d="M7 27h.7v.7H7z M4 31h1v1H4z M6 32h1v1H6z M1 34h.6v.6H1z M4 37h1v1H4z" />
+        <path opacity=".42" d="M9 29h1v1H9z M5 30h.7v.7H5z M3 33h1v1H3z M6 34h1v1H6z M5 39h.7v.7H5z" />
+        <path opacity=".8" d="M7 32h1v1H7z M5 35h1v1H5z M6 37h1v1H6z" />
+      </g>
+      <path fill="var(--accent)" d="M3 29h.65v.65H3z M7 31h.8v.8H7z M2 38h.5v.5H2z M5 36h1v1H5z" />
+    </svg>
+  );
+}
+
+export function Availability() {
+  return <p className="status mono">Available for freelance</p>;
+}
 
 export function Hero() {
   return (
     <section className="hero shell" id="home" tabIndex={-1} aria-labelledby="name">
-      <div className="hero-inner">
-        <div className="hero-copy">
-          <p className="hero-status label"><span className="status-dot" />Available for freelance</p>
-          <h1 id="name">{profile.name}<span>.</span></h1>
-          <p className="hero-role">{profile.role} <em>&amp; Freelancer</em></p>
-          <p className="lead">{profile.introduction}</p>
+      <div className="cover" data-optics="hero">
+        <div className="hero-light" aria-hidden="true" />
+        <div className="identity">
+          <Availability />
+          <h1 id="name">
+            {profile.name}
+            <span aria-hidden="true">.</span>
+          </h1>
+          <p className="role">{profile.role}</p>
+          <p className="intro">{profile.introduction}</p>
           <div className="actions hero-ctas">
-            <a className="button primary" href="#work" data-magnetic>
-              <span className="magnetic-inner">View projects <span aria-hidden="true">↓</span></span>
+            <a className="button primary" href="#work" data-magnetic data-optics="action">
+              <MagneticInner>
+                View projects <Arrow direction="down" />
+              </MagneticInner>
             </a>
-            <a className="button secondary" href={profile.resume} download data-magnetic>
-              <span className="magnetic-inner">Résumé
-                <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none" aria-hidden="true">
-                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-                </svg>
-              </span>
+            <a className="download" href={profile.resume} download data-magnetic data-optics="action">
+              <MagneticInner>
+                Résumé <Arrow direction="download" />
+              </MagneticInner>
             </a>
           </div>
-          <div className="hero-meta">
+          <div className="meta">
             <SocialLinks />
             <span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.6"/>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.6" />
               </svg>
               {profile.location}
             </span>
           </div>
         </div>
         <PortraitPanel>
-          <div className="portrait-pane">
-            <Image src={profile.portrait} alt={`Portrait of ${profile.name}`} fill
-              sizes="(min-width: 1200px) 475px, (min-width: 760px) 40vw, 90vw"
-              draggable={false} loading="eager" fetchPriority="high" />
+          <div className="portrait-image">
+            <Image
+              src={profile.portrait}
+              alt={`Portrait of ${profile.name}`}
+              fill
+              unoptimized
+              draggable={false}
+              loading="eager"
+              fetchPriority="high"
+            />
             <PortraitDissolve />
+            <PixelEdge />
           </div>
-          <Mark />
-          <a className="explore" href="#about" aria-label="Scroll to explore • About me •">
-            <svg viewBox="0 0 110 110" aria-hidden="true">
-              <defs><path id="loop" d="M55 55m-41 0a41 41 0 1 1 82 0a41 41 0 1 1 -82 0"/></defs>
-              <text fill="currentColor"><textPath href="#loop" textLength="256">SCROLL TO EXPLORE • ABOUT ME • </textPath></text>
-              <path d="M55 35v40m-16-16 16 16 16-16" stroke="currentColor" strokeWidth="2.4" fill="none"/>
-            </svg>
-          </a>
         </PortraitPanel>
       </div>
-      <div className="core-stack">
-        <a href="#stack" className="label">Core stack ↘</a>
-        {tools.map(([icon, name]) =>
-          <a key={icon} href={`/?skill=${encodeURIComponent(name)}#stack`}>
-            <Image src={`/stack/${icon}.svg`} width={26} height={26} alt="" unoptimized />{name}
-          </a>
-        )}
-      </div>
+      <CoreStack />
     </section>
   );
 }

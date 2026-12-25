@@ -23,8 +23,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     if (!enabled) return;
 
     function update(time: number) {
-      lenisRef.current?.lenis?.raf(time * 1000);
-      ScrollTrigger.update();
+      const lenis = lenisRef.current?.lenis;
+      lenis?.raf(time * 1000);
+      if (lenis?.isScrolling) ScrollTrigger.update();
     }
 
     gsap.ticker.add(update);
@@ -35,23 +36,23 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     };
   }, [enabled]);
 
-  if (!enabled) {
-    return <>{children}</>;
-  }
-
+  // Keep the page mounted when the motion preference changes.
   return (
-    <ReactLenis
-      ref={lenisRef}
-      root
-      autoRaf={false}
-      options={{
-        lerp: 0.085,
-        smoothWheel: true,
-        stopInertiaOnNavigate: true,
-        respectReducedMotion: true,
-      }}
-    >
+    <>
+      {enabled && (
+        <ReactLenis
+          ref={lenisRef}
+          root
+          autoRaf={false}
+          options={{
+            lerp: 0.085,
+            smoothWheel: true,
+            stopInertiaOnNavigate: true,
+            respectReducedMotion: true,
+          }}
+        />
+      )}
       {children}
-    </ReactLenis>
+    </>
   );
 }

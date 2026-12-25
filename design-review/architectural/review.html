@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Om Patil · Architectural Editorial · Review</title>
+<style>
+@font-face{font-family:Geist;src:url(../../app/fonts/geist-latin.woff2);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#dedcd7;color:#191918;font:470 15px/1.5 Geist,Arial,sans-serif;letter-spacing:-.02em}
+body.dark{background:#28292a;color:#f3f0ec;color-scheme:dark}
+header,main{width:min(94%,2000px);margin:auto}
+header,.controls,.title,figcaption{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:26px 0;border-bottom:1px solid #8888}
+h1{margin:0;font-size:clamp(24px,2vw,40px);line-height:1.1;font-weight:600;letter-spacing:-.06em}
+a,button,select{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
+.controls{justify-content:start;gap:10px}
+select,button,.title a{background:transparent;border:1px solid #8889;border-radius:4px;min-height:42px;padding:9px 14px;text-decoration:none}
+.title a{color:white;background:#191918;border:0}
+.dark .title a{color:#191918;background:#f3f0ec}
+.title a:hover,button:hover{background:#ae2b22;color:white}
+:focus-visible{outline:3px solid #a6261b;outline-offset:3px}
+.dark :focus-visible{outline-color:#ff8474}
+main{padding:22px 0 42px}
+p{margin:0 0 22px;max-width:85ch}
+#plates{display:grid;grid-template-columns:1440fr 390fr;gap:24px;align-items:start;max-width:1854px;margin:auto}
+#plates.desktop{grid-template-columns:repeat(2,1fr)}
+#plates.phone{grid-template-columns:repeat(2,1fr);max-width:804px}
+figure{margin:0;min-width:0}
+figcaption{margin-bottom:12px;font-size:14px;gap:5px}
+strong{font-weight:620}
+img{width:100%;display:block}
+figure a{display:block}
+@media(max-width:900px){#plates,#plates.desktop{grid-template-columns:100%}#plates:not(.desktop) figure:last-child{max-width:390px;margin:auto;width:100%}header,main{width:90%}}
+@media(max-width:630px){#plates.phone{grid-template-columns:100%;max-width:390px}header{padding:20px 0}select,button,.title a{font-size:14px;padding:8px} .title{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><h1>Architectural Editorial</h1><a href="index.html">Try prototype ↗</a></div>
+  <div class="controls">
+    <select id="section" aria-label="Section">
+      <option value="home">01  Hero</option><option value="about">02  About</option><option value="freelance">03  Freelance</option>
+      <option value="stack">04  Technical skills</option><option value="work">05  Projects</option>
+      <option value="achievements">06  Awards</option><option value="contact">07  Contact</option>
+    </select>
+    <select id="view" aria-label="Comparison"><option value="study">Desktop + mobile</option><option value="desktop">Compare desktop</option><option value="phone">Compare mobile</option></select>
+    <select id="theme" aria-label="Colour scheme"><option value="light">Light</option><option value="dark">Dark</option></select>
+    <button id="next">Next →</button>
+  </div>
+</header>
+<main>
+  <p id="note" aria-live="polite"></p>
+  <div id="plates"></div>
+</main>
+<script>
+const [section,view,theme]=document.querySelectorAll("select");
+const notes=[
+ "The square in the OP mark reappears in the name and the portrait. Try Replay effect in the prototype.",
+ "A single serif passage introduces Om’s work. The timeline leads with employers so the two internships are easy to distinguish.",
+ "Choose a service in the prototype to switch between the two project captures and a diagram of the API workflow.",
+ "Try the ecosystem map, select a technology and follow its connections to related skills and projects.",
+ "Compare the scale of the screens, then try the device controls and architecture notes in the prototype.",
+ "The transit line illustrates the project. The links identify the sources for the team result and individual contribution.",
+ "Check the email address, inquiry topics and footer. Creating a draft opens your email app."
+];
+function show(){
+  const host=document.querySelector("#plates");
+  host.className=view.value;
+  host.replaceChildren();
+  document.body.classList.toggle("dark",theme.value==="dark");
+  document.querySelector("#note").textContent=notes[section.selectedIndex];
+  for(let i=0;i<2;i++){
+    const prior=i===0&&view.value!=="study";
+    const width=view.value==="phone"||(view.value==="study"&&i===1)?390:1440;
+    const path=(prior?"../2027/after/":"views/")+width+"-"+theme.value+"/";
+    const label=prior?"Current portfolio":"Proposed";
+    const figure=document.createElement("figure");
+    const caption=document.createElement("figcaption");
+    caption.innerHTML="<strong>"+label+"</strong><span>"+width+" px</span>";
+    figure.append(caption);
+    const files=[prior&&width===1440&&section.value==="home"?"entry":section.value];
+    if(prior&&section.value==="contact")files.push("footer");
+    for(const name of files){
+      const link=document.createElement("a"), img=new Image();
+      link.href=img.src=path+name+".webp";
+      img.alt=label+" "+name+" at "+width+" pixels, open at full size";
+      link.append(img);figure.append(link);
+    }
+    host.append(figure);
+  }
+}
+for(const select of [section,view,theme])select.onchange=show;
+document.querySelector("#next").onclick=()=>{section.selectedIndex=(section.selectedIndex+1)%notes.length;show()};
+show();
+</script>
+</body>
+</html>

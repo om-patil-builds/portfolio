@@ -14,16 +14,28 @@ interface BlueprintBox {
 }
 
 const REGION_BLUEPRINTS: { selector: string; label: string; meta: string }[] = [
-  { selector: "header.header", label: "CLIENT SHELL", meta: "Sticky Glass · ViewTransition(site-header)" },
-  { selector: "#home", label: "SERVER + GLSL HERO", meta: "Eager LCP Photo · WebGL2 Pixel Reconstruction" },
+  {
+    selector: "header.header",
+    label: "CLIENT SHELL",
+    meta: "Sticky header · ViewTransition(site-header)",
+  },
+  {
+    selector: "#home",
+    label: "SERVER + GLSL HERO",
+    meta: "Eager LCP Photo · WebGL2 Pixel Reconstruction",
+  },
   { selector: "#work", label: "3D WORK SHOWCASE", meta: "IntersectionObserver · Procedural R3F Rigs" },
   { selector: "#about", label: "SERVER SECTION", meta: "Biography · Experience & education" },
   { selector: "#stack", label: "ECOSYSTEM ISLAND", meta: "SVG Bezier Graph · Synced StackConsole" },
   { selector: "#experience", label: "SCROLL TIMELINE", meta: "Lenis + GSAP ScrollTrigger Scrub" },
-  { selector: "#freelance", label: "SERVICES", meta: "Server-rendered · Case study links" },
+  { selector: "#freelance", label: "SERVICES", meta: "Service previews · Case study links" },
   { selector: "#achievements", label: "RECOGNITION", meta: "Server-rendered · Team result" },
   { selector: "#contact", label: "CONTACT ISLAND", meta: "Mailto Composer · Clipboard API" },
-  { selector: "main.case", label: "DYNAMIC CASE STUDY", meta: "generateStaticParams · ViewTransition Morph" },
+  {
+    selector: "main.case",
+    label: "DYNAMIC CASE STUDY",
+    meta: "generateStaticParams · ViewTransition Morph",
+  },
   { selector: ".case-architecture", label: "SYSTEM TOPOLOGY", meta: "Interactive Architecture Flow" },
 ];
 

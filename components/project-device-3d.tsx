@@ -5,12 +5,11 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import * as THREE from "three";
 import { createRoundedBoxGeometry, mountStudioEnvironment } from "@/lib/studio-environment";
 
-export type DeviceStageMode = "desktop" | "mobile" | "video";
+export type DeviceStageMode = "both" | "desktop" | "mobile" | "video";
 
 type Palette = {
   dark: boolean;
   chassis: string;
-  stand: string;
   bezel: string;
   accent: string;
   teal: string;
@@ -21,30 +20,21 @@ function readPalette(): Palette {
   return dark
     ? {
         dark: true,
-        chassis: "#3a3a40",
-        stand: "#2d2d32",
+        chassis: "#777b82",
         bezel: "#101013",
-        accent: "#ffb4ab",
-        teal: "#80d5cb",
+        accent: "#ff8474",
+        teal: "#75d3a8",
       }
-    : {
-        dark: false,
-        chassis: "#dedae2",
-        stand: "#c9c4ce",
-        bezel: "#18181c",
-        accent: "#93000b",
-        teal: "#006a63",
-      };
+    : readPaletteFallback();
 }
 
 function readPaletteFallback(): Palette {
   return {
     dark: false,
-    chassis: "#dedae2",
-    stand: "#c9c4ce",
+    chassis: "#646970",
     bezel: "#18181c",
-    accent: "#93000b",
-    teal: "#006a63",
+    accent: "#bd3026",
+    teal: "#126744",
   };
 }
 
@@ -55,8 +45,8 @@ function createSoftShadowTexture() {
   const ctx = canvas.getContext("2d");
   if (ctx) {
     const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
-    grad.addColorStop(0, "rgba(18, 16, 22, 0.36)");
-    grad.addColorStop(0.55, "rgba(18, 16, 22, 0.14)");
+    grad.addColorStop(0, "rgba(18, 16, 22, 0.65)");
+    grad.addColorStop(0.55, "rgba(18, 16, 22, 0.28)");
     grad.addColorStop(1, "rgba(18, 16, 22, 0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
@@ -67,6 +57,7 @@ function createSoftShadowTexture() {
 }
 
 function DeviceRigScene({
+  flat,
   desktopSrc,
   desktopAspect,
   mobileSrc,
@@ -82,6 +73,7 @@ function DeviceRigScene({
   onDragChange,
   onOrbitedChange,
 }: {
+  flat: boolean;
   desktopSrc: string;
   desktopAspect: number;
   mobileSrc?: string;
@@ -98,6 +90,8 @@ function DeviceRigScene({
   onOrbitedChange: (orbited: boolean) => void;
 }) {
   const { invalidate, gl, scene } = useThree();
+  // React provides the opening pose. The render loop owns every subsequent change.
+  const [initialMode] = useState(mode);
 
   useEffect(() => {
     const dispose = mountStudioEnvironment(gl, scene, {
@@ -120,27 +114,26 @@ function DeviceRigScene({
 
   const drag = useRef({
     active: false,
+    pointerId: -1,
     orbited: false,
     lastX: 0,
     lastY: 0,
-    rotX: 0.05,
-    rotY: -0.14,
+    rotX: 0.02,
+    rotY: 0.065,
     velX: 0,
     velY: 0,
     settleUntil: 0,
   });
 
-  // Notify parent that canvas initialized cleanly
-  useEffect(() => {
-    onReady?.();
-    invalidate();
-  }, [onReady, invalidate]);
-
+  // Wait for both textures. Swapping modes must not reload either one.
+  const loaded = useRef({ desktop: false, mobile: !mobileSrc });
   // Reset camera rig orientation
+  const lastReset = useRef(resetNonce);
   useEffect(() => {
-    if (resetNonce === 0) return;
-    drag.current.rotX = 0.05;
-    drag.current.rotY = mode === "mobile" ? 0.06 : -0.14;
+    if (resetNonce === lastReset.current) return;
+    lastReset.current = resetNonce;
+    drag.current.rotX = 0.02;
+    drag.current.rotY = mode === "both" ? 0.065 : 0;
     drag.current.velX = 0;
     drag.current.velY = 0;
     drag.current.orbited = false;
@@ -149,6 +142,25 @@ function DeviceRigScene({
     invalidate();
   }, [resetNonce, mode, onOrbitedChange, invalidate]);
 
+  useEffect(() => {
+    function cancel(event: Event) {
+      const d = drag.current;
+      if (!d.active || (event instanceof PointerEvent && event.pointerId !== d.pointerId)) return;
+      d.active = false;
+      d.velX = d.velY = 0;
+      pointerOffset.current.hovered = false;
+      onDragChange(false);
+      invalidate();
+    }
+    const events = new AbortController();
+    const options = { capture: true, signal: events.signal };
+    // A previously focused button blurs when a drag begins. Only cancel on window blur.
+    window.addEventListener("blur", cancel, { signal: events.signal });
+    window.addEventListener("pointercancel", cancel, options);
+    window.addEventListener("lostpointercapture", cancel, options);
+    return () => events.abort();
+  }, [invalidate, onDragChange, pointerOffset]);
+
   // Bump damp settle window when mode or palette changes
   useEffect(() => {
     drag.current.settleUntil = performance.now() + 750;
@@ -156,6 +168,7 @@ function DeviceRigScene({
   }, [mode, palette, invalidate]);
 
   // Load crisp desktop image texture
+  const videoTexRef = useRef<THREE.VideoTexture | null>(null);
   const desktopTexRef = useRef<THREE.Texture | null>(null);
   useEffect(() => {
     let active = true;
@@ -172,7 +185,9 @@ function DeviceRigScene({
       tex.needsUpdate = true;
       desktopTexRef.current?.dispose();
       desktopTexRef.current = tex;
-      if (desktopMatRef.current && (mode !== "video" || !videoReady)) {
+      loaded.current.desktop = true;
+
+      if (desktopMatRef.current && !videoTexRef.current) {
         desktopMatRef.current.map = tex;
         desktopMatRef.current.needsUpdate = true;
       }
@@ -183,7 +198,7 @@ function DeviceRigScene({
       desktopTexRef.current?.dispose();
       desktopTexRef.current = null;
     };
-  }, [desktopSrc, gl, invalidate, mode, videoReady]);
+  }, [desktopSrc, gl, invalidate, onReady]);
 
   // Load crisp mobile image texture (when supplied)
   const mobileTexRef = useRef<THREE.Texture | null>(null);
@@ -203,6 +218,8 @@ function DeviceRigScene({
       tex.needsUpdate = true;
       mobileTexRef.current?.dispose();
       mobileTexRef.current = tex;
+      loaded.current.mobile = true;
+
       if (mobileMatRef.current) {
         mobileMatRef.current.map = tex;
         mobileMatRef.current.needsUpdate = true;
@@ -214,10 +231,9 @@ function DeviceRigScene({
       mobileTexRef.current?.dispose();
       mobileTexRef.current = null;
     };
-  }, [mobileSrc, gl, invalidate]);
+  }, [mobileSrc, gl, invalidate, onReady]);
 
   // Bind VideoTexture when video mode is active and ready
-  const videoTexRef = useRef<THREE.VideoTexture | null>(null);
   useEffect(() => {
     if (mode !== "video" || !videoElement || !videoReady) {
       if (desktopMatRef.current && desktopTexRef.current) {
@@ -250,95 +266,175 @@ function DeviceRigScene({
   const clampedDesktopAspect = Math.max(1.2, Math.min(2.1, desktopAspect || 1.6));
   const screenW = 2.52;
   const screenH = screenW / clampedDesktopAspect;
-  const bezelPad = 0.085;
+  const bezelPad = flat ? 0.036 : 0.058;
   const monitorW = screenW + bezelPad * 2;
-  const monitorH = screenH + bezelPad * 2;
+  const chromeH = flat ? 0.104 : 0;
+  const monitorH = screenH + bezelPad * 2 + chromeH;
 
   const clampedMobileAspect = Math.max(0.4, Math.min(0.6, mobileAspect || 0.46));
   const phoneScreenH = 1.24;
   const phoneScreenW = phoneScreenH * clampedMobileAspect;
-  const phonePad = 0.055;
+  const phonePad = 0.032;
   const phoneW = phoneScreenW + phonePad * 2;
   const phoneH = phoneScreenH + phonePad * 2;
 
   const monitorGeo = useMemo(
-    () => createRoundedBoxGeometry(monitorW, monitorH, 0.075, 0.032, 3),
+    () => createRoundedBoxGeometry(monitorW, monitorH, 0.075, 0.055, 4),
     [monitorW, monitorH],
   );
-  const standBaseGeo = useMemo(
-    () => createRoundedBoxGeometry(0.88, 0.028, 0.48, 0.012, 2),
-    [],
-  );
+  const keyboardGeo = useMemo(() => createRoundedBoxGeometry(2.99, 0.064, 0.12, 0.03, 3), []);
   const phoneGeo = useMemo(
-    () => createRoundedBoxGeometry(phoneW, phoneH, 0.052, 0.042, 3),
+    () => createRoundedBoxGeometry(phoneW, phoneH, 0.052, 0.072, 4),
     [phoneW, phoneH],
   );
 
   useEffect(() => () => monitorGeo.dispose(), [monitorGeo]);
-  useEffect(() => () => standBaseGeo.dispose(), [standBaseGeo]);
+  useEffect(() => () => keyboardGeo.dispose(), [keyboardGeo]);
   useEffect(() => () => phoneGeo.dispose(), [phoneGeo]);
 
+  const revealed = useRef(false);
   useFrame((_, delta) => {
     if (!activeInView) return;
-    const dt = Math.min(delta, 0.05);
+    if (!revealed.current && loaded.current.desktop && loaded.current.mobile) {
+      revealed.current = true;
+      onReady?.();
+    }
+    const dt = Math.min(delta, 0.1);
     const d = drag.current;
     const now = performance.now();
 
     if (!d.active) {
-      d.rotY = THREE.MathUtils.clamp(d.rotY + d.velY, -0.58, 0.58);
-      d.rotX = THREE.MathUtils.clamp(d.rotX + d.velX, -0.26, 0.28);
+      d.rotY = THREE.MathUtils.clamp(d.rotY + d.velY * dt * 60, -0.38, 0.38);
+      d.rotX = THREE.MathUtils.clamp(d.rotX + d.velX * dt * 60, -0.16, 0.16);
       d.velX *= Math.exp(-dt * 6);
       d.velY *= Math.exp(-dt * 6);
     }
 
     const pointer = pointerOffset.current;
-    const hoverYaw = pointer.hovered ? pointer.x * 0.11 : 0;
-    const hoverPitch = pointer.hovered ? pointer.y * 0.06 : 0;
+    // Once grabbed, the user owns the pose until Reset.
+    const hover = pointer.hovered && !d.active && !d.orbited ? (flat ? 0.5 : 1) : 0;
+    const hoverYaw = hover * pointer.x * 0.052;
+    const hoverPitch = hover * pointer.y * 0.035;
 
+    let settling = false;
     if (rootRef.current) {
-      const baseYaw = d.orbited ? d.rotY : mode === "mobile" ? 0.06 : mode === "video" ? 0.0 : -0.14;
-      const basePitch = d.orbited ? d.rotX : 0.05;
-      rootRef.current.rotation.y = THREE.MathUtils.damp(rootRef.current.rotation.y, baseYaw + hoverYaw, 7.5, dt);
-      rootRef.current.rotation.x = THREE.MathUtils.damp(rootRef.current.rotation.x, basePitch + hoverPitch, 7.5, dt);
+      const held = d.active || d.orbited;
+      const restingYaw = flat && mode === "desktop" ? (mobileSrc ? -0.105 : 0.105) : 0;
+      const baseYaw = held ? d.rotY : mode === "both" ? 0.085 : restingYaw;
+      const basePitch = held ? d.rotX : flat ? -0.035 : 0.02;
+      settling =
+        Math.abs(rootRef.current.rotation.y - baseYaw - hoverYaw) > 0.0003 ||
+        Math.abs(rootRef.current.rotation.x - basePitch - hoverPitch) > 0.0003;
+      rootRef.current.rotation.y = THREE.MathUtils.damp(
+        rootRef.current.rotation.y,
+        baseYaw + hoverYaw,
+        7.5,
+        dt,
+      );
+      rootRef.current.rotation.x = THREE.MathUtils.damp(
+        rootRef.current.rotation.x,
+        basePitch + hoverPitch,
+        7.5,
+        dt,
+      );
+      // Make room for the near corner as perspective brings it forward.
+      const { x, y } = rootRef.current.rotation;
+      const edgeInset = flat && mode === "both" ? 0.065 : 0;
+      const scale =
+        1 -
+        edgeInset -
+        Math.max(0, Math.abs(y) - 0.11) * 0.38 -
+        Math.max(0, Math.abs(x) - 0.05) * 0.28;
+      settling ||= Math.abs(rootRef.current.scale.x - scale) > 0.001;
+      rootRef.current.scale.setScalar(THREE.MathUtils.damp(rootRef.current.scale.x, scale, 9, dt));
     }
 
     if (monitorGroupRef.current) {
-      const targetX = mode === "mobile" ? -0.45 : mobileSrc && mode === "desktop" ? -0.18 : 0;
-      const targetY = mode === "mobile" ? 0.16 : 0.1;
-      const targetZ = mode === "mobile" ? -0.62 : 0;
-      const targetScale = mode === "mobile" ? 0.86 : 1;
-      monitorGroupRef.current.position.x = THREE.MathUtils.damp(monitorGroupRef.current.position.x, targetX, 7, dt);
-      monitorGroupRef.current.position.y = THREE.MathUtils.damp(monitorGroupRef.current.position.y, targetY, 7, dt);
-      monitorGroupRef.current.position.z = THREE.MathUtils.damp(monitorGroupRef.current.position.z, targetZ, 7, dt);
+      const targetX = mode === "both" ? -0.34 : 0;
+      const targetY = flat ? -chromeH / 2 : 0.095;
+      const targetZ = 0;
+      const targetScale = mode === "mobile" ? 0.001 : flat && mode === "desktop" ? 1.04 : 1;
+      settling ||= Math.abs(monitorGroupRef.current.scale.x - targetScale) > 0.001;
+      monitorGroupRef.current.position.x = THREE.MathUtils.damp(
+        monitorGroupRef.current.position.x,
+        targetX,
+        7,
+        dt,
+      );
+      monitorGroupRef.current.position.y = THREE.MathUtils.damp(
+        monitorGroupRef.current.position.y,
+        targetY,
+        7,
+        dt,
+      );
+      monitorGroupRef.current.position.z = THREE.MathUtils.damp(
+        monitorGroupRef.current.position.z,
+        targetZ,
+        7,
+        dt,
+      );
       const s = THREE.MathUtils.damp(monitorGroupRef.current.scale.x, targetScale, 7, dt);
       monitorGroupRef.current.scale.setScalar(s);
     }
 
     if (phoneGroupRef.current) {
-      const targetX = mode === "mobile" ? 0.02 : 1.1;
-      const targetY = mode === "mobile" ? 0.04 : -0.26;
-      const targetZ = mode === "mobile" ? 0.92 : 0.44;
-      const targetRotY = mode === "mobile" ? -0.06 : -0.2;
-      const targetScale = mode === "mobile" ? 1.18 : 0.92;
-      phoneGroupRef.current.position.x = THREE.MathUtils.damp(phoneGroupRef.current.position.x, targetX, 7.5, dt);
-      phoneGroupRef.current.position.y = THREE.MathUtils.damp(phoneGroupRef.current.position.y, targetY, 7.5, dt);
-      phoneGroupRef.current.position.z = THREE.MathUtils.damp(phoneGroupRef.current.position.z, targetZ, 7.5, dt);
-      phoneGroupRef.current.rotation.y = THREE.MathUtils.damp(phoneGroupRef.current.rotation.y, targetRotY, 7.5, dt);
+      const targetX = mode === "mobile" ? 0 : 1.55;
+      const targetY = mode === "mobile" ? 0.06 : -0.14;
+      const targetZ = 0.16;
+      const targetRotY = mode === "mobile" ? 0 : -0.16;
+      const targetScale = mode === "mobile" ? 1.34 : mode === "both" ? 1 : 0.001;
+      settling ||= Math.abs(phoneGroupRef.current.scale.x - targetScale) > 0.001;
+      phoneGroupRef.current.position.x = THREE.MathUtils.damp(
+        phoneGroupRef.current.position.x,
+        targetX,
+        7.5,
+        dt,
+      );
+      phoneGroupRef.current.position.y = THREE.MathUtils.damp(
+        phoneGroupRef.current.position.y,
+        targetY,
+        7.5,
+        dt,
+      );
+      phoneGroupRef.current.position.z = THREE.MathUtils.damp(
+        phoneGroupRef.current.position.z,
+        targetZ,
+        7.5,
+        dt,
+      );
+      phoneGroupRef.current.rotation.y = THREE.MathUtils.damp(
+        phoneGroupRef.current.rotation.y,
+        targetRotY,
+        7.5,
+        dt,
+      );
       const ps = THREE.MathUtils.damp(phoneGroupRef.current.scale.x, targetScale, 7.5, dt);
       phoneGroupRef.current.scale.setScalar(ps);
     }
 
-    // Continue demand invalidation while dragging, settling, hovering, or playing video
-    if (d.active || Math.abs(d.velX) > 0.0002 || Math.abs(d.velY) > 0.0002 || pointer.hovered || now < d.settleUntil || (mode === "video" && videoReady)) {
+    // A stationary pointer should let the canvas sleep.
+    if (
+      Math.abs(d.velX) > 0.0002 ||
+      Math.abs(d.velY) > 0.0002 ||
+      settling ||
+      now < d.settleUntil ||
+      (mode === "video" && videoReady && !videoElement?.paused)
+    ) {
       invalidate();
     }
   });
 
   function onPointerDown(e: ThreeEvent<PointerEvent>) {
+    if (e.button !== 0 || drag.current.active) return;
     e.stopPropagation();
     const el = e.target as HTMLElement | null;
     el?.setPointerCapture?.(e.pointerId);
+    if (rootRef.current) {
+      drag.current.rotX = rootRef.current.rotation.x;
+      drag.current.rotY = rootRef.current.rotation.y;
+    }
     drag.current.active = true;
+    drag.current.pointerId = e.pointerId;
     drag.current.lastX = e.clientX;
     drag.current.lastY = e.clientY;
     drag.current.velX = 0;
@@ -348,16 +444,16 @@ function DeviceRigScene({
   }
 
   function onPointerMove(e: ThreeEvent<PointerEvent>) {
-    if (!drag.current.active) return;
+    if (!drag.current.active || e.pointerId !== drag.current.pointerId) return;
     e.stopPropagation();
     const dx = e.clientX - drag.current.lastX;
     const dy = e.clientY - drag.current.lastY;
     drag.current.lastX = e.clientX;
     drag.current.lastY = e.clientY;
-    drag.current.rotY = THREE.MathUtils.clamp(drag.current.rotY + dx * 0.009, -0.58, 0.58);
-    drag.current.rotX = THREE.MathUtils.clamp(drag.current.rotX + dy * 0.007, -0.26, 0.28);
-    drag.current.velY = dx * 0.0022;
-    drag.current.velX = dy * 0.0018;
+    drag.current.rotY = THREE.MathUtils.clamp(drag.current.rotY + dx * 0.004, -0.38, 0.38);
+    drag.current.rotX = THREE.MathUtils.clamp(drag.current.rotX + dy * 0.003, -0.16, 0.16);
+    drag.current.velY = dx * 0.0008;
+    drag.current.velX = dy * 0.0006;
     if (!drag.current.orbited) {
       drag.current.orbited = true;
       onOrbitedChange(true);
@@ -366,10 +462,10 @@ function DeviceRigScene({
   }
 
   function onPointerUp(e: ThreeEvent<PointerEvent>) {
-    if (!drag.current.active) return;
+    if (!drag.current.active || e.pointerId !== drag.current.pointerId) return;
+    drag.current.active = false;
     const el = e.target as HTMLElement | null;
     el?.releasePointerCapture?.(e.pointerId);
-    drag.current.active = false;
     drag.current.settleUntil = performance.now() + 650;
     onDragChange(false);
     invalidate();
@@ -384,15 +480,33 @@ function DeviceRigScene({
       onPointerCancel={onPointerUp}
     >
       {/* Studio Display Rig */}
-      <group ref={monitorGroupRef} position={[mobileSrc ? -0.18 : 0, 0.1, 0]}>
+      <group
+        ref={monitorGroupRef}
+        position={[initialMode === "both" ? -0.34 : 0, flat ? -chromeH / 2 : 0.095, 0]}
+        scale={initialMode === "mobile" ? 0.001 : flat && initialMode === "desktop" ? 1.04 : 1}
+      >
         {/* Aluminum Chassis */}
-        <mesh geometry={monitorGeo}>
+        <mesh geometry={monitorGeo} position={[0, chromeH / 2, 0]}>
           <meshStandardMaterial color={palette.chassis} metalness={0.86} roughness={0.24} />
         </mesh>
+        {flat && (
+          <group position={[0, screenH / 2 + chromeH / 2, 0.039]}>
+            <mesh>
+              <planeGeometry args={[screenW, chromeH]} />
+              <meshBasicMaterial color="#25292e" toneMapped={false} />
+            </mesh>
+            {[0, 1, 2].map(i => (
+              <mesh key={i} position={[-screenW / 2 + 0.065 + i * 0.05, 0, 0.003]}>
+                <circleGeometry args={[0.015, 12]} />
+                <meshBasicMaterial color="#a6aaaf" toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
+        )}
 
         {/* Recessed Dark Glass Frame */}
         <mesh position={[0, 0, 0.0385]}>
-          <planeGeometry args={[screenW + 0.04, screenH + 0.04]} />
+          <planeGeometry args={[screenW + (flat ? 0 : 0.08), screenH + (flat ? 0 : 0.08)]} />
           <meshStandardMaterial color={palette.bezel} roughness={0.35} metalness={0.2} />
         </mesh>
 
@@ -408,7 +522,7 @@ function DeviceRigScene({
           <meshPhysicalMaterial
             color="#ffffff"
             transparent
-            opacity={palette.dark ? 0.06 : 0.075}
+            opacity={0.008}
             roughness={0.08}
             metalness={0.05}
             clearcoat={1}
@@ -417,31 +531,49 @@ function DeviceRigScene({
           />
         </mesh>
 
-        {/* Micro Status LED */}
-        <mesh position={[screenW * 0.5 - 0.05, -monitorH * 0.5 + 0.025, 0.04]}>
-          <circleGeometry args={[0.012, 16]} />
-          <meshBasicMaterial color={mode === "video" ? palette.teal : palette.accent} />
-        </mesh>
-
-        {/* Sculpted Stand Neck & Base */}
-        <mesh position={[0, -monitorH * 0.5 - 0.17, -0.04]} rotation={[-0.12, 0, 0]}>
-          <boxGeometry args={[0.24, 0.36, 0.032]} />
-          <meshStandardMaterial color={palette.stand} metalness={0.88} roughness={0.26} />
-        </mesh>
-        <mesh geometry={standBaseGeo} position={[0, -monitorH * 0.5 - 0.34, 0.02]}>
-          <meshStandardMaterial color={palette.chassis} metalness={0.86} roughness={0.24} />
-        </mesh>
-
-        {/* Soft Studio Contact Shadow */}
-        <mesh position={[0, -monitorH * 0.5 - 0.355, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[2.7, 1.35]} />
-          <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={palette.dark ? 0.72 : 0.52} />
+        {!flat && (
+          <>
+            <mesh position={[0, monitorH / 2 - 0.029, 0.04]}>
+              <circleGeometry args={[0.01, 16]} />
+              <meshBasicMaterial color="#08090a" />
+            </mesh>
+            <mesh geometry={keyboardGeo} position={[0, -monitorH / 2 - 0.022, 0.035]}>
+              <meshStandardMaterial
+                color="#939ba4"
+                envMapIntensity={0.48}
+                metalness={0.83}
+                roughness={0.32}
+              />
+            </mesh>
+            <mesh position={[0, -monitorH / 2 - 0.032, 0.096]}>
+              <planeGeometry args={[2.92, 0.018]} />
+              <meshBasicMaterial color="#3f444a" transparent opacity={0.55} />
+            </mesh>
+            <mesh position={[0, -monitorH / 2, 0.096]}>
+              <planeGeometry args={[0.36, 0.018]} />
+              <meshStandardMaterial color="#424548" metalness={0.7} roughness={0.36} />
+            </mesh>
+          </>
+        )}
+        <mesh position={[0, -monitorH / 2 - 0.054, -0.06]}>
+          <planeGeometry args={[3.95, flat ? 0.46 : 0.32]} />
+          <meshBasicMaterial
+            map={shadowTex}
+            transparent
+            depthWrite={false}
+            opacity={flat ? 0.6 : 1}
+          />
         </mesh>
       </group>
 
       {/* Companion Smartphone Rig */}
       {mobileSrc && (
-        <group ref={phoneGroupRef} position={[1.1, -0.26, 0.44]} rotation={[0, -0.2, 0]} scale={0.92}>
+        <group
+          ref={phoneGroupRef}
+          position={[1.55, -0.14, 0.16]}
+          rotation={[0, -0.16, 0]}
+          scale={initialMode === "both" ? 1 : 0.001}
+        >
           <mesh geometry={phoneGeo}>
             <meshStandardMaterial color={palette.chassis} metalness={0.88} roughness={0.22} />
           </mesh>
@@ -458,20 +590,25 @@ function DeviceRigScene({
             <meshPhysicalMaterial
               color="#ffffff"
               transparent
-              opacity={palette.dark ? 0.055 : 0.07}
+              opacity={0.014}
               roughness={0.08}
               clearcoat={1}
               envMapIntensity={palette.dark ? 1.5 : 1.9}
             />
           </mesh>
           {/* Speaker / Camera Pill */}
-          <mesh position={[0, phoneScreenH * 0.5 - 0.035, 0.033]}>
-            <boxGeometry args={[0.14, 0.02, 0.004]} />
+          <mesh position={[0, phoneScreenH * 0.5 + 0.014, 0.033]}>
+            <boxGeometry args={[0.14, 0.009, 0.004]} />
             <meshBasicMaterial color="#0b0b0d" />
           </mesh>
           <mesh position={[0, -phoneH * 0.5 - 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.92, 0.62]} />
-            <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={palette.dark ? 0.72 : 0.52} />
+            <meshBasicMaterial
+              map={shadowTex}
+              transparent
+              depthWrite={false}
+              opacity={palette.dark ? 0.72 : 0.52}
+            />
           </mesh>
         </group>
       )}
@@ -480,6 +617,7 @@ function DeviceRigScene({
 }
 
 export function ProjectDevice3D({
+  flat,
   desktopSrc,
   desktopAspect,
   mobileSrc,
@@ -493,6 +631,7 @@ export function ProjectDevice3D({
   onDragChange,
   onOrbitedChange,
 }: {
+  flat: boolean;
   desktopSrc: string;
   desktopAspect: number;
   mobileSrc?: string;
@@ -509,15 +648,14 @@ export function ProjectDevice3D({
   const [palette, setPalette] = useState<Palette>(() =>
     typeof document !== "undefined" ? readPalette() : readPaletteFallback(),
   );
-  const [hovered, setHovered] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const requestFrame = useRef<(() => void) | null>(null);
   const pointerOffset = useRef({ x: 0, y: 0, hovered: false });
 
   useEffect(() => {
     if (!activeInView) return;
     const sync = () => {
       const next = readPalette();
-      setPalette(current => current.dark === next.dark ? current : next);
+      setPalette(current => (current.dark === next.dark ? current : next));
     };
     const themeObserver = new MutationObserver(sync);
     const frame = requestAnimationFrame(sync);
@@ -531,15 +669,9 @@ export function ProjectDevice3D({
     };
   }, [activeInView]);
 
-  const animating = hovered || dragging || (mode === "video" && videoReady);
-
   return (
     <div
       className="stage-3d-canvas"
-      onPointerEnter={() => {
-        pointerOffset.current.hovered = true;
-        setHovered(true);
-      }}
       onPointerMove={event => {
         if (event.pointerType !== "mouse") return;
         const rect = event.currentTarget.getBoundingClientRect();
@@ -547,18 +679,22 @@ export function ProjectDevice3D({
         pointerOffset.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
         pointerOffset.current.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
         pointerOffset.current.hovered = true;
+        requestFrame.current?.();
       }}
       onPointerLeave={() => {
         pointerOffset.current.hovered = false;
         pointerOffset.current.x = 0;
         pointerOffset.current.y = 0;
-        setHovered(false);
+        requestFrame.current?.();
       }}
     >
       <Canvas
         dpr={[1, 1.75]}
-        frameloop={activeInView ? (animating ? "always" : "demand") : "never"}
-        camera={{ position: [0, 0.06, 4.1], fov: 36 }}
+        frameloop={activeInView ? "demand" : "never"}
+        onCreated={state => {
+          requestFrame.current = state.invalidate;
+        }}
+        camera={{ position: [0, 0.02, 4.1], fov: 33 }}
         gl={{
           alpha: true,
           antialias: true,
@@ -569,11 +705,16 @@ export function ProjectDevice3D({
         style={{ width: "100%", height: "100%" }}
       >
         <ambientLight intensity={palette.dark ? 0.7 : 0.95} />
-        <directionalLight position={[4, 5, 4]} intensity={palette.dark ? 2.0 : 1.75} color="#ffffff" />
+        <directionalLight
+          position={[4, 5, 4]}
+          intensity={palette.dark ? 2.0 : 1.75}
+          color="#ffffff"
+        />
         <pointLight position={[-3.5, 1, 3]} intensity={1.1} color={palette.accent} />
         <pointLight position={[3.5, -1, 2.5]} intensity={1.1} color={palette.teal} />
 
         <DeviceRigScene
+          flat={flat}
           desktopSrc={desktopSrc}
           desktopAspect={desktopAspect}
           mobileSrc={mobileSrc}
@@ -586,10 +727,7 @@ export function ProjectDevice3D({
           resetNonce={resetNonce}
           activeInView={activeInView}
           onReady={onReady}
-          onDragChange={state => {
-            setDragging(state);
-            onDragChange(state);
-          }}
+          onDragChange={onDragChange}
           onOrbitedChange={onOrbitedChange}
         />
       </Canvas>

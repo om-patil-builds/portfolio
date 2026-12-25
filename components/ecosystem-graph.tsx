@@ -1,5 +1,6 @@
 "use client";
 
+import { TechnologyIcon } from "./technology-icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildEcosystemEdges,
@@ -16,8 +17,6 @@ type EdgeCurve = {
   from: string;
   to: string;
   d: string;
-  hot: boolean;
-  layerMatch: boolean;
 };
 
 export function EcosystemGraph({
@@ -31,10 +30,9 @@ export function EcosystemGraph({
   selectedSkill: string;
   activeLayer: StackLayerIndex;
   layerSyncActive: boolean;
-  onSelectSkill: (skill: string) => void;
+  onSelectSkill: (skill: string, keyboard: boolean) => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const nodeRefs = useRef(new Map<string, HTMLButtonElement>());
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [curves, setCurves] = useState<EdgeCurve[]>([]);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
@@ -52,14 +50,6 @@ export function EcosystemGraph({
 
   const edges = useMemo(() => buildEcosystemEdges(visibleSkills), [visibleSkills]);
 
-  const setNodeRef = useCallback(
-    (name: string) => (el: HTMLButtonElement | null) => {
-      if (el) nodeRefs.current.set(name, el);
-      else nodeRefs.current.delete(name);
-    },
-    [],
-  );
-
   const measureEdges = useCallback(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -67,8 +57,8 @@ export function EcosystemGraph({
     if (!stageRect.width || !stageRect.height) return;
 
     const centers = new Map<string, { x: number; y: number }>();
-    for (const [skill, el] of nodeRefs.current) {
-      if (!visibleSkills.has(skill)) continue;
+    for (const el of stage.querySelectorAll<HTMLButtonElement>("[data-skill]")) {
+      const skill = el.dataset.skill!;
       const r = el.getBoundingClientRect();
       centers.set(skill, {
         x: r.left - stageRect.left + r.width * 0.5,
@@ -81,14 +71,6 @@ export function EcosystemGraph({
       const a = centers.get(edge.from);
       const b = centers.get(edge.to);
       if (!a || !b) continue;
-
-      const hot =
-        edge.from === focusSkill ||
-        edge.to === focusSkill;
-
-      const layerMatch =
-        layerSyncActive &&
-        (getSkillMeta(edge.from).layer === activeLayer || getSkillMeta(edge.to).layer === activeLayer);
 
       // Gentle cubic Bezier curving smoothly between columns/rows
       const dx = b.x - a.x;
@@ -103,23 +85,25 @@ export function EcosystemGraph({
         from: edge.from,
         to: edge.to,
         d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${cx1.toFixed(1)} ${cy1.toFixed(1)}, ${cx2.toFixed(1)} ${cy2.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
-        hot,
-        layerMatch,
       });
     }
 
     setStageSize({ width: stageRect.width, height: stageRect.height });
     setCurves(nextCurves);
-  }, [edges, focusSkill, activeLayer, layerSyncActive, visibleSkills]);
+  }, [edges]);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(measureEdges);
+    let raf = requestAnimationFrame(measureEdges);
     const stage = stageRef.current;
     if (!stage || !("ResizeObserver" in window)) {
       return () => cancelAnimationFrame(raf);
     }
-    const observer = new ResizeObserver(() => requestAnimationFrame(measureEdges));
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measureEdges);
+    });
     observer.observe(stage);
+    stage.querySelectorAll(".eco-node").forEach(node => observer.observe(node));
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
@@ -148,13 +132,22 @@ export function EcosystemGraph({
           viewBox={`0 0 ${stageSize.width} ${stageSize.height}`}
           aria-hidden="true"
         >
-          {curves.map(curve => (
-            <path
-              key={curve.key}
-              d={curve.d}
-              className={`eco-edge${curve.hot ? " is-hot" : ""}${curve.layerMatch ? " is-layer" : ""}`}
-            />
-          ))}
+          {curves.map(curve => {
+            const hot = curve.from === focusSkill || curve.to === focusSkill;
+            const selected = curve.from === selectedSkill || curve.to === selectedSkill;
+            const layerMatch =
+              layerSyncActive &&
+              (getSkillMeta(curve.from).layer === activeLayer ||
+                getSkillMeta(curve.to).layer === activeLayer);
+            return (
+              <path
+                key={curve.key}
+                d={curve.d}
+                data-selected={selected || undefined}
+                className={`eco-edge${hot ? " is-hot" : ""}${layerMatch ? " is-layer" : ""}`}
+              />
+            );
+          })}
         </svg>
       )}
 
@@ -173,24 +166,31 @@ export function EcosystemGraph({
                 const isLayerMatch = layerSyncActive && meta.layer === activeLayer;
 
                 return (
-                  <button
-                    key={name}
-                    ref={setNodeRef(name)}
-                    type="button"
-                    className={`eco-node${isConnected ? " is-connected" : ""}${isLayerMatch ? " is-layer-match" : ""}`}
-                    aria-pressed={isSelected}
-                    onClick={() => onSelectSkill(name)}
-                    onMouseEnter={() => setHoveredSkill(name)}
-                    onMouseLeave={() => setHoveredSkill(null)}
-                    onFocus={() => setHoveredSkill(name)}
-                    onBlur={() => setHoveredSkill(null)}
-                  >
-                    <span className="eco-node-dot" aria-hidden="true" />
-                    <span className="eco-node-body">
-                      <strong>{name}</strong>
-                      <small>{meta.role}</small>
-                    </span>
-                  </button>
+                  <div key={name} className="skill-option">
+                    <button
+                      data-skill={name}
+                      id={isSelected ? "selected-skill" : undefined}
+                      type="button"
+                      className={`eco-node${isConnected ? " is-connected" : ""}${isLayerMatch ? " is-layer-match" : ""}`}
+                      aria-pressed={isSelected}
+                      onClick={event => onSelectSkill(name, event.detail === 0)}
+                      onMouseEnter={() => setHoveredSkill(name)}
+                      onMouseLeave={() => setHoveredSkill(null)}
+                      onFocus={() => setHoveredSkill(name)}
+                      onBlur={() => setHoveredSkill(null)}
+                    >
+                      <TechnologyIcon name={name} tile />
+                      <span className="eco-node-body">
+                        <strong>{name}</strong>
+                        <small>{meta.role}</small>
+                      </span>
+                    </button>
+                    {isSelected && (
+                      <a className="skill-jump" href="#detail">
+                        View details
+                      </a>
+                    )}
+                  </div>
                 );
               })}
             </div>

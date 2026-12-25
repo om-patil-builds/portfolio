@@ -13,23 +13,31 @@ export function ProjectReveal({ id, children }: { id: string; children: ReactNod
 
     let active = true;
     let context: gsap.Context | undefined;
-    const observer = new IntersectionObserver(async ([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
 
-      // The entire card is visible and usable while the optional timeline loads.
-      try {
-        const { gsap } = await import("gsap");
-        if (!active || preference.matches || element.getBoundingClientRect().bottom < 0) return;
-        context = gsap.context(() => {
-          gsap.timeline({ defaults: { ease: "power2.out", clearProps: "transform" } })
-            .from(".preview-window", { y: 16, scale: 0.975, duration: 0.68 })
-            .from(".project-heading", { y: 8, duration: 0.48 }, 0.08);
-        }, element);
-      } catch {
-        // The static figure is the fallback when the animation chunk is unavailable.
-      }
-    }, { threshold: 0.12 });
+        // The entire card is visible and usable while the optional timeline loads.
+        try {
+          const { gsap } = await import("gsap");
+          if (!active || preference.matches || element.getBoundingClientRect().bottom < 0) return;
+          context = gsap.context(() => {
+            gsap
+              .timeline({ defaults: { ease: "power2.out", clearProps: "transform,clipPath,opacity" } })
+              .from(".preview-stage-shell", {
+                clipPath: "inset(0 0 12%)",
+                scale: 1.02,
+                duration: 0.58,
+              })
+              .from(".project-heading", { y: 6, opacity: 0.7, duration: 0.4 }, 0.08);
+          }, element);
+        } catch {
+          // The static figure is the fallback when the animation chunk is unavailable.
+        }
+      },
+      { threshold: 0.04 },
+    );
 
     const stop = () => {
       active = false;
@@ -44,5 +52,11 @@ export function ProjectReveal({ id, children }: { id: string; children: ReactNod
     };
   }, []);
 
-  return <div className="project-slot"><article id={id} className="project-row" ref={article}>{children}</article></div>;
+  return (
+    <div className="project-slot">
+      <article id={id} className="project-row" ref={article}>
+        {children}
+      </article>
+    </div>
+  );
 }

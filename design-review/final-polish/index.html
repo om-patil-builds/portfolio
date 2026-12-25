@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Om Patil · Portfolio · Final visual review</title>
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url(../../app/fonts/geist-latin.woff2);
+        font-weight: 100 900;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #dedcd7;
+        color: #191918;
+        font:
+          470 15px/1.5 Geist,
+          Arial,
+          sans-serif;
+        letter-spacing: -0.02em;
+      }
+      body.dark {
+        background: #28292a;
+        color: #f3f0ec;
+        color-scheme: dark;
+      }
+      header,
+      main {
+        width: min(94%, 2000px);
+        margin: auto;
+      }
+      header,
+      .controls,
+      .title,
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 26px 0;
+        border-bottom: 1px solid #8888;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 2vw, 40px);
+        line-height: 1.1;
+        font-weight: 600;
+        letter-spacing: -0.06em;
+      }
+      a,
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+      }
+      .controls {
+        justify-content: start;
+        gap: 10px;
+      }
+      select,
+      button,
+      .title a {
+        background: transparent;
+        border: 1px solid #8889;
+        border-radius: 4px;
+        min-height: 42px;
+        padding: 9px 14px;
+        text-decoration: none;
+      }
+      .title a {
+        color: white;
+        background: #191918;
+        border: 0;
+      }
+      .dark .title a {
+        color: #191918;
+        background: #f3f0ec;
+      }
+      .title a:hover,
+      button:hover {
+        background: #ae2b22;
+        color: white;
+      }
+      :focus-visible {
+        outline: 3px solid #a6261b;
+        outline-offset: 3px;
+      }
+      .dark :focus-visible {
+        outline-color: #ff8474;
+      }
+      main {
+        padding: 22px 0 42px;
+      }
+      p {
+        margin: 0 0 22px;
+        max-width: 85ch;
+      }
+      #plates {
+        display: grid;
+        grid-template-columns: 1440fr 390fr;
+        gap: 24px;
+        align-items: start;
+        max-width: 1854px;
+        margin: auto;
+      }
+      #plates.single {
+        display: block;
+        max-width: 1440px;
+      }
+
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figcaption {
+        margin-bottom: 12px;
+        font-size: 14px;
+        gap: 5px;
+      }
+      strong {
+        font-weight: 620;
+      }
+      img {
+        width: 100%;
+        display: block;
+      }
+      figure a {
+        display: block;
+      }
+      @media (max-width: 900px) {
+        #plates,
+        #plates.desktop {
+          grid-template-columns: 100%;
+        }
+        #plates:not(.single) figure:last-child {
+          max-width: 390px;
+          margin: auto;
+          width: 100%;
+        }
+        header,
+        main {
+          width: 90%;
+        }
+      }
+      @media (max-width: 630px) {
+        header {
+          padding: 20px 0;
+        }
+        select,
+        button,
+        .title a {
+          font-size: 14px;
+          padding: 8px;
+        }
+        .title {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <h1>Om Patil · Final visual review</h1>
+        <a href="../architectural/review.html">Approved study ↗</a>
+      </div>
+      <div class="controls">
+        <select id="section" aria-label="Page or interaction">
+          <optgroup label="Production pages">
+            <option value="entry">First viewport</option>
+            <option value="home">01 Hero</option>
+            <option value="about">02 About</option>
+            <option value="freelance">03 Freelance</option>
+            <option value="stack">04 Technical skills</option>
+            <option value="work">05 Projects</option>
+            <option value="achievements">06 Awards</option>
+            <option value="contact">07 Contact</option>
+            <option value="footer">Footer</option>
+            <option value="palette">Command palette</option>
+            <option value="geointelligent-platform">GeoIntelligent</option>
+            <option value="empirical-india">Empirical India</option>
+            <option value="developer-portfolio">Developer portfolio</option>
+            <option value="missing">404</option>
+          </optgroup>
+          <optgroup label="Interaction captures">
+            <option value="replay">Portrait reconstruction</option>
+            <option value="service1">Full-stack preview</option>
+            <option value="service2">API workflow</option>
+            <option value="project">3D studio</option>
+            <option value="orbit">3D studio after drag</option>
+            <option value="3dphone">Mobile preview in 3D</option>
+            <option value="duo">Secondary projects</option>
+            <option value="ecosystem">Skill lookup in dark mode</option>
+            <option value="xray">Architecture X-Ray</option>
+            <option value="forced">Forced colours</option>
+          </optgroup>
+        </select>
+        <select id="theme" aria-label="Colour scheme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <button id="next">Next →</button>
+      </div>
+    </header>
+    <main>
+      <p id="note" aria-live="polite"></p>
+      <div id="plates"></div>
+    </main>
+    <script>
+      const section = document.querySelector("#section"),
+        theme = document.querySelector("#theme");
+      const host = document.querySelector("#plates");
+      function render() {
+        const option = section.selectedOptions[0];
+        const single = option.parentElement.label === "Interaction captures";
+        const name = section.value;
+        theme.hidden = single;
+        host.className = single ? "single" : "";
+        host.replaceChildren();
+        document.body.classList.toggle("dark", single ? name === "ecosystem" : theme.value === "dark");
+        document.querySelector("#note").textContent = single
+          ? "One frame from a browser interaction test. Open the capture at full size to inspect it."
+          : "Desktop and mobile captures with reduced motion enabled. Choose an interaction below the page list to inspect the effects.";
+        for (const width of single ? [name === "forced" ? 1280 : 1440] : [1440, 390]) {
+          const figure = document.createElement("figure");
+          const link = document.createElement("a"),
+            img = new Image();
+          const caption = document.createElement("figcaption");
+          const label = document.createElement("strong");
+          label.textContent = option.text;
+          caption.append(label, width + " px");
+          const dir = single ? "interactions" : width + "-" + theme.value;
+          img.alt = option.text + " at " + width + " pixels, open at full size";
+          link.href = img.src = dir + "/" + name + ".webp";
+          link.append(img);
+          figure.append(caption, link);
+          host.append(figure);
+        }
+      }
+      section.onchange = theme.onchange = render;
+      document.querySelector("#next").onclick = () => {
+        section.selectedIndex = (section.selectedIndex + 1) % section.options.length;
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>

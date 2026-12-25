@@ -1,0 +1,267 @@
+/* Light only, including the server-rendered page before a theme is chosen. */
+@media screen and (forced-colors: none) {
+  :where(html:not([data-theme="dark"])) {
+    --mount-shadow: 0 0 0 1px #33425a14, 0 2px 4px #202c3910,
+      0 18px 32px -18px #26334545;
+    --pearl: linear-gradient(130deg, #fff, #f6f7f9 54%, #e9ecf0);
+    --fluting: repeating-linear-gradient(90deg,
+      #fff8, #fff2 3px, #6672860a 6px, #66728618 8px, #fff5 9px);
+
+    body {
+      /* Measure the full bleed inside the scrollbar, independently of the shell cap. */
+      container-type: inline-size;
+    }
+
+    .header {
+      background: linear-gradient(112deg, #f4f5f7ed, #ffffffeb 38%, #f2f4f7ed 82%, #fcfcfded);
+      backdrop-filter: blur(9px);
+      box-shadow: 0 1px #38415422, 0 1px 0 1px #ffffffab, 0 5px 24px #39475906;
+    }
+    .bar {
+      border-bottom-color: transparent;
+    }
+    .menu-trigger kbd {
+      background: linear-gradient(#fff, #edf0f3);
+      box-shadow: 0 1px 2px #1d243210, inset 0 -1px #1620310d;
+    }
+    .menu-dialog {
+      background: var(--pearl);
+      box-shadow: inset 0 1px white, 0 20px 65px #10162240;
+    }
+    .palette-item.is-active {
+      background: #e5e9ee;
+    }
+    .button {
+      box-shadow: inset 0 1px 1px #ffffff40, inset 0 -1px 1px #1a0c1030,
+        0 2px 4px #17212d12, 0 8px 16px -9px #232d3e50;
+    }
+    .button:not(.secondary, :hover, :disabled) {
+      background-image: linear-gradient(165deg, #ffffff15, transparent 52%, #16000519);
+    }
+    .button.primary:not(:hover, :disabled) {
+      box-shadow: inset 0 1px 1px #ffffff38, inset 0 -1px 1px #46080355,
+        0 2px 4px #6518131a, 0 12px 20px -10px #96221661;
+    }
+
+    :where(.cover, .ribbon, .body-sections > section, .footer, .case) {
+      position: relative;
+      isolation: isolate;
+    }
+    :where(.cover, .ribbon, .body-sections > section, .footer, .case)::before {
+      content: "";
+      position: absolute;
+      inset: 0 calc(50% - 50cqw);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Keep the ribs visible along the curve, with a quiet field behind the face. */
+    .cover::before {
+      background:
+        radial-gradient(ellipse 21% 51% at 76% 32%, #f4f5f7 12%, #fdfdfddb 46%, transparent 96%),
+        radial-gradient(ellipse 30% 17% at 79% 91%, #fafbfc 20%, transparent),
+        radial-gradient(ellipse 68% 46% at 8% 105%, #dce1e7, #eef1f5bd 46%, transparent 76%),
+        radial-gradient(ellipse 50% 59% at 11% 50%, #fff 16%, transparent),
+        linear-gradient(122deg, #cdd3db, #e1e5eb 10%, #f3f6f9 10.4%, #d6dce3b0 16%,
+          #fffd 16.8%, #fff9 21%, transparent 22%, #e1e5e960 31%, #fffe 32%, #fff1 43%, transparent 44%),
+        url("/art/arcade.svg") right center / 97% 100% no-repeat,
+        linear-gradient(115deg, #e9edf2, #fbfcfd 32%, #d2d8df 54%, #fff);
+    }
+    .hero h1 {
+      letter-spacing: -0.055em;
+    }
+    @supports (background-clip: text) {
+      .hero h1 {
+        background: linear-gradient(167deg, #111213 26%, #333539 51%, #141516 77%);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+    .hero h1 span {
+      box-shadow: inset 0 1px 0 #ffffff4d, inset 0 -1px 1px #480a0833;
+    }
+    .status {
+      letter-spacing: 0.09em;
+    }
+    .status::before {
+      box-shadow: 0 0 0 3px #1b865819, 0 0 0 4px #ffffffbf;
+    }
+    .download {
+      padding-inline: 16px;
+      align-self: stretch;
+      border-radius: 5px;
+      background: linear-gradient(140deg, #fffe, #ffffff40);
+      box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #30374530, 0 4px 10px -6px #22293537;
+    }
+    .hero-ctas {
+      gap: clamp(14px, 1.35vw, 24px);
+    }
+
+    /* The silver foreground follows the jacket mask, extending past both shoulders.
+       At 150% by 110% of the image, the 90% radii match 135% by 99% on the photo. */
+    .portrait-image {
+      --portrait-edge: 99.6%;
+    }
+    .portrait-image::after {
+      content: "";
+      position: absolute;
+      inset: 0 -5% -10% -45%;
+      background: radial-gradient(ellipse 90% 90% at 33% 0, transparent 99.5%, #fff 99.8%,
+        #c5cbd4b0 100%, #ecf0f4cb 104%, transparent 111%);
+      mask-image: linear-gradient(to right, transparent var(--fade-start, 14%), black 37%, black 95%, transparent);
+      /* Finish the curve before the résumé button in the narrow two-column layout. */
+      @media (720px < width <= 920px) {
+        --fade-start: 29%;
+      }
+    }
+    .ribbon::before, .footer::before {
+      inset-block: -1px 0;
+      background: linear-gradient(106deg, #eef0f3, #fff 28%, #f2f4f6 66%, #fff);
+      box-shadow: 0 -1px #26354820, inset 0 1px #fff, 0 1px #26354823, 0 8px 22px #34435706;
+    }
+    .ribbon, .footer {
+      border-color: transparent;
+    }
+
+    /* The text sits on a quiet sheet. Raking light at the edge frames the serif. */
+    #about::before {
+      background:
+        radial-gradient(ellipse 52% 90% at 37% 27%, white 14%, transparent),
+        linear-gradient(117deg, #ebeff3, white 16%, var(--page) 53%, #f2f4f6);
+    }
+    .career-card::before {
+      box-shadow: 0 0 0 4px var(--page), 0 0 0 5px #65738a16;
+    }
+    :is(#freelance, #work, #achievements) {
+      border-color: transparent;
+    }
+    :is(#freelance, #work, #achievements)::before {
+      box-shadow: 0 -1px var(--line), inset 0 1px #fff, 0 1px var(--line);
+    }
+    #freelance::before {
+      background:
+        linear-gradient(110deg, #e3e7ed, #fafbfc 27%, #f3f5f8 44%, transparent 78%),
+        linear-gradient(160deg, #e4e8ed55, #fff9 32%, #c6cdd84d 68%, #f1f3f6dc),
+        var(--fluting), #e0e5ea;
+    }
+    .services [aria-expanded="false"] .service-toggle,
+    #stack .head .switch,
+    .copy-email:not(:hover, :focus-visible, [data-copied="true"]) {
+      background: var(--pearl);
+      box-shadow: inset 0 1px white, 0 2px 4px #1a2e470d;
+    }
+    .example[data-visible="true"], .project-stage, #detail {
+      box-shadow: var(--mount-shadow);
+    }
+
+    /* A neutral surface keeps the skill icons' original colours distinct. */
+    #stack::before {
+      background: linear-gradient(108deg, #eef1f4, #fafbfc 26%, var(--page) 67%, #e8ebf0);
+    }
+    :where(.skill-cell[aria-pressed="false"]) .tech-face {
+      background: linear-gradient(145deg, #fff 7%, #f9fafb 47%, #eef1f4 89%, #f5f6f9);
+      border-color: #39466125;
+      box-shadow: inset 0 1px white, inset 0 -1px #fffe, 0 1px 2px #2332490b,
+        0 8px 12px -10px #23324935;
+    }
+    #detail {
+      background: linear-gradient(135deg, #fff 52%, #f4f6f8);
+    }
+    #work::before, .case::before {
+      --wash-height: clamp(365px, 62vw, 820px);
+      background:
+        linear-gradient(transparent 33%, #fcfcfd) top / 100% var(--wash-height) no-repeat,
+        linear-gradient(122deg, #dfe4e9, #fcfcfd 32%, #fff 49%, #e9edf1 49.4%, #fff 73%, #d1d7df)
+          top / 100% var(--wash-height) no-repeat,
+        #fcfcfd;
+    }
+    /* A fine grid underneath the transit map and a silver mount for the print. */
+    #achievements::before {
+      background: linear-gradient(120deg, #f4f6f8, #fff 38%, #e7ebf0);
+    }
+    .transit {
+      background:
+        linear-gradient(#525f7611 1px, transparent 1px) center / 100% 25%,
+        linear-gradient(90deg, #525f7611 1px, transparent 1px) center / 1.6% 100%;
+    }
+    .certificate-preview {
+      background:
+        linear-gradient(122deg, #fff9 18%, transparent 19%, #fff7 72%, #fff0 73%),
+        linear-gradient(45deg, #c3cad1, #f7f8f9 60%, #cfd5db);
+      box-shadow: inset 0 0 0 1px #474e601a, 0 1px 0 white;
+    }
+    #contact::before {
+      transform: scaleX(-1);
+      background:
+        linear-gradient(135deg, #f9fafb 23%, #f7f8fbe3 56%, #ffffff3d),
+        url("/art/arcade.svg") center / cover no-repeat, #eef1f5;
+    }
+    .inquiry {
+      position: relative;
+      isolation: isolate;
+    }
+    .inquiry::before {
+      content: "";
+      position: absolute;
+      inset: max(-42px, -2.5vw);
+      z-index: -1;
+      background: linear-gradient(125deg, #fff, #ffffff8c);
+      border: 1px solid white;
+      border-radius: 10px;
+      box-shadow: var(--mount-shadow);
+    }
+    .inquiry :is(input, textarea) {
+      box-shadow: inset 0 1px 3px #2230460d;
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .hero-ctas a {
+        transition: background-color 200ms, color 200ms, scale 140ms, box-shadow 240ms;
+      }
+      .hero-ctas a:is(:hover, :focus-visible) {
+        box-shadow: inset 0 1px white, 0 0 0 1px var(--line), 0 12px 22px -10px #242f4357;
+      }
+    }
+    @media (max-width: 720px) {
+      .cover::before {
+        background:
+          linear-gradient(transparent 83%, #f7f8f9 96%),
+          radial-gradient(ellipse 40% 23% at 47% 69%, #fff 6%, #fcfcfdd9 58%, transparent),
+          radial-gradient(ellipse 109% 33% at 22% 37%, #fff 25%, #ffffffb8 53%, transparent 85%),
+          linear-gradient(125deg, #d9dee5, #f1f3f6 12%, #fff 12.6%, transparent 27%),
+          url("/art/arcade.svg") 52% 0 / 330% 100% no-repeat,
+          linear-gradient(115deg, #f6f7f9, #fff 18%, #ccd3dc 44%, #fff);
+      }
+      .download {
+        padding-inline: 12px;
+      }
+      #freelance::before {
+        background:
+          linear-gradient(125deg, #e5eaf0, #fff 36%, #eef1f5ab 72%, #fff),
+          var(--fluting), #e6eaef;
+      }
+      .transit {
+        background-size: 100% 25%, 3.06% 100%;
+      }
+      #contact::before {
+        background:
+          linear-gradient(165deg, #fff8, #f7f8facc 32%, #e8ebef 47%),
+          url("/art/arcade.svg") right top / 150% 48% no-repeat;
+      }
+      .inquiry::before {
+        inset: -16px -3vw;
+      }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .header {
+        backdrop-filter: none;
+        background: var(--page);
+      }
+    }
+    @media (max-width: 360px) {
+      .hero-ctas a {
+        padding-inline: 10px;
+        gap: 10px;
+      }
+    }
+  }
+}
