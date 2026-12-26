@@ -42,7 +42,7 @@ const REGION_BLUEPRINTS: { selector: string; label: string; meta: string }[] = [
 export function XRayOverlay() {
   const [active, setActive] = useState(false);
   const [boxes, setBoxes] = useState<BlueprintBox[]>([]);
-  const [viewportInfo, setViewportInfo] = useState({ width: 0, theme: "light" });
+  const [viewportWidth, setViewportWidth] = useState(0);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -103,24 +103,15 @@ export function XRayOverlay() {
       }
 
       setBoxes(next);
-      setViewportInfo({
-        width: window.innerWidth,
-        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-      });
+      setViewportWidth(window.innerWidth);
     }
 
     const raf = requestAnimationFrame(measure);
     window.addEventListener("resize", measure, { passive: true });
-    const themeObserver = new MutationObserver(measure);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", measure);
-      themeObserver.disconnect();
       document.documentElement.removeAttribute("data-xray");
     };
   }, [active, pathname]);
@@ -151,7 +142,7 @@ export function XRayOverlay() {
       <div className="xray-hud glass" role="status" aria-live="polite">
         <span className="xray-dot" aria-hidden="true" />
         <span className="xray-hud-text">
-          X-RAY · {viewportInfo.width}PX · {viewportInfo.theme.toUpperCase()} · {boxes.length} REGIONS
+          X-RAY · {viewportWidth}PX · DARK · {boxes.length} REGIONS
         </span>
         <button
           type="button"

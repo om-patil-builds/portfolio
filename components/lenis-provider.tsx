@@ -12,7 +12,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const motion = matchMedia("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)");
     const sync = () => setEnabled(motion.matches);
     sync();
     motion.addEventListener("change", sync);

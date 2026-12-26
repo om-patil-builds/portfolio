@@ -11,7 +11,6 @@ type CommandAction =
   | { type: "nav"; href: string }
   | { type: "route"; href: string }
   | { type: "skill"; skill: string }
-  | { type: "theme" }
   | { type: "xray" }
   | { type: "copy-email" }
   | { type: "open-url"; href: string }
@@ -24,22 +23,6 @@ interface CommandItem {
   hint: string;
   keywords: string;
   action: CommandAction;
-}
-
-function toggleThemeOutsideRender(): string {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  const button = document.querySelector<HTMLButtonElement>(".theme-switch");
-  if (button) {
-    button.click();
-  } else {
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      // Ignore storage restrictions
-    }
-  }
-  return next;
 }
 
 const ALL_COMMANDS: CommandItem[] = [
@@ -60,14 +43,6 @@ const ALL_COMMANDS: CommandItem[] = [
     action: { type: "route" as const, href: `/work/${project.slug}` },
   })),
   {
-    id: "action-theme",
-    category: "Actions",
-    label: "Toggle Light / Dark theme",
-    hint: "Theme",
-    keywords: "dark light theme mode appearance",
-    action: { type: "theme" },
-  },
-  {
     id: "action-xray",
     category: "Actions",
     label: "Toggle Architecture X-Ray",
@@ -86,7 +61,7 @@ const ALL_COMMANDS: CommandItem[] = [
   {
     id: "action-view-resume",
     category: "Actions",
-    label: "View résumé (PDF)",
+    label: "View Resume (PDF)",
     hint: "New tab ↗",
     keywords: "resume cv pdf view open",
     action: { type: "open-url", href: profile.resume },
@@ -94,7 +69,7 @@ const ALL_COMMANDS: CommandItem[] = [
   {
     id: "action-download-resume",
     category: "Actions",
-    label: "Download résumé (PDF)",
+    label: "Download Resume (PDF)",
     hint: "Download ↓",
     keywords: "download resume cv pdf",
     action: { type: "download-resume" },
@@ -219,11 +194,6 @@ export function NavigationMenu() {
           router.push(`/?skill=${encodeURIComponent(action.skill)}#stack`);
         }
         break;
-      case "theme": {
-        const next = toggleThemeOutsideRender();
-        setFeedback(`Switched to ${next} theme`);
-        break;
-      }
       case "xray":
         closePalette(false);
         window.dispatchEvent(new CustomEvent("portfolio:toggle-xray"));

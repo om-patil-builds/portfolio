@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { skillGroups } from "@/content/portfolio";
 import {
   getConnectedSkills,
@@ -11,17 +10,9 @@ import {
   resolveCanonicalSkill,
   type StackLayerIndex,
 } from "@/lib/skills-ecosystem";
-import { technologyStyle } from "./technology-icon";
+import { TechnologyIcon, technologyStyle } from "./technology-icon";
 import { EcosystemGraph } from "./ecosystem-graph";
-import { StackConsole } from "./stack-console";
-import { Arrow } from "./mark";
-
-type ProjectEvidence = {
-  title: string;
-  slug: string;
-  technologies: string[];
-  sections?: { title: string; body: string }[];
-};
+import { SkillDetailPanel, type ProjectEvidence } from "./skill-inspector-parts";
 
 const LAYER_ANCHOR_SKILLS: Record<StackLayerIndex, string> = {
   0: "React.js",
@@ -29,17 +20,57 @@ const LAYER_ANCHOR_SKILLS: Record<StackLayerIndex, string> = {
   2: "MongoDB",
 };
 
-export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
+function getRowEndIndex(index: number, total: number, columns: number): number {
+  const rowEnd = Math.floor(index / columns) * columns + (columns - 1);
+  return Math.min(total - 1, rowEnd);
+}
+
+function getTabLabel(title: string, totalCount: number): string {
+  if (title === "All") return `All (${totalCount})`;
+  if (title === "Backend & databases") return "Backend & Data";
+  if (title === "Developer tools & AI") return "Tools & AI";
+  return title.split(" ")[0];
+}
+
+export function Expertise({
+  projects,
+  headingClassName,
+}: {
+  projects: ProjectEvidence[];
+  headingClassName?: string;
+}) {
   const [domain, setDomain] = useState("All");
-  const [skill, setSkill] = useState(skillGroups[0].skills[0]);
+  const [activeSkill, setActiveSkill] = useState<string | null>(null);
   const [map, setMap] = useState(false);
   const [activeLayer, setActiveLayer] = useState<StackLayerIndex>(0);
   const [layerSyncActive, setLayerSyncActive] = useState(false);
-  const inspector = useRef<HTMLElement>(null);
+  const [gridCols, setGridCols] = useState(4);
+  const detailPanel = useRef<HTMLElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
 
   const allSkills = useMemo(() => skillGroups.flatMap(g => g.skills), []);
 
-  // Support deep links (/?skill=MongoDB#stack) and in-page Command Palette skill jumps
+  // Track responsive column count so the inline detail panel always opens cleanly under the active row.
+  useEffect(() => {
+    const mobileQuery = matchMedia("(max-width: 680px)");
+    const tabletQuery = matchMedia("(max-width: 1079px)");
+
+    function syncCols() {
+      if (mobileQuery.matches) setGridCols(2);
+      else if (tabletQuery.matches) setGridCols(3);
+      else setGridCols(4);
+    }
+
+    syncCols();
+    mobileQuery.addEventListener("change", syncCols);
+    tabletQuery.addEventListener("change", syncCols);
+    return () => {
+      mobileQuery.removeEventListener("change", syncCols);
+      tabletQuery.removeEventListener("change", syncCols);
+    };
+  }, []);
+
+  // Support deep links (/?skill=MongoDB#stack) and in-page Command Palette skill jumps.
   useEffect(() => {
     const applySkill = (requested: string | null | undefined) => {
       if (!requested) return;
@@ -47,9 +78,8 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
       if (!resolved) return;
       setDomain("All");
       setLayerSyncActive(false);
-      setSkill(resolved);
+      setActiveSkill(resolved);
       setActiveLayer(getSkillMeta(resolved).layer);
-      setMap(true);
     };
 
     const params = new URLSearchParams(window.location.search);
@@ -66,20 +96,150 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
     };
   }, [allSkills]);
 
+  // Track cursor/touch position for Technical Skills card spotlights with clean restoration.
   useEffect(() => {
-    const panel = inspector.current;
-    if (!panel) return;
-    function checkSpace() {
-      if (!panel) return;
-      const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-      panel.toggleAttribute("data-fits", panel.offsetHeight + header + 36 <= window.innerHeight);
+    const shell = shellRef.current;
+    if (!shell) return;
+    const container = shell;
+
+    const motionQuery = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
+    const finePointerQuery = matchMedia("(hover: hover) and (pointer: fine)");
+    const cleanupTimers = new WeakMap<HTMLElement, number>();
+    const events = new AbortController();
+    const { signal } = events;
+
+    let litCard: HTMLElement | null = null;
+    let pendingCard: HTMLElement | null = null;
+    let pendingX = 0;
+    let pendingY = 0;
+    let frame = 0;
+
+    function updateSpot(card: HTMLElement, clientX: number, clientY: number) {
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      card.style.setProperty("--spot-x", `${x.toFixed(1)}px`);
+      card.style.setProperty("--spot-y", `${y.toFixed(1)}px`);
     }
-    const observer = new ResizeObserver(checkSpace);
-    observer.observe(panel);
-    window.addEventListener("resize", checkSpace);
+
+    function activateCard(card: HTMLElement, clientX: number, clientY: number) {
+      const pendingTimer = cleanupTimers.get(card);
+      if (pendingTimer !== undefined) {
+        window.clearTimeout(pendingTimer);
+        cleanupTimers.delete(card);
+      }
+      updateSpot(card, clientX, clientY);
+      card.setAttribute("data-lit", "true");
+      litCard = card;
+    }
+
+    function releaseCard(card: HTMLElement | null) {
+      if (!card) return;
+      if (litCard === card) litCard = null;
+      card.removeAttribute("data-lit");
+      const prevTimer = cleanupTimers.get(card);
+      if (prevTimer !== undefined) window.clearTimeout(prevTimer);
+      const timer = window.setTimeout(() => {
+        cleanupTimers.delete(card);
+        if (!card.hasAttribute("data-lit")) {
+          card.style.removeProperty("--spot-x");
+          card.style.removeProperty("--spot-y");
+        }
+      }, 220);
+      cleanupTimers.set(card, timer);
+    }
+
+    function clearAll(immediate = false) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pendingCard = null;
+      if (immediate) {
+        for (const el of container.querySelectorAll<HTMLElement>("[data-lit]")) {
+          const prevTimer = cleanupTimers.get(el);
+          if (prevTimer !== undefined) {
+            window.clearTimeout(prevTimer);
+            cleanupTimers.delete(el);
+          }
+          el.removeAttribute("data-lit");
+          el.style.removeProperty("--spot-x");
+          el.style.removeProperty("--spot-y");
+        }
+        litCard = null;
+        return;
+      }
+      releaseCard(litCard);
+    }
+
+    shell.addEventListener(
+      "pointerover",
+      event => {
+        if (event.pointerType !== "mouse" || !motionQuery.matches || !finePointerQuery.matches) return;
+        const card =
+          event.target instanceof Element ? event.target.closest<HTMLElement>(".tech-tile, .eco-node") : null;
+        if (litCard && litCard !== card) releaseCard(litCard);
+        if (card && card !== litCard) activateCard(card, event.clientX, event.clientY);
+      },
+      { signal, passive: true },
+    );
+
+    shell.addEventListener(
+      "pointermove",
+      event => {
+        if (event.pointerType !== "mouse" || !motionQuery.matches || !finePointerQuery.matches) return;
+        const card =
+          event.target instanceof Element ? event.target.closest<HTMLElement>(".tech-tile, .eco-node") : null;
+        if (litCard && litCard !== card) releaseCard(litCard);
+        if (!card) return;
+        pendingCard = card;
+        pendingX = event.clientX;
+        pendingY = event.clientY;
+        if (!frame) {
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            if (!pendingCard?.isConnected) return;
+            if (litCard && litCard !== pendingCard) releaseCard(litCard);
+            activateCard(pendingCard, pendingX, pendingY);
+          });
+        }
+      },
+      { signal, passive: true },
+    );
+
+    shell.addEventListener(
+      "pointerdown",
+      event => {
+        if (event.pointerType === "mouse" || !motionQuery.matches) return;
+        const card =
+          event.target instanceof Element ? event.target.closest<HTMLElement>(".tech-tile, .eco-node") : null;
+        if (!card) return;
+        if (litCard && litCard !== card) releaseCard(litCard);
+        activateCard(card, event.clientX, event.clientY);
+      },
+      { signal, passive: true },
+    );
+
+    shell.addEventListener("pointerleave", () => clearAll(false), { signal });
+    window.addEventListener(
+      "pointerup",
+      event => {
+        if (event.pointerType !== "mouse") clearAll(false);
+      },
+      { signal, passive: true },
+    );
+    window.addEventListener("pointercancel", () => clearAll(false), { signal, passive: true });
+    window.addEventListener("blur", () => clearAll(false), { signal });
+    window.addEventListener("scroll", () => clearAll(false), { signal, passive: true });
+
+    const syncPreference = () => {
+      if (!motionQuery.matches) clearAll(true);
+    };
+    motionQuery.addEventListener("change", syncPreference, { signal });
+    finePointerQuery.addEventListener("change", syncPreference, { signal });
+
     return () => {
-      window.removeEventListener("resize", checkSpace);
-      observer.disconnect();
+      events.abort();
+      clearAll(true);
     };
   }, []);
 
@@ -87,37 +247,56 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
     () => skillGroups.filter(group => domain === "All" || group.title === domain),
     [domain],
   );
-  const activeGroup = skillGroups.find(group => group.skills.includes(skill)) ?? skillGroups[0];
-  const meta = getSkillMeta(skill);
+  const activeGroup =
+    (activeSkill && skillGroups.find(group => group.skills.includes(activeSkill))) ||
+    skillGroups[0];
   const connectedSkills = useMemo(
-    () => getConnectedSkills(skill).filter(name => allSkills.includes(name)),
-    [skill, allSkills],
+    () => (activeSkill ? getConnectedSkills(activeSkill).filter(name => allSkills.includes(name)) : []),
+    [activeSkill, allSkills],
   );
-  const evidence = useMemo(() => matchProjectEvidence(skill, projects), [skill, projects]);
+  const evidence = useMemo(
+    () => (activeSkill ? matchProjectEvidence(activeSkill, projects) : []),
+    [activeSkill, projects],
+  );
   const count = allSkills.length;
 
-  function inspectSkill(nextSkill: string, keyboard: boolean) {
-    selectSkill(nextSkill);
-    if (keyboard) return;
-    requestAnimationFrame(() => {
-      const panel = inspector.current;
-      if (!panel) return;
-      const top = panel.getBoundingClientRect().top;
-      // Small displays may be too short for the sticky inspector.
-      if (matchMedia("(max-width: 720px)").matches || top < 0) {
-        panel.scrollIntoView({ block: "start" });
-      }
-    });
-  }
-
-  function selectSkill(nextSkill: string) {
-    setSkill(nextSkill);
+  function revealSkill(nextSkill: string, scrollIntoView = false) {
+    setActiveSkill(nextSkill);
     setActiveLayer(getSkillMeta(nextSkill).layer);
     setLayerSyncActive(false);
 
-    // Ensure the skill's group is visible if current domain filter excludes it
     if (domain !== "All" && !groups.some(g => g.skills.includes(nextSkill))) {
       setDomain("All");
+    }
+
+    if (scrollIntoView) {
+      requestAnimationFrame(() => {
+        detailPanel.current?.scrollIntoView({ block: "nearest" });
+      });
+    }
+  }
+
+  function closeDetail(restoreFocus = false) {
+    setActiveSkill(null);
+    if (restoreFocus) {
+      requestAnimationFrame(() => {
+        document.getElementById("selected-skill")?.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function handleTileClick(name: string, keyboard: boolean) {
+    if (activeSkill === name) {
+      closeDetail(keyboard);
+      return;
+    }
+    revealSkill(name, !keyboard);
+  }
+
+  function handleDetailKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      closeDetail(true);
     }
   }
 
@@ -125,8 +304,8 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
     setActiveLayer(layer);
     setLayerSyncActive(true);
     const anchor = LAYER_ANCHOR_SKILLS[layer];
-    if (getSkillMeta(skill).layer !== layer && anchor) {
-      setSkill(anchor);
+    if ((!activeSkill || getSkillMeta(activeSkill).layer !== layer) && anchor) {
+      setActiveSkill(anchor);
       if (domain !== "All" && !groups.some(g => g.skills.includes(anchor))) {
         setDomain("All");
       }
@@ -134,12 +313,24 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
   }
 
   return (
-    <section id="stack" className="section" tabIndex={-1} aria-labelledby="skills-heading">
-      <div className="head" data-reveal>
-        <h2 id="skills-heading">Technical skills</h2>
+    <section
+      id="stack"
+      className={`section${headingClassName ? ` ${headingClassName}` : ""}`}
+      tabIndex={-1}
+      aria-labelledby="skills-heading"
+    >
+      <div className="head skills-head" data-reveal>
+        <div className="skills-head-copy">
+          <h2 id="skills-heading">
+            Technical <span>skills</span>
+          </h2>
+          <p className="skills-lead">
+            {count} production technologies across full-stack web, real-time voice, and cloud.
+          </p>
+        </div>
         <div className="switch" role="group" aria-label="Expertise view">
           <button type="button" aria-pressed={!map} onClick={() => setMap(false)}>
-            List
+            Explorer
           </button>
           <button type="button" aria-pressed={map} onClick={() => setMap(true)}>
             Ecosystem map
@@ -147,8 +338,8 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
         </div>
       </div>
 
-      <div className="skill-layout">
-        <div>
+      <div className="explorer-shell" ref={shellRef}>
+        <div className="skills-toolbar">
           <div className="tabs" id="groups" role="group" aria-label="Filter technical skills">
             {["All", ...skillGroups.map(g => g.title)].map(title => (
               <button
@@ -158,161 +349,154 @@ export function Expertise({ projects }: { projects: ProjectEvidence[] }) {
                 onClick={() => {
                   setDomain(title);
                   const group = skillGroups.find(item => item.title === title);
-                  if (group && !group.skills.includes(skill)) {
-                    const first = group.skills[0];
+                  if (group && activeSkill && !group.skills.includes(activeSkill)) {
+                    setActiveSkill(null);
                     setLayerSyncActive(false);
-                    setSkill(first);
-                    setActiveLayer(getSkillMeta(first).layer);
                   }
                 }}
               >
-                {title === "All"
-                  ? `All (${count})`
-                  : title === "Developer tools & AI"
-                    ? "Tools & AI"
-                    : title.split(" ")[0]}
+                {getTabLabel(title, count)}
               </button>
             ))}
           </div>
-          {map ? (
+
+          <div className="explorer-toolbar-meta">
+            {layerSyncActive ? (
+              <button
+                type="button"
+                className="layer-filter-pill mono"
+                onClick={() => setLayerSyncActive(false)}
+                title="Clear layer highlight"
+              >
+                <span className="layer-dot" aria-hidden="true" />
+                {LAYER_LABELS[activeLayer]} ×
+              </button>
+            ) : (
+              !map && (
+                <span className="explorer-hint mono">
+                  {activeSkill ? `Inspecting ${activeSkill}` : "Select a skill to inspect"}
+                </span>
+              )
+            )}
+          </div>
+        </div>
+
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {activeSkill ? `Showing details, code sample, and project usage for ${activeSkill}.` : ""}
+        </div>
+
+        {map ? (
+          <div key={`map-${domain}`} className="skills-stage-transition explorer-map-wrap">
             <EcosystemGraph
               groups={groups}
-              selectedSkill={skill}
+              selectedSkill={activeSkill}
               activeLayer={activeLayer}
               layerSyncActive={layerSyncActive}
-              onSelectSkill={inspectSkill}
+              onSelectSkill={handleTileClick}
             />
-          ) : (
-            <div className="matrix">
-              {groups.map(group => (
+
+            {activeSkill && (
+              <aside
+                ref={detailPanel}
+                id="detail"
+                className="skill-detail-panel is-below-map"
+                aria-label={`${activeSkill} details`}
+                tabIndex={-1}
+                onKeyDown={handleDetailKeyDown}
+              >
+                <SkillDetailPanel
+                  skill={activeSkill}
+                  groupTitle={activeGroup.title}
+                  activeLayer={activeLayer}
+                  connectedSkills={connectedSkills}
+                  evidence={evidence}
+                  onSelectSkill={next => revealSkill(next, true)}
+                  onLayerChange={handleLayerSelect}
+                  onClose={() => closeDetail(false)}
+                />
+              </aside>
+            )}
+          </div>
+        ) : (
+          <div key={`grid-${domain}`} className="explorer-matrix skills-stage-transition">
+            {groups.map((group, groupIndex) => {
+              const activeIndex = activeSkill ? group.skills.indexOf(activeSkill) : -1;
+              const drawerInsertAfter =
+                activeIndex >= 0
+                  ? getRowEndIndex(activeIndex, group.skills.length, gridCols)
+                  : -1;
+
+              return (
                 <div className="discipline" key={group.title}>
-                  <h3>{group.title}</h3>
-                  <div className="nodes" data-featured={group.skills.length === 7}>
-                    {group.skills.map(name => {
-                      const isLayerMatch =
-                        layerSyncActive && getSkillMeta(name).layer === activeLayer;
+                  <div className="discipline-head">
+                    <span className="discipline-index mono">
+                      {String(groupIndex + 1).padStart(2, "0")}
+                    </span>
+                    <h3>{group.title}</h3>
+                    <span className="discipline-count mono">{group.skills.length}</span>
+                  </div>
+                  <div className="explorer-grid">
+                    {group.skills.map((name, idx) => {
+                      const meta = getSkillMeta(name);
+                      const isSelected = activeSkill === name;
+                      const isLayerMatch = layerSyncActive && meta.layer === activeLayer;
+
                       return (
-                        <div key={name} className="skill-option">
-                          <button
-                            type="button"
-                            id={skill === name ? "selected-skill" : undefined}
-                            className={`skill-cell${isLayerMatch ? " is-layer-match" : ""}`}
-                            data-optics="skill"
-                            style={technologyStyle(name)}
-                            onClick={event => inspectSkill(name, event.detail === 0)}
-                            aria-pressed={skill === name}
+                        <Fragment key={name}>
+                          <div
+                            className="skill-option"
+                            style={{ "--stagger": Math.min(idx, 8) } as CSSProperties}
                           >
-                            <span className="tech-face">
-                              <span className="tech-logo" aria-hidden="true">
-                                <span className="glyph" />
+                            <button
+                              type="button"
+                              id={isSelected ? "selected-skill" : undefined}
+                              className={`tech-tile${isLayerMatch ? " is-layer-match" : ""}`}
+                              data-motion={meta.motion}
+                              style={technologyStyle(name)}
+                              onClick={event => handleTileClick(name, event.detail === 0)}
+                              aria-expanded={isSelected}
+                            >
+                              <span className="tech-tile-logo" aria-hidden="true">
+                                <TechnologyIcon name={name} />
                               </span>
-                              <span className="skill-name">{name}</span>
-                              <span className="tech-role" aria-hidden="true">
-                                {getSkillMeta(name).role}
+                              <span className="tech-tile-meta">
+                                <span className="skill-name">{name}</span>
+                                <span className="tech-role">{meta.role}</span>
                               </span>
-                            </span>
-                          </button>
-                          {skill === name && (
-                            <a className="skill-jump" href="#detail">
-                              View details
-                            </a>
+                              {isSelected && <span className="tech-active-dot" aria-hidden="true" />}
+                            </button>
+                          </div>
+
+                          {drawerInsertAfter === idx && activeSkill && (
+                            <aside
+                              ref={detailPanel}
+                              id="detail"
+                              className="skill-detail-panel is-inline"
+                              aria-label={`${activeSkill} details`}
+                              tabIndex={-1}
+                              onKeyDown={handleDetailKeyDown}
+                            >
+                              <SkillDetailPanel
+                                skill={activeSkill}
+                                groupTitle={group.title}
+                                activeLayer={activeLayer}
+                                connectedSkills={connectedSkills}
+                                evidence={evidence}
+                                onSelectSkill={next => revealSkill(next, true)}
+                                onLayerChange={handleLayerSelect}
+                                onClose={() => closeDetail(false)}
+                              />
+                            </aside>
                           )}
-                        </div>
+                        </Fragment>
                       );
                     })}
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <aside
-          ref={inspector}
-          id="detail"
-          className="inspector"
-          aria-label="Selected technology"
-          tabIndex={-1}
-        >
-          <a href="#selected-skill" className="skill-jump">
-            Back to {skill}
-          </a>
-          <div>
-            <div aria-live="polite" aria-atomic="true">
-              <div key={skill} className="inspector-intro">
-                <div
-                  className="inspector-display"
-                  style={technologyStyle(skill)}
-                  data-optics="skill"
-                >
-                  <div className="panel-line mono">
-                    <span>
-                      {meta.role}
-                      <span className="sr-only"> · {activeGroup.title}</span>
-                    </span>
-                    <span>{LAYER_LABELS[activeLayer]}</span>
-                  </div>
-                  <div className="projection" aria-hidden="true">
-                    <svg viewBox="-200 -70 400 140" fill="none">
-                      {[0, 1, 2, 3, 4].map(index => (
-                        <ellipse
-                          key={index}
-                          rx={76 + index * 24}
-                          ry={15 + index * 5}
-                          cy={26}
-                          transform="rotate(-9)"
-                        />
-                      ))}
-                      <path d="M-184 55 184 -3" strokeDasharray="2 4" />
-                      <circle cx="-147" cy="33" r="3" />
-                      <circle cx="152" cy="-9" r="2" />
-                    </svg>
-                    <span className="glyph" />
-                  </div>
-                  <h3>{skill}</h3>
-                </div>
-                <p className="inspector-summary">{meta.summary}</p>
-              </div>
-            </div>
-
-            {connectedSkills.length > 0 && (
-              <div className="inspector-block">
-                <h4 className="mono">Connected to</h4>
-                <div className="links">
-                  {connectedSkills.map(pair => (
-                    <button
-                      key={pair}
-                      type="button"
-                      className="chip inspector-chip"
-                      onClick={() => {
-                        selectSkill(pair);
-                        inspector.current?.focus({ preventScroll: true });
-                      }}
-                    >
-                      {pair}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {evidence.length > 0 && (
-              <div className="inset inspector-evidence">
-                <h4 className="mono">Featured work</h4>
-                <div className="links">
-                  {evidence.map(project => (
-                    <Link key={project.slug} href={`/work/${project.slug}`}>
-                      {project.title} <Arrow />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+              );
+            })}
           </div>
-          <div className="inspector-console-block">
-            <p className="sr-only">Stack console</p>
-            <StackConsole activeLayer={activeLayer} onLayerChange={handleLayerSelect} />
-          </div>
-        </aside>
+        )}
       </div>
     </section>
   );

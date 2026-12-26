@@ -15,28 +15,13 @@ type Palette = {
   teal: string;
 };
 
-function readPalette(): Palette {
-  const dark = document.documentElement.dataset.theme === "dark";
-  return dark
-    ? {
-        dark: true,
-        chassis: "#777b82",
-        bezel: "#101013",
-        accent: "#ff8474",
-        teal: "#75d3a8",
-      }
-    : readPaletteFallback();
-}
-
-function readPaletteFallback(): Palette {
-  return {
-    dark: false,
-    chassis: "#646970",
-    bezel: "#18181c",
-    accent: "#bd3026",
-    teal: "#126744",
-  };
-}
+const DARK_PALETTE: Palette = {
+  dark: true,
+  chassis: "#777b82",
+  bezel: "#101013",
+  accent: "#ff8474",
+  teal: "#75d3a8",
+};
 
 function createSoftShadowTexture() {
   const canvas = document.createElement("canvas");
@@ -58,6 +43,7 @@ function createSoftShadowTexture() {
 
 function DeviceRigScene({
   flat,
+  compact = false,
   desktopSrc,
   desktopAspect,
   mobileSrc,
@@ -70,10 +56,12 @@ function DeviceRigScene({
   resetNonce,
   activeInView,
   onReady,
+  onError,
   onDragChange,
   onOrbitedChange,
 }: {
   flat: boolean;
+  compact?: boolean;
   desktopSrc: string;
   desktopAspect: number;
   mobileSrc?: string;
@@ -86,6 +74,7 @@ function DeviceRigScene({
   resetNonce: number;
   activeInView: boolean;
   onReady?: () => void;
+  onError?: () => void;
   onDragChange: (dragging: boolean) => void;
   onOrbitedChange: (orbited: boolean) => void;
 }) {
@@ -179,9 +168,10 @@ function DeviceRigScene({
         return;
       }
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
       desktopTexRef.current?.dispose();
       desktopTexRef.current = tex;
@@ -192,13 +182,15 @@ function DeviceRigScene({
         desktopMatRef.current.needsUpdate = true;
       }
       invalidate();
+    }, undefined, () => {
+      if (active) onError?.();
     });
     return () => {
       active = false;
       desktopTexRef.current?.dispose();
       desktopTexRef.current = null;
     };
-  }, [desktopSrc, gl, invalidate, onReady]);
+  }, [desktopSrc, gl, invalidate, onReady, onError]);
 
   // Load crisp mobile image texture (when supplied)
   const mobileTexRef = useRef<THREE.Texture | null>(null);
@@ -212,9 +204,10 @@ function DeviceRigScene({
         return;
       }
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
       mobileTexRef.current?.dispose();
       mobileTexRef.current = tex;
@@ -224,6 +217,10 @@ function DeviceRigScene({
         mobileMatRef.current.map = tex;
         mobileMatRef.current.needsUpdate = true;
       }
+      invalidate();
+    }, undefined, () => {
+      if (!active) return;
+      loaded.current.mobile = true;
       invalidate();
     });
     return () => {
@@ -293,11 +290,20 @@ function DeviceRigScene({
   useEffect(() => () => phoneGeo.dispose(), [phoneGeo]);
 
   const revealed = useRef(false);
+  const paintFrames = useRef(0);
+  useEffect(() => {
+    if (activeInView) invalidate();
+  }, [activeInView, invalidate]);
   useFrame((_, delta) => {
     if (!activeInView) return;
     if (!revealed.current && loaded.current.desktop && loaded.current.mobile) {
-      revealed.current = true;
-      onReady?.();
+      if (paintFrames.current < 2) {
+        paintFrames.current += 1;
+        invalidate();
+      } else {
+        revealed.current = true;
+        requestAnimationFrame(() => onReady?.());
+      }
     }
     const dt = Math.min(delta, 0.1);
     const d = drag.current;
@@ -350,10 +356,18 @@ function DeviceRigScene({
     }
 
     if (monitorGroupRef.current) {
-      const targetX = mode === "both" ? -0.34 : 0;
+      const bothX = compact ? -0.38 : -0.34;
+      const targetX = mode === "both" ? bothX : 0;
       const targetY = flat ? -chromeH / 2 : 0.095;
       const targetZ = 0;
-      const targetScale = mode === "mobile" ? 0.001 : flat && mode === "desktop" ? 1.04 : 1;
+      const targetScale =
+        mode === "mobile"
+          ? 0.001
+          : compact && mode === "desktop"
+            ? 1.1
+            : flat && mode === "desktop"
+              ? 1.04
+              : 1;
       settling ||= Math.abs(monitorGroupRef.current.scale.x - targetScale) > 0.001;
       monitorGroupRef.current.position.x = THREE.MathUtils.damp(
         monitorGroupRef.current.position.x,
@@ -378,11 +392,13 @@ function DeviceRigScene({
     }
 
     if (phoneGroupRef.current) {
-      const targetX = mode === "mobile" ? 0 : 1.55;
-      const targetY = mode === "mobile" ? 0.06 : -0.14;
+      const bothX = compact ? 1.38 : 1.55;
+      const targetX = mode === "mobile" ? 0 : bothX;
+      const targetY = mode === "mobile" ? 0.04 : -0.14;
       const targetZ = 0.16;
       const targetRotY = mode === "mobile" ? 0 : -0.16;
-      const targetScale = mode === "mobile" ? 1.34 : mode === "both" ? 1 : 0.001;
+      const targetScale =
+        mode === "mobile" ? (compact ? 1.48 : 1.34) : mode === "both" ? (compact ? 1.04 : 1) : 0.001;
       settling ||= Math.abs(phoneGroupRef.current.scale.x - targetScale) > 0.001;
       phoneGroupRef.current.position.x = THREE.MathUtils.damp(
         phoneGroupRef.current.position.x,
@@ -522,12 +538,12 @@ function DeviceRigScene({
           <meshPhysicalMaterial
             color="#ffffff"
             transparent
-            opacity={0.008}
+            opacity={0.004}
             roughness={0.08}
             metalness={0.05}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-            envMapIntensity={palette.dark ? 1.5 : 1.9}
+            clearcoat={0.6}
+            clearcoatRoughness={0.08}
+            envMapIntensity={0.35}
           />
         </mesh>
 
@@ -590,10 +606,10 @@ function DeviceRigScene({
             <meshPhysicalMaterial
               color="#ffffff"
               transparent
-              opacity={0.014}
+              opacity={0.006}
               roughness={0.08}
-              clearcoat={1}
-              envMapIntensity={palette.dark ? 1.5 : 1.9}
+              clearcoat={0.6}
+              envMapIntensity={0.35}
             />
           </mesh>
           {/* Speaker / Camera Pill */}
@@ -618,6 +634,7 @@ function DeviceRigScene({
 
 export function ProjectDevice3D({
   flat,
+  compact = false,
   desktopSrc,
   desktopAspect,
   mobileSrc,
@@ -628,10 +645,12 @@ export function ProjectDevice3D({
   resetNonce,
   activeInView,
   onReady,
+  onError,
   onDragChange,
   onOrbitedChange,
 }: {
   flat: boolean;
+  compact?: boolean;
   desktopSrc: string;
   desktopAspect: number;
   mobileSrc?: string;
@@ -642,32 +661,13 @@ export function ProjectDevice3D({
   resetNonce: number;
   activeInView: boolean;
   onReady?: () => void;
+  onError?: () => void;
   onDragChange: (dragging: boolean) => void;
   onOrbitedChange: (orbited: boolean) => void;
 }) {
-  const [palette, setPalette] = useState<Palette>(() =>
-    typeof document !== "undefined" ? readPalette() : readPaletteFallback(),
-  );
   const requestFrame = useRef<(() => void) | null>(null);
   const pointerOffset = useRef({ x: 0, y: 0, hovered: false });
-
-  useEffect(() => {
-    if (!activeInView) return;
-    const sync = () => {
-      const next = readPalette();
-      setPalette(current => (current.dark === next.dark ? current : next));
-    };
-    const themeObserver = new MutationObserver(sync);
-    const frame = requestAnimationFrame(sync);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      themeObserver.disconnect();
-    };
-  }, [activeInView]);
+  const palette = DARK_PALETTE;
 
   return (
     <div
@@ -689,12 +689,12 @@ export function ProjectDevice3D({
       }}
     >
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[2, 2.5]}
         frameloop={activeInView ? "demand" : "never"}
         onCreated={state => {
           requestFrame.current = state.invalidate;
         }}
-        camera={{ position: [0, 0.02, 4.1], fov: 33 }}
+        camera={{ position: [0, 0.02, compact ? 3.74 : 4.1], fov: 33 }}
         gl={{
           alpha: true,
           antialias: true,
@@ -715,6 +715,7 @@ export function ProjectDevice3D({
 
         <DeviceRigScene
           flat={flat}
+          compact={compact}
           desktopSrc={desktopSrc}
           desktopAspect={desktopAspect}
           mobileSrc={mobileSrc}
@@ -727,6 +728,7 @@ export function ProjectDevice3D({
           resetNonce={resetNonce}
           activeInView={activeInView}
           onReady={onReady}
+          onError={onError}
           onDragChange={onDragChange}
           onOrbitedChange={onOrbitedChange}
         />

@@ -1,6 +1,6 @@
 "use client";
 
-import { TechnologyIcon } from "./technology-icon";
+import { TechnologyIcon, technologyStyle } from "./technology-icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildEcosystemEdges,
@@ -27,7 +27,7 @@ export function EcosystemGraph({
   onSelectSkill,
 }: {
   groups: Group[];
-  selectedSkill: string;
+  selectedSkill: string | null;
   activeLayer: StackLayerIndex;
   layerSyncActive: boolean;
   onSelectSkill: (skill: string, keyboard: boolean) => void;
@@ -38,7 +38,10 @@ export function EcosystemGraph({
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
   const focusSkill = hoveredSkill ?? selectedSkill;
-  const connected = useMemo(() => new Set(getConnectedSkills(focusSkill)), [focusSkill]);
+  const connected = useMemo(
+    () => (focusSkill ? new Set(getConnectedSkills(focusSkill)) : new Set<string>()),
+    [focusSkill],
+  );
 
   const visibleSkills = useMemo(() => {
     const set = new Set<string>();
@@ -47,6 +50,15 @@ export function EcosystemGraph({
     }
     return set;
   }, [groups]);
+
+  const focusLinkCount = useMemo(() => {
+    if (!focusSkill) return 0;
+    let count = 0;
+    for (const item of connected) {
+      if (visibleSkills.has(item)) count++;
+    }
+    return count;
+  }, [focusSkill, connected, visibleSkills]);
 
   const edges = useMemo(() => buildEcosystemEdges(visibleSkills), [visibleSkills]);
 
@@ -72,7 +84,6 @@ export function EcosystemGraph({
       const b = centers.get(edge.to);
       if (!a || !b) continue;
 
-      // Gentle cubic Bezier curving smoothly between columns/rows
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const cx1 = Math.abs(dx) > 36 ? a.x + dx * 0.45 : a.x + 28;
@@ -111,9 +122,17 @@ export function EcosystemGraph({
   }, [measureEdges]);
 
   return (
-    <div className="ecosystem-stage glass" ref={stageRef}>
+    <div
+      className="ecosystem-stage"
+      ref={stageRef}
+      data-hovering={focusSkill ? "true" : undefined}
+    >
       <div className="eco-header">
-        <span className="label muted">Connections · {visibleSkills.size} nodes</span>
+        <span className="label muted">
+          {focusSkill
+            ? `${visibleSkills.size} nodes · ${focusLinkCount} linked to ${focusSkill}`
+            : `${visibleSkills.size} technologies · Select a node to inspect`}
+        </span>
         <div className="eco-legend" aria-hidden="true">
           <span className="eco-legend-item is-active">
             <i /> Active path
@@ -133,8 +152,10 @@ export function EcosystemGraph({
           aria-hidden="true"
         >
           {curves.map(curve => {
-            const hot = curve.from === focusSkill || curve.to === focusSkill;
-            const selected = curve.from === selectedSkill || curve.to === selectedSkill;
+            const hot = Boolean(focusSkill && (curve.from === focusSkill || curve.to === focusSkill));
+            const selected = Boolean(
+              selectedSkill && (curve.from === selectedSkill || curve.to === selectedSkill),
+            );
             const layerMatch =
               layerSyncActive &&
               (getSkillMeta(curve.from).layer === activeLayer ||
@@ -162,8 +183,10 @@ export function EcosystemGraph({
               {group.skills.map(name => {
                 const meta = getSkillMeta(name);
                 const isSelected = selectedSkill === name;
+                const isFocused = focusSkill === name;
                 const isConnected = connected.has(name);
                 const isLayerMatch = layerSyncActive && meta.layer === activeLayer;
+                const isDimmed = Boolean(hoveredSkill) && !isFocused && !isConnected;
 
                 return (
                   <div key={name} className="skill-option">
@@ -171,8 +194,10 @@ export function EcosystemGraph({
                       data-skill={name}
                       id={isSelected ? "selected-skill" : undefined}
                       type="button"
-                      className={`eco-node${isConnected ? " is-connected" : ""}${isLayerMatch ? " is-layer-match" : ""}`}
+                      style={technologyStyle(name)}
+                      className={`eco-node${isConnected ? " is-connected" : ""}${isLayerMatch ? " is-layer-match" : ""}${isDimmed ? " is-dimmed" : ""}`}
                       aria-pressed={isSelected}
+                      aria-expanded={isSelected}
                       onClick={event => onSelectSkill(name, event.detail === 0)}
                       onMouseEnter={() => setHoveredSkill(name)}
                       onMouseLeave={() => setHoveredSkill(null)}
@@ -185,11 +210,6 @@ export function EcosystemGraph({
                         <small>{meta.role}</small>
                       </span>
                     </button>
-                    {isSelected && (
-                      <a className="skill-jump" href="#detail">
-                        View details
-                      </a>
-                    )}
                   </div>
                 );
               })}

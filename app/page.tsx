@@ -1,10 +1,12 @@
-import Image from "next/image";
+import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import { SectionEntrances } from "@/components/section-entrances";
 import { SocialLinks } from "@/components/social-link";
 import { Availability, Hero } from "@/components/hero";
-import { ProjectPreview } from "@/components/project";
+import { FeaturedProjectsGallery } from "@/components/featured-projects-gallery";
 import { Expertise } from "@/components/expertise";
 import { CareerTimeline, type MilestoneItem } from "@/components/career-timeline";
+import { CertificateShowcase } from "@/components/certificate-showcase";
 import { CopyEmail, Inquiry } from "@/components/contact-tools";
 import { ServiceShowcase } from "@/components/service-showcase";
 import { Arrow } from "@/components/mark";
@@ -55,7 +57,7 @@ function About() {
           </p>
         ))}
         <a className="line" href={profile.resume} target="_blank" rel="noreferrer">
-          View résumé <Arrow />
+          View Resume <Arrow />
         </a>
       </div>
       <div className="career">
@@ -66,9 +68,29 @@ function About() {
   );
 }
 
+const freelanceHeading = Manrope({
+  subsets: ["latin"],
+  variable: "--freelance-heading",
+  display: "swap",
+  preload: false,
+});
+
+const freelanceBody = localFont({
+  src: "./fonts/geist-latin.woff2",
+  variable: "--freelance-body",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});
+
 function Freelance() {
   return (
-    <section id="freelance" className="section" tabIndex={-1} aria-labelledby="services-heading">
+    <section
+      id="freelance"
+      className={`section ${freelanceHeading.variable} ${freelanceBody.variable}`}
+      tabIndex={-1}
+      aria-labelledby="services-heading"
+    >
       <div className="head" data-reveal>
         <h2 id="services-heading">
           Freelance <span>development</span>
@@ -82,100 +104,23 @@ function Freelance() {
   );
 }
 
-// Include the bends in the distance calculation so each stop lights up on arrival.
-function TransitRoute({ compact = false }: { compact?: boolean }) {
-  const points = compact
-    ? [
-        [6, 28],
-        [62, 28],
-        [80, 10],
-        [120, 10],
-        [180, 10],
-        [203, 33],
-        [244, 33],
-        [288, 33],
-        [310, 11],
-        [354, 11],
-      ]
-    : [
-        [9, 49],
-        [212, 49],
-        [247, 14],
-        [367, 14],
-        [502, 14],
-        [546, 58],
-        [665, 58],
-        [854, 58],
-        [897, 15],
-        [1191, 15],
-      ];
-  const distances = [0];
-  for (let i = 1; i < points.length; i++) {
-    const [x, y] = points[i];
-    const [lastX, lastY] = points[i - 1];
-    distances.push(distances[i - 1] + Math.hypot(x - lastX, y - lastY));
-  }
-  const length = distances[distances.length - 1];
-  const terminal = points[points.length - 1];
-  const r = compact ? 4 : 6;
-
-  return (
-    <svg
-      className={compact ? "transit compact" : "transit wide"}
-      viewBox={compact ? "0 0 360 44" : "0 0 1200 76"}
-      aria-hidden="true"
-      fill="none"
-    >
-      <g stroke="currentColor" strokeWidth={compact ? 1.25 : 2}>
-        {compact ? (
-          <path d="M0 18H42L62 38H113L141 10H217L240 33H360" />
-        ) : (
-          <>
-            <path d="M0 16H75L108 49H173L196 72H309L367 14H428L473 59H694L735 18H814L854 58H1200" />
-            <path d="M245 76L296 25H498L540 67H656L708 15H801L831 45H955L1000 0" />
-          </>
-        )}
-      </g>
-      <path
-        className="route"
-        pathLength="1"
-        d={`M${points.map(point => point.join(" ")).join("L")}`}
-        stroke="var(--accent)"
-        strokeWidth={compact ? 2.5 : 4}
-        strokeLinejoin="round"
-      />
-      {[0, 3, 6, 7, 8].map(index => (
-        <circle
-          className="station"
-          key={index}
-          cx={points[index][0]}
-          cy={points[index][1]}
-          r={r}
-          style={{ animationDelay: `${Math.round((900 * distances[index]) / length)}ms` }}
-        />
-      ))}
-      <rect
-        className="terminus"
-        x={terminal[0] - r}
-        y={terminal[1] - r}
-        width={2 * r}
-        height={2 * r}
-      />
-    </svg>
-  );
-}
-
 function Awards() {
   return (
-    <section id="achievements" className="section" tabIndex={-1} aria-labelledby="award-heading">
+    <section
+      id="achievements"
+      className={`section ${freelanceHeading.variable} ${freelanceBody.variable}`}
+      tabIndex={-1}
+      aria-labelledby="award-heading"
+    >
       <div className="award-heading" data-reveal>
         <h2 className="label mono" id="award-heading">
           Awards &amp; achievements
         </h2>
         <span className="mono">{award.dates}</span>
       </div>
-      <TransitRoute />
-      <TransitRoute compact />
+      <div className="award-hairline" aria-hidden="true">
+        <span className="award-hairline-trace" />
+      </div>
       <div className="split award">
         <div className="award-copy" data-reveal>
           <div className="place">
@@ -184,48 +129,38 @@ function Awards() {
               1<sup>st</sup> place
             </span>
           </div>
-          <h3>{award.event}</h3>
-          <p>Organized by {award.organizer}</p>
-          <h3 className="transit-title">{award.title}</h3>
-          <p>{award.contribution}</p>
-          <p>{award.outcome}</p>
+          <div className="award-event-block">
+            <h3>{award.event}</h3>
+            <p className="award-organizer">Organized by {award.organizer}</p>
+          </div>
+          <div className="award-project-block">
+            <h3 className="transit-title">{award.title}</h3>
+            <p>{award.contribution}</p>
+            <p className="award-outcome">{award.outcome}</p>
+          </div>
           <div className="socials">
             {award.sources.map(source => (
-              <a key={source.href} className="line" href={source.href}>
+              <a
+                key={source.href}
+                className="line"
+                href={source.href}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {source.label} <Arrow />
               </a>
             ))}
           </div>
         </div>
-        <figure className="certificate" data-reveal>
-          <a
-            className="certificate-preview"
-            href={award.certificate.pdf}
-            target="_blank"
-            rel="noreferrer"
-            data-optics="surface"
-          >
-            <Image
-              src={award.certificate.thumbnail}
-              width={1500}
-              height={1060}
-              alt={`Om Patil’s first-place certificate for ${award.event} — open PDF in a new tab`}
-              unoptimized
-            />
-          </a>
-          <figcaption>
-            <span className="mono">Certificate of excellence</span>
-            <span className="mono">PDF · 1 page</span>
-          </figcaption>
-          <div className="certificate-actions">
-            <a href={award.certificate.pdf} className="button ink" target="_blank" rel="noreferrer">
-              View Certificate <Arrow />
-            </a>
-            <a href={award.certificate.pdf} className="line" download>
-              Download Certificate <Arrow direction="download" />
-            </a>
-          </div>
-        </figure>
+        <CertificateShowcase
+          title={award.title}
+          event={award.event}
+          organizer={award.organizer}
+          dates={award.dates}
+          result={award.result}
+          pdfHref={award.certificate.pdf}
+          thumbnailSrc={award.certificate.thumbnail}
+        />
       </div>
     </section>
   );
@@ -233,7 +168,14 @@ function Awards() {
 
 function Contact() {
   return (
-    <section id="contact" className="section split" tabIndex={-1} aria-labelledby="contact-heading">
+    <section
+      id="contact"
+      className={`section split ${freelanceHeading.variable} ${freelanceBody.variable}`}
+      data-optics="surface"
+      tabIndex={-1}
+      aria-labelledby="contact-heading"
+    >
+      <div className="contact-ambient" aria-hidden="true" />
       <div className="contact-details">
         <Availability />
         <h2 id="contact-heading" data-reveal>
@@ -243,15 +185,18 @@ function Contact() {
         </h2>
         <div className="contact-channels">
           <div className="email" data-reveal>
-            <a href={profile.emailHref}>{profile.email}</a>
-            <CopyEmail email={profile.email} />
+            <span className="contact-channel-label mono">Direct email</span>
+            <div className="email-row">
+              <a href={profile.emailHref}>{profile.email}</a>
+              <CopyEmail email={profile.email} />
+            </div>
           </div>
           <div className="contact-links-row" data-reveal>
             <a className="contact-phone" href={`tel:+91${profile.phone}`}>
               <svg
                 className="contact-phone-icon"
-                width="17"
-                height="17"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -281,33 +226,22 @@ export default function Home() {
         <About />
         <Freelance />
         <Expertise
-          projects={projects.map(({ title, slug, technologies, sections }) => ({
+          headingClassName={freelanceHeading.variable}
+          projects={projects.map(({ title, slug, technologies, sections, architecture }) => ({
             title,
             slug,
             technologies,
             sections,
+            architecture,
           }))}
         />
-        <section id="work" className="section" tabIndex={-1} aria-labelledby="projects-heading">
-          <div className="head" data-reveal>
-            <h2 id="projects-heading">Featured projects</h2>
-            <nav className="index" aria-label="Selected projects">
-              {projects.map((project, i) => (
-                <a href={`#preview-${project.slug}`} key={project.slug}>
-                  <span className="mono">0{i + 1}</span>
-                  {project.title
-                    .replace("Real-Time ", "")
-                    .replace(" Platform", "")
-                    .replace("Developer portfolio", "Portfolio")}
-                </a>
-              ))}
-            </nav>
-          </div>
-          <div className="project-gallery">
-            {projects.map((project, index) => (
-              <ProjectPreview key={project.slug} project={project} index={index} />
-            ))}
-          </div>
+        <section
+          id="work"
+          className={`section ${freelanceHeading.variable} ${freelanceBody.variable}`}
+          tabIndex={-1}
+          aria-labelledby="projects-heading"
+        >
+          <FeaturedProjectsGallery projects={projects} />
         </section>
         <Awards />
         <Contact />

@@ -1,9 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { inquiryTopics, inquiryLimits, validateInquiry } from "@/lib/contact";
 import { MagneticInner } from "./home-pointer-effects";
 import { Arrow } from "./mark";
+
+type FieldName = "name" | "email" | "body" | "topic";
+type FieldErrors = Partial<Record<FieldName, string>>;
 
 function fallbackCopyText(text: string): boolean {
   const textarea = document.createElement("textarea");
@@ -27,6 +39,7 @@ function fallbackCopyText(text: string): boolean {
 export function CopyEmail({ email }: { email: string }) {
   const [status, setStatus] = useState("");
   const copied = status === "Email copied";
+  const failed = status === "Select the address to copy it";
 
   useEffect(() => {
     if (!status) return;
@@ -55,15 +68,31 @@ export function CopyEmail({ email }: { email: string }) {
     <button
       type="button"
       className="copy-email"
-      data-copied={copied}
+      data-copied={copied ? "true" : undefined}
+      data-copy-error={failed ? "true" : undefined}
       aria-label={copied ? "Email address copied" : "Copy email address"}
-      title={copied ? "Email copied" : "Copy email address"}
+      title={copied ? "Copied to clipboard" : "Copy email address"}
       onClick={copy}
     >
-      <span className="symbol" aria-hidden="true">
-        {copied ? "check" : "content_copy"}
+      <span className="copy-email-icon" aria-hidden="true">
+        {copied ? (
+          <svg className="copy-check-svg" viewBox="0 0 20 20" fill="none">
+            <path d="m4.5 10.5 3.6 3.6L15.8 6.4" pathLength="1" />
+          </svg>
+        ) : (
+          <svg className="copy-doc-svg" viewBox="0 0 20 20" fill="none">
+            <rect x="7" y="7" width="9.5" height="9.5" rx="2" />
+            <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+          </svg>
+        )}
       </span>
-      <span className="copy-feedback" role="status" aria-live="polite">
+      <span className="copy-email-text" aria-hidden="true">
+        <span className="copy-email-label copy-email-label--idle">Copy</span>
+        <span className="copy-email-label copy-email-label--done">
+          {failed ? "Select" : "Copied"}
+        </span>
+      </span>
+      <span className="sr-only" role="status" aria-live="polite">
         {status}
       </span>
     </button>
@@ -75,21 +104,75 @@ type Submission = {
   message: string;
   field?: string;
 };
-const idle: Submission = { state: "idle", message: "Direct to my inbox" };
+
+const idle: Submission = {
+  state: "idle",
+  message: "Direct to my inbox · Usually replies within 24h",
+};
+
+function validateFieldValue(
+  field: "name" | "email" | "body",
+  value: unknown,
+  topic: string,
+): string | undefined {
+  const result = validateInquiry({
+    name: field === "name" ? value : "Valid Name",
+    email: field === "email" ? value : "valid@example.com",
+    body: field === "body" ? value : "Valid message",
+    topic,
+  });
+  return "error" in result && result.field === field ? result.error : undefined;
+}
 
 export function Inquiry() {
   const [topic, setTopic] = useState(inquiryTopics[0]);
   const [status, setStatus] = useState<Submission>(idle);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [justSent, setJustSent] = useState(false);
+
   const pending = useRef(false);
+  const submittedOnce = useRef(false);
   const sentTimer = useRef<number | null>(null);
+  const focusedFieldCleanup = useRef<(() => void) | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const segmentRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const sending = status.state === "sending";
 
   useEffect(() => {
     return () => {
+      focusedFieldCleanup.current?.();
       if (sentTimer.current) window.clearTimeout(sentTimer.current);
     };
   }, []);
+
+  const syncIndicator = useCallback(() => {
+    const track = trackRef.current;
+    const index = inquiryTopics.indexOf(topic);
+    const activeButton = segmentRefs.current[index];
+    if (!track || !activeButton) return;
+
+    track.style.setProperty("--pill-x", `${activeButton.offsetLeft}px`);
+    track.style.setProperty("--pill-y", `${activeButton.offsetTop}px`);
+    track.style.setProperty("--pill-w", `${activeButton.offsetWidth}px`);
+    track.style.setProperty("--pill-h", `${activeButton.offsetHeight}px`);
+    track.setAttribute("data-indicator-ready", "true");
+  }, [topic]);
+
+  useLayoutEffect(() => {
+    syncIndicator();
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(() => {
+      syncIndicator();
+    });
+    observer.observe(track);
+    segmentRefs.current.forEach(btn => {
+      if (btn) observer.observe(btn);
+    });
+    return () => observer.disconnect();
+  }, [syncIndicator]);
 
   function clearJustSent() {
     if (sentTimer.current) {
@@ -99,58 +182,115 @@ export function Inquiry() {
     setJustSent(false);
   }
 
-  function errorProps(name: string) {
-    return status.field === name
-      ? { "aria-invalid": true as const, "aria-describedby": "inquiry-status" }
+  function errorProps(name: "name" | "email" | "body") {
+    const hasError = Boolean(fieldErrors[name]);
+    return hasError
+      ? { "aria-invalid": true as const, "aria-describedby": `inquiry-${name}-error` }
       : {};
   }
 
   function handleFieldFocus(event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const field = event.currentTarget;
-    if (typeof window === "undefined") return;
-    const isNarrow = window.innerWidth <= 768 || window.matchMedia("(pointer: coarse)").matches;
-    if (!isNarrow) return;
+    if (!matchMedia("(max-width: 768px), (pointer: coarse)").matches) return;
 
+    const viewport = window.visualViewport;
     const ensureVisible = () => {
-      const vv = window.visualViewport;
-      const visibleHeight = vv ? vv.height : window.innerHeight;
-      const navHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) || 64;
+      if (document.activeElement !== field) return;
+      const top = viewport?.offsetTop ?? 0;
+      const headerBottom = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+      const topSafe = Math.max(top, headerBottom) + 12;
+      const bottomSafe = top + (viewport?.height ?? innerHeight) - 12;
       const rect = field.getBoundingClientRect();
-      const topSafe = navHeight + 36;
-      const bottomSafe = visibleHeight - 20;
-      if (rect.top < topSafe || rect.bottom > bottomSafe) {
-        field.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (rect.top < topSafe || rect.height > bottomSafe - topSafe) {
+        window.scrollBy({ top: rect.top - topSafe, behavior: "instant" });
+      } else if (rect.bottom > bottomSafe) {
+        window.scrollBy({ top: rect.bottom - bottomSafe, behavior: "instant" });
       }
     };
 
-    window.setTimeout(ensureVisible, 160);
-    window.visualViewport?.addEventListener("resize", ensureVisible, { once: true });
+    const frame = requestAnimationFrame(ensureVisible);
+    viewport?.addEventListener("resize", ensureVisible);
+    focusedFieldCleanup.current = () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", ensureVisible);
+      focusedFieldCleanup.current = null;
+    };
+  }
+
+  function handleFieldBlur(event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    focusedFieldCleanup.current?.();
+    const { name, value } = event.currentTarget;
+    if (name !== "name" && name !== "email" && name !== "body") return;
+    if (!submittedOnce.current && !fieldErrors[name] && !value.trim()) return;
+
+    const error = validateFieldValue(name, value, topic);
+    setFieldErrors(prev => {
+      if (prev[name] === error) return prev;
+      const next = { ...prev };
+      if (error) next[name] = error;
+      else delete next[name];
+      return next;
+    });
+  }
+
+  function handleSegmentKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (sending) return;
+    const currentIndex = inquiryTopics.indexOf(topic);
+    let nextIndex = -1;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (currentIndex + 1) % inquiryTopics.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (currentIndex - 1 + inquiryTopics.length) % inquiryTopics.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = inquiryTopics.length - 1;
+    }
+
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    clearJustSent();
+    setTopic(inquiryTopics[nextIndex]);
+    if (status.state !== "idle" && !Object.keys(fieldErrors).length) {
+      setStatus(idle);
+    }
+    segmentRefs.current[nextIndex]?.focus();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current) return;
     clearJustSent();
+    submittedOnce.current = true;
 
     const form = event.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
     const result = validateInquiry(fields);
+
     if ("error" in result) {
+      const nextErrors: FieldErrors = {};
+      for (const key of ["name", "email", "body"] as const) {
+        const msg = validateFieldValue(key, fields[key], String(fields.topic ?? topic));
+        if (msg) nextErrors[key] = msg;
+      }
+      if (result.field === "topic") {
+        nextErrors.topic = result.error;
+      }
+      setFieldErrors(nextErrors);
       setStatus({ state: "error", field: result.field, message: result.error });
-      const field = form.elements.namedItem(result.field);
-      if (
-        (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
-        field.willValidate
-      ) {
-        field.setCustomValidity(result.error);
-        field.focus();
-        field.reportValidity();
+
+      const target = form.elements.namedItem(result.field);
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        target.focus();
       }
       return;
     }
 
+    setFieldErrors({});
     pending.current = true;
     setStatus({ state: "sending", message: "Sending your message…" });
+
     try {
       const response = await fetch(form.action, {
         method: "POST",
@@ -170,14 +310,19 @@ export function Inquiry() {
         return;
       }
       form.reset();
+      submittedOnce.current = false;
+      setFieldErrors({});
       setTopic(inquiryTopics[0]);
-      setStatus({ state: "success", message: "Message sent. Thank you!" });
+      setStatus({
+        state: "success",
+        message: "Message sent. Thank you! I’ll get back to you shortly.",
+      });
       setJustSent(true);
       sentTimer.current = window.setTimeout(() => setJustSent(false), 3200);
     } catch {
       setStatus({
         state: "error",
-        message: "Delivery unconfirmed. Check your connection.",
+        message: "Delivery unconfirmed. Check your connection and try again.",
       });
     } finally {
       pending.current = false;
@@ -189,57 +334,93 @@ export function Inquiry() {
       className="inquiry inset"
       action="/api/contact"
       method="post"
+      noValidate
       data-state={status.state}
       onSubmit={submit}
-      onInvalid={event => {
-        const field = event.target;
-        if (
-          (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
-          field === event.currentTarget.querySelector(":invalid")
-        ) {
-          setStatus({ state: "error", field: field.name, message: field.validationMessage });
-        }
-      }}
       onInput={event => {
         clearJustSent();
         const field = event.target;
-        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
-          field.setCustomValidity("");
-          if (status.field && status.field !== field.name) return;
+        if (
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement
+        ) {
+          const name = field.name as FieldName;
+          if (name === "name" || name === "email" || name === "body") {
+            field.setCustomValidity("");
+            if (fieldErrors[name]) {
+              const nextError = validateFieldValue(name, field.value, topic);
+              setFieldErrors(prev => {
+                const next = { ...prev };
+                if (nextError) next[name] = nextError;
+                else delete next[name];
+                return next;
+              });
+            }
+          }
         }
-        if (!pending.current) setStatus(idle);
+        if (!pending.current && status.state !== "idle") {
+          setStatus(idle);
+        }
       }}
     >
       <div className="inquiry-head">
-        <h3 className="mono">Quick inquiry</h3>
+        <h3 className="inquiry-title">Quick inquiry</h3>
+        <span className="inquiry-eyebrow mono">Select a topic</span>
       </div>
+
       <input type="hidden" name="topic" value={topic} />
-      <div className="tabs" id="topics" role="group" aria-label="Inquiry topic">
-        {inquiryTopics.map(item => (
-          <button
-            key={item}
-            type="button"
-            className="chip"
-            aria-pressed={item === topic}
-            disabled={sending}
-            onClick={() => {
-              clearJustSent();
-              setTopic(item);
-              if (!status.field) setStatus(idle);
-            }}
-          >
-            <span className="topic-dot" aria-hidden="true" />
-            <span>{item}</span>
-          </button>
-        ))}
+      <div
+        ref={trackRef}
+        className="segmented-control"
+        id="topics"
+        role="radiogroup"
+        aria-label="Inquiry category"
+        onKeyDown={handleSegmentKeyDown}
+      >
+        <span className="segmented-indicator" aria-hidden="true" />
+        {inquiryTopics.map((item, index) => {
+          const selected = item === topic;
+          return (
+            <button
+              key={item}
+              ref={el => {
+                segmentRefs.current[index] = el;
+              }}
+              type="button"
+              role="radio"
+              className="segmented-option"
+              aria-checked={selected}
+              data-active={selected ? "true" : undefined}
+              tabIndex={selected ? 0 : -1}
+              disabled={sending}
+              onClick={() => {
+                clearJustSent();
+                setTopic(item);
+                if (fieldErrors.topic) {
+                  setFieldErrors(prev => {
+                    const next = { ...prev };
+                    delete next.topic;
+                    return next;
+                  });
+                }
+                if (status.state !== "idle" && !Object.keys(fieldErrors).length) {
+                  setStatus(idle);
+                }
+              }}
+            >
+              <span>{item}</span>
+            </button>
+          );
+        })}
       </div>
+
       <div className="fields">
-        <label htmlFor="inquiry-name">
-          <span className="field-label">Your name</span>
-          <span className="field-control">
+        <div className="field-group">
+          <div className="floating-field" data-invalid={fieldErrors.name ? "true" : undefined}>
             <input
               id="inquiry-name"
               name="name"
+              type="text"
               autoComplete="name"
               autoCapitalize="words"
               enterKeyHint="next"
@@ -248,13 +429,23 @@ export function Inquiry() {
               required
               readOnly={sending}
               onFocus={handleFieldFocus}
+              onBlur={handleFieldBlur}
               {...errorProps("name")}
             />
-          </span>
-        </label>
-        <label htmlFor="inquiry-email">
-          <span className="field-label">Email address</span>
-          <span className="field-control">
+            <label htmlFor="inquiry-name" className="floating-label">
+              Your name
+            </label>
+            <span className="field-underline" aria-hidden="true" />
+          </div>
+          {fieldErrors.name && (
+            <p id="inquiry-name-error" className="field-error" role="alert">
+              {fieldErrors.name}
+            </p>
+          )}
+        </div>
+
+        <div className="field-group">
+          <div className="floating-field" data-invalid={fieldErrors.email ? "true" : undefined}>
             <input
               id="inquiry-email"
               name="email"
@@ -270,28 +461,53 @@ export function Inquiry() {
               required
               readOnly={sending}
               onFocus={handleFieldFocus}
+              onBlur={handleFieldBlur}
               {...errorProps("email")}
             />
-          </span>
-        </label>
+            <label htmlFor="inquiry-email" className="floating-label">
+              Email address
+            </label>
+            <span className="field-underline" aria-hidden="true" />
+          </div>
+          {fieldErrors.email && (
+            <p id="inquiry-email-error" className="field-error" role="alert">
+              {fieldErrors.email}
+            </p>
+          )}
+        </div>
       </div>
+
       <input type="hidden" name="formCheck" value="" />
-      <label htmlFor="inquiry-body" className="field-message">
-        <span className="field-label">Project brief or role details</span>
-        <span className="field-control">
+
+      <div className="field-group field-message">
+        <div
+          className="floating-field floating-field--textarea"
+          data-invalid={fieldErrors.body ? "true" : undefined}
+        >
           <textarea
             id="inquiry-body"
             name="body"
-            rows={4}
-            placeholder="What would you like to build or discuss?"
+            rows={3}
+            placeholder="Share your goals, timeline, or role details…"
             maxLength={inquiryLimits.body}
             required
             readOnly={sending}
             onFocus={handleFieldFocus}
+            onBlur={handleFieldBlur}
             {...errorProps("body")}
           />
-        </span>
-      </label>
+          <label htmlFor="inquiry-body" className="floating-label">
+            Project brief or role details
+          </label>
+          <span className="field-underline" aria-hidden="true" />
+        </div>
+        {fieldErrors.body && (
+          <p id="inquiry-body-error" className="field-error" role="alert">
+            {fieldErrors.body}
+          </p>
+        )}
+      </div>
+
       <div className="actions">
         <button
           className="button primary"
@@ -302,8 +518,10 @@ export function Inquiry() {
           aria-busy={sending}
         >
           <MagneticInner>
-            <span>{sending ? "Sending…" : justSent ? "Message Sent" : "Send Message"}</span>
-            {justSent ? (
+            <span>{sending ? "Sending…" : justSent ? "Message sent" : "Send message"}</span>
+            {sending ? (
+              <span className="send-spinner" aria-hidden="true" />
+            ) : justSent ? (
               <svg className="icon sent-check" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m4 12.5 5.2 5.2L20 6.5" pathLength="1" />
               </svg>
@@ -312,6 +530,7 @@ export function Inquiry() {
             )}
           </MagneticInner>
         </button>
+
         <small id="inquiry-status" role="status" aria-atomic="true" data-state={status.state}>
           {status.state === "sending" && <span className="status-pulse" aria-hidden="true" />}
           {status.state === "success" && (

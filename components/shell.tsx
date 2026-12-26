@@ -1,15 +1,43 @@
 import Link from "next/link";
+import localFont from "next/font/local";
 import { navigation, profile } from "@/content/portfolio";
-import { ThemeSwitch } from "./theme-switch";
-import { Arrow, Mark } from "./mark";
+import { FooterLinks } from "./footer-links";
 import { SectionNavigation } from "./section-navigation";
 import { NavigationMenu } from "./navigation-menu";
 import { ScrollProgress } from "./scroll-progress";
 
-function Brand() {
+const footerBody = localFont({
+  src: "../app/fonts/geist-latin.woff2",
+  variable: "--footer-body",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});
+
+const footerMono = localFont({
+  src: "../app/fonts/geist-mono-latin.woff2",
+  variable: "--footer-mono",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});
+
+function HeaderBrand() {
   return (
-    <Link href="/#home" className="logo" aria-label={`${profile.name} home`}>
-      <Mark />
+    <Link href="/#home" className="logo header-wordmark" aria-label={`${profile.name} home`}>
+      <span className="header-wordmark-text">Om Patil</span>
+    </Link>
+  );
+}
+
+function FooterBrand() {
+  return (
+    <Link
+      href="/#home"
+      className="logo header-wordmark footer-wordmark"
+      aria-label={`${profile.name} home`}
+    >
+      <span className="header-wordmark-text">Om Patil</span>
     </Link>
   );
 }
@@ -19,10 +47,9 @@ export function Header() {
     <header className="header" style={{ viewTransitionName: "site-header" }}>
       <ScrollProgress />
       <div className="shell bar">
-        <Brand />
+        <HeaderBrand />
         <SectionNavigation>
           <NavigationMenu />
-          <ThemeSwitch />
         </SectionNavigation>
       </div>
       <noscript>
@@ -40,28 +67,13 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="shell footer">
+    <footer className={`shell footer ${footerBody.variable} ${footerMono.variable}`}>
       <div className="footer-identity">
-        <Brand />
-        <div className="footer-meta">
-          <span className="footer-name">{profile.name}</span>
-          <span className="mono footer-location">{profile.location}</span>
-        </div>
+        <FooterBrand />
+        <span className="footer-sep" aria-hidden="true" />
+        <span className="mono footer-location">Nashik, India</span>
       </div>
-      <nav className="footer-links" aria-label="Footer">
-        <a className="footer-action" href={profile.resume} download>
-          <span>Download résumé</span>
-          <Arrow direction="download" />
-        </a>
-        <a className="footer-action" href={profile.resume} target="_blank" rel="noreferrer">
-          <span>View PDF</span>
-          <Arrow />
-        </a>
-        <a className="footer-top" href="#top" aria-label="Back to top">
-          <span>Back to top</span>
-          <Arrow direction="up" />
-        </a>
-      </nav>
+      <FooterLinks />
     </footer>
   );
 }

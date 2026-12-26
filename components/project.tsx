@@ -1,13 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { ViewTransition, type KeyboardEvent } from "react";
 import type { Project } from "@/content/portfolio";
 import { Arrow } from "./mark";
 import { ProjectNotes } from "./project-notes";
-import { ProjectReveal } from "./project-reveal";
 import { ProjectStage } from "./project-stage";
 import { TechnologyIcon } from "./technology-icon";
 
-function StackMark({ tool }: { tool: string }) {
+export type GalleryLayoutMode = "desktop" | "tablet" | "mobile";
+
+export function StackMark({ tool }: { tool: string }) {
   if (tool === "Google Places API") {
     return (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -47,6 +49,32 @@ function StackMark({ tool }: { tool: string }) {
       </svg>
     );
   }
+  if (tool === "Razorpay") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+        <path d="M3 10h18M7 15h4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (tool === "Cloudinary") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path
+          d="M7 18h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.2 8.7 4.2 4.2 0 0 0 7 18Z"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (tool === "Gmail SMTP") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   return <TechnologyIcon name={tool === "React" || tool === "Express" ? `${tool}.js` : tool} />;
 }
 
@@ -69,58 +97,168 @@ export function ProjectFigure({
   );
 }
 
-export function ProjectPreview({ project, index }: { project: Project; index: number }) {
-  const lead = index === 0;
+export function ProjectPreview({
+  project,
+  index,
+  isActive,
+  layoutMode,
+  isMounted,
+  onActivate,
+  onRailKeyDown,
+}: {
+  project: Project;
+  index: number;
+  isActive: boolean;
+  layoutMode: GalleryLayoutMode;
+  isMounted: boolean;
+  onActivate: (index: number) => void;
+  onRailKeyDown?: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void;
+}) {
   const href = `/work/${project.slug}`;
+  const panelBodyId = `panel-body-${project.slug}`;
+  const bodyInert = isMounted && layoutMode !== "tablet" && !isActive;
+
   return (
-    <ProjectReveal id={`preview-${project.slug}`}>
-      <ProjectFigure project={project} lead={lead} />
-      <div className={lead ? "split geo-text" : "project-info"}>
-        <div className="project-heading">
-          <p className="mono">
-            <span>0{index + 1}</span>
-            {project.category}
-          </p>
-          <ViewTransition name={`project-title-${project.slug}`} share="morph" default="none">
-            <h3>
-              {lead ? (
-                project.title
-              ) : (
-                <Link className="project-link" href={href}>
-                  {project.title} <Arrow />
-                </Link>
-              )}
-            </h3>
-          </ViewTransition>
-          {lead && (
-            <Link className="line project-link" href={href}>
-              Read case study <Arrow />
-            </Link>
-          )}
-        </div>
-        <div className="project-copy">
-          <ProjectNotes
-            summary={project.summary}
-            sections={project.sections}
-            architecture={project.architecture}
+    <article
+      id={`preview-${project.slug}`}
+      className="gallery-panel"
+      data-active={isActive}
+      data-optics="project"
+      onMouseEnter={() => {
+        if (layoutMode === "desktop" && !isActive) {
+          onActivate(index);
+        }
+      }}
+      onPointerEnter={event => {
+        if (event.pointerType === "mouse" && layoutMode === "desktop" && !isActive) {
+          onActivate(index);
+        }
+      }}
+    >
+      {/* Compact vertical spine rail for collapsed desktop panels */}
+      <button
+        type="button"
+        className="rail-trigger"
+        aria-expanded={isActive}
+        aria-controls={panelBodyId}
+        aria-label={`Expand ${project.title}`}
+        tabIndex={isMounted && layoutMode === "desktop" && !isActive ? 0 : -1}
+        onClick={() => onActivate(index)}
+        onKeyDown={event => onRailKeyDown?.(event, index)}
+      >
+        <span className="rail-backdrop" aria-hidden="true">
+          <Image
+            src={project.image}
+            alt=""
+            loading="eager"
+            sizes="260px"
           />
-          <ul className="project-stack" aria-label="Technologies">
-            {project.technologies.map(tool => (
-              <li key={tool}>
-                <StackMark tool={tool} />
-                {tool}
-              </li>
-            ))}
-          </ul>
-          <div className="project-destinations">
-            {project.links.map(link => (
-              <a key={link.href} href={link.href}>
-                {link.label} <Arrow />
-              </a>
-            ))}
+        </span>
+        <span className="rail-top">
+          <span className="mono rail-index">0{index + 1}</span>
+          <span className="rail-dot" aria-hidden="true" />
+        </span>
+        <span className="rail-title">
+          {project.title.replace(" — Retail & Wholesale E-Commerce", "")}
+        </span>
+        <span className="rail-bottom mono">
+          <span>View</span>
+          <Arrow />
+        </span>
+      </button>
+
+      {/* Compact vertical tap-to-expand header for mobile */}
+      <button
+        type="button"
+        className="mobile-panel-trigger"
+        aria-expanded={isActive}
+        aria-controls={panelBodyId}
+        onClick={() => onActivate(index)}
+      >
+        <span className="mobile-thumb" aria-hidden="true">
+          <Image src={project.image} alt="" loading="eager" sizes="96px" />
+        </span>
+        <span className="mobile-trigger-copy">
+          <span className="mono mobile-trigger-meta">
+            <span>0{index + 1}</span>
+            <span>{project.category}</span>
+          </span>
+          <strong className="mobile-trigger-title">{project.title}</strong>
+        </span>
+        <span className="mobile-trigger-toggle" aria-hidden="true" />
+      </button>
+
+      {/* Expanded hybrid showcase body */}
+      <div
+        id={panelBodyId}
+        className="panel-collapse-shell"
+        inert={bodyInert}
+      >
+        <div className="panel-showcase">
+          <div className="panel-stage">
+            <ProjectStage
+              project={project}
+              index={index}
+              isActive={isActive}
+              enable3D={layoutMode === "desktop" && isActive}
+            />
+          </div>
+
+          <div className="panel-info">
+            <div className="project-heading">
+              <p className="mono">
+                <span>0{index + 1}</span>
+                {project.category}
+              </p>
+              <ViewTransition name={`project-title-${project.slug}`} share="morph" default="none">
+                <h3>
+                  <Link className="project-link" href={href}>
+                    <span>{project.title}</span>
+                    <Arrow />
+                  </Link>
+                </h3>
+              </ViewTransition>
+            </div>
+
+            <div className="project-copy">
+              <ProjectNotes
+                summary={project.summary}
+                sections={project.sections}
+                architecture={project.architecture}
+              />
+            </div>
+
+            <div className="project-footer">
+              <ul className="project-stack" aria-label="Technologies">
+                {project.technologies.map(tool => (
+                  <li key={tool}>
+                    <StackMark tool={tool} />
+                    <span>{tool}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="project-destinations">
+                <Link className="project-case-link" href={href}>
+                  Case study <Arrow />
+                </Link>
+                {project.links.map(link => {
+                  const external = link.href.startsWith("http");
+                  return (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noreferrer" : undefined}
+                    >
+                      {link.label} <Arrow />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </ProjectReveal>
+    </article>
   );
 }

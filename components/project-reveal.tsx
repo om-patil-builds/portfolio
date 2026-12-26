@@ -54,7 +54,7 @@ export function ProjectReveal({ id, children }: { id: string; children: ReactNod
 
   return (
     <div className="project-slot">
-      <article id={id} className="project-row" ref={article}>
+      <article id={id} className="project-row project-card" data-optics="project" ref={article}>
         {children}
       </article>
     </div>

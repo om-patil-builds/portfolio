@@ -1,11 +1,12 @@
 import type { StaticImageData } from "next/image";
 import voiceDesktop from "@/public/work/ai-voice-assistant/home.webp";
 import voiceMobile from "@/public/work/ai-voice-assistant/mobile.webp";
-import portfolioPreview from "@/public/work/portfolio/home.webp";
-import mobilePreview from "@/public/work/portfolio/mobile.webp";
 import geoDesktop from "@/public/work/geointelligent/home.webp";
 import geoMobile from "@/public/work/geointelligent/mobile.webp";
 import empiricalIndia from "@/public/work/empirical-india.webp";
+import empiricalMobile from "@/public/work/empirical-india-mobile.webp";
+import oveeDesktop from "@/public/work/ovee-paithani/home.webp";
+import oveeMobile from "@/public/work/ovee-paithani/mobile.webp";
 
 export interface Experience {
   role: string;
@@ -95,25 +96,34 @@ export const education: { qualification: string; institution: string; dates: str
     dates: "2023–2027 · In progress",
   },
 ];
-export const services = [
+export const services: {
+  name: string;
+  detail: string;
+  deliverables: string[];
+  example: string;
+  href: string;
+}[] = [
   {
     name: "Business websites",
     detail:
-      "A responsive Next.js site where visitors can browse your products, explore your services and send an enquiry.",
+      "Fast, responsive Next.js marketing and product websites designed to present your brand clearly, convert enquiries and ship ready for production on Vercel or Cloudflare.",
+    deliverables: ["Website development", "SEO & performance", "Deployment support"],
     example: "Empirical India",
     href: "/work/empirical-india",
   },
   {
-    name: "Full-stack applications",
+    name: "E-commerce Development",
     detail:
-      "React applications with sign-in, searchable records and dashboards connected to a Node.js backend.",
-    example: "GeoIntelligent Platform",
-    href: "/work/geointelligent-platform",
+      "End-to-end Next.js and React web apps with product catalogues, customer authentication, cart and checkout workflows, payment gateways and Node.js APIs.",
+    deliverables: ["Full-stack web apps", "E-commerce & payments", "Cloud hosting"],
+    example: "Ovee Paithani",
+    href: "/work/ovee-paithani",
   },
   {
     name: "APIs & integrations",
     detail:
-      "Express APIs that validate incoming data, store it in MongoDB and connect your app to services like Google Places.",
+      "Structured Express and Node.js REST APIs with input validation, MongoDB persistence, third-party or LLM integrations like Google Places and Gemini, and deployment monitoring.",
+    deliverables: ["REST APIs", "MongoDB & auth", "Third-party & AI APIs"],
     example: "Backend architecture",
     href: "/work/geointelligent-platform#case-arch-heading",
   },
@@ -146,7 +156,16 @@ export const stackLayers = [
 export const skillGroups = [
   {
     title: "Frontend development",
-    skills: ["React.js", "Next.js", "JavaScript", "TypeScript", "Tailwind CSS", "HTML5", "CSS3"],
+    skills: [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "JavaScript",
+      "Tailwind CSS",
+      "Web Audio API",
+      "HTML5",
+      "CSS3",
+    ],
   },
   {
     title: "Backend & databases",
@@ -154,6 +173,7 @@ export const skillGroups = [
       "Node.js",
       "Express.js",
       "MongoDB",
+      "WebSockets",
       "MySQL",
       "REST API",
       "MVC Architecture",
@@ -166,7 +186,17 @@ export const skillGroups = [
   },
   {
     title: "Developer tools & AI",
-    skills: ["Git", "GitHub", "Postman", "OpenAI / ChatGPT", "Google Gemini", "Claude AI", "VS Code"],
+    skills: [
+      "Google Gemini",
+      "Groq Whisper",
+      "Edge Neural TTS",
+      "OpenAI / ChatGPT",
+      "Claude AI",
+      "Git",
+      "GitHub",
+      "Postman",
+      "VS Code",
+    ],
   },
 ];
 
@@ -322,7 +352,7 @@ export const projects: Project[] = [
       },
     ],
     links: [
-      { label: "Live Demo", href: "https://ai-voice-assistant-tan-eight.vercel.app", primary: true },
+      { label: "Live Demo", href: "https://ai-voice-assistant-tan-eight.vercel.app/", primary: true },
       { label: "GitHub", href: "https://github.com/om-patil-builds/ai-voice-assistant" },
     ],
   },
@@ -334,6 +364,7 @@ export const projects: Project[] = [
       "A manufacturing website where buyers can compare roll-forming machinery and send product enquiries.",
     technologies: ["Next.js", "React", "Tailwind CSS"],
     image: empiricalIndia,
+    mobileImage: empiricalMobile,
     imageAlt:
       "Empirical India homepage featuring roll-forming machinery and a product enquiry call to action.",
     shareImage: "/work/empirical-india.webp",
@@ -371,60 +402,79 @@ export const projects: Project[] = [
     links: [{ label: "Visit Website", href: "https://www.empiricalindia.com/", primary: true }],
   },
   {
-    slug: "developer-portfolio",
-    title: "Developer portfolio",
-    category: "Personal website",
-    summary: "A closer look at the design and engineering of the site you’re exploring.",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
-    image: portfolioPreview,
-    mobileImage: mobilePreview,
-    imageAlt: "Om Patil’s portfolio with his portrait, developer introduction and core technologies.",
-    shareImage: "/work/portfolio/share.png",
-    caption: "One content record supplies the project summary, case study, and sharing metadata.",
+    slug: "ovee-paithani",
+    title: "Ovee Paithani — Retail & Wholesale E-Commerce",
+    category: "Freelance full-stack e-commerce",
+    summary:
+      "A modern e-commerce platform for a traditional Paithani saree business, supporting retail shopping, wholesale registration, product catalogues, customer authentication, cart, wishlist, checkout, payment integration, order tracking and business enquiries.",
+    technologies: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Razorpay",
+      "Cloudinary",
+      "Gmail SMTP",
+    ],
+    image: oveeDesktop,
+    mobileImage: oveeMobile,
+    imageAlt:
+      "Ovee Paithani storefront featuring luxury Paithani saree photography, editorial typography, collection navigation, and shopping controls.",
+    shareImage: "/work/ovee-paithani/home.webp",
+    caption:
+      "The Ovee Paithani storefront pairs heritage textile storytelling with retail and wholesale e-commerce workflows.",
     architecture: [
       {
-        step: "Typed Data",
-        stack: "TypeScript",
-        detail: "Single typed collection driving project cards, case studies, and metadata.",
-        sectionTitle: "Scope",
+        step: "Storefront UI",
+        stack: "Next.js · React · TypeScript · Tailwind CSS",
+        detail:
+          "Responsive retail and wholesale storefront with collection browsing, product detail views, cart, wishlist, and checkout UX.",
+        sectionTitle: "My contribution",
       },
       {
-        step: "Server Pages",
-        stack: "Next.js App Router",
-        detail: "Server-renders homepage and /work/[slug] routes with proxy.ts 404 handling.",
-        sectionTitle: "Engineering decision",
+        step: "Client Workflows",
+        stack: "REST API · JWT",
+        detail:
+          "Frontend API integration for customer authentication, cart and wishlist sync, wholesale registration, order tracking, and business enquiries.",
+        sectionTitle: "E-commerce workflows",
       },
       {
-        step: "Client Islands",
-        stack: "React Client",
-        detail: "Isolates theme storage, interactive 3D previews, and stack console controls.",
-        sectionTitle: "Engineering decision",
+        step: "Backend APIs",
+        stack: "Node.js · Express.js",
+        detail:
+          "Team-developed server routes handling product catalog queries, customer accounts, wholesale submissions, and order management.",
+        sectionTitle: "Team backend",
       },
       {
-        step: "Design System",
-        stack: "Tailwind CSS",
-        detail: "Shared light and dark colours, typography, and reduced-motion fallbacks.",
-        sectionTitle: "Result",
+        step: "Data & Integrations",
+        stack: "MongoDB · Razorpay · Cloudinary · Gmail SMTP",
+        detail:
+          "Team-managed persistence, media delivery, payment verification, and transactional email notifications integrated with the storefront.",
+        sectionTitle: "Team backend",
       },
     ],
     sections: [
       {
-        title: "Scope",
-        body: "This site serves two readers: someone scanning for a role match and someone exploring the implementation. It brings a compact work index and independently shareable project pages into the same reading flow.",
+        title: "Overview",
+        body: "A modern e-commerce platform built for a traditional Yeola Paithani saree business, supporting retail shopping, wholesale registration, curated product catalogues, customer authentication, cart, wishlist, checkout, payment integration, order tracking and business enquiries.",
       },
       {
-        title: "Engineering decision",
-        body: "The homepage and case studies render on the server from one typed collection. The theme switch handles browser storage in a small client component. The interactive stack console is isolated from the server-rendered page. Its reserved output area keeps nearby controls in place when a different layer is selected.",
+        title: "My contribution",
+        body: "I led frontend development and responsive UI/UX implementation using Next.js, React, TypeScript and Tailwind CSS. I built the storefront pages, navigation, mobile drawers, product catalogue views and client-side state, and handled frontend integration with the backend REST APIs across all shopping and enquiry journeys.",
       },
       {
-        title: "Result",
-        body: "Project summaries, detailed notes and share metadata use the same records. The primary navigation and case studies remain readable with JavaScript disabled.",
+        title: "E-commerce workflows",
+        body: "Built and connected customer-facing flows including account authentication, wishlist saving, persistent shopping cart, multi-step checkout with Razorpay payment handoff, live order tracking, and dedicated wholesale registration and business enquiry forms.",
+      },
+      {
+        title: "Team backend",
+        body: "Teammates developed the Node.js and Express.js backend services, MongoDB data models, Razorpay payment verification, Cloudinary media storage and Gmail SMTP transactional email alerts, while I aligned frontend API integration and state handling with those endpoints.",
       },
     ],
-    links: [
-      { label: "GitHub", href: "https://github.com/om-patil-builds/portfolio" },
-      { label: "Live demo", href: "/" },
-    ],
+    links: [{ label: "Visit Website", href: "https://ovee-paithani.vercel.app/", primary: true }],
   },
 ];
 

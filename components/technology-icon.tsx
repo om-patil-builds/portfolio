@@ -1,17 +1,19 @@
 import type { CSSProperties } from "react";
 
-// Monochrome masks keep all 27 marks legible across both themes.
+// Monochrome masks keep all 31 marks legible across both themes.
 const icons: Record<string, [string, string]> = {
   "React.js": ["react", "#61dafb"],
   "Next.js": ["nextdotjs", "var(--ink)"],
   JavaScript: ["javascript", "#f7df1e"],
   TypeScript: ["typescript", "#3178c6"],
   "Tailwind CSS": ["tailwindcss", "#06b6d4"],
+  "Web Audio API": ["webaudio", "#38bdf8"],
   HTML5: ["html5", "#e34f26"],
-  CSS3: ["css", "#663399"],
+  CSS3: ["css", "#8b5cf6"],
   "Node.js": ["nodedotjs", "#5fa04e"],
   "Express.js": ["express", "var(--ink)"],
   MongoDB: ["mongodb", "#47a248"],
+  WebSockets: ["websockets", "#a78bfa"],
   MySQL: ["mysql", "#4479a1"],
   "REST API": ["api", "var(--accent)"],
   "MVC Architecture": ["mvc", "var(--accent)"],
@@ -28,6 +30,8 @@ const icons: Record<string, [string, string]> = {
   "OpenAI / ChatGPT": ["openai", "#10a37f"],
   "Google Gemini": ["googlegemini", "#4285f4"],
   "Claude AI": ["claude", "#d97757"],
+  "Groq Whisper": ["groq", "#f55036"],
+  "Edge Neural TTS": ["edgetts", "#2dd4bf"],
   "VS Code": ["vscode", "#007acc"],
 };
 
