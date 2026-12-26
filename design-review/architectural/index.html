@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Om Patil — Architectural Editorial · Design study</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="assets/records.js" defer></script>
+  <script src="study.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="op" viewBox="0 0 69 40">
+    <path fill="currentColor" fill-rule="evenodd" d="M20 0a20 20 0 1 0 12 36v4h9V28h10a14 14 0 0 0 0-28H32v4A20 20 0 0 0 20 0Zm0 9a11 11 0 1 0 .01 0ZM41 9h10a5 5 0 0 1 0 10H41Z"/>
+    <path fill="var(--red)" d="M59 31h9v9h-9z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19M3 12l9 9 9-9"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 1v15m-6-6 6 6 6-6M3 15v6h18v-6"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.5A9.3 9.3 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M3.5 3.5l3 3m11 11 3 3m0-17-3 3m-11 11-3 3"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 4-8 12Q4 14 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="pixels" viewBox="0 0 20 20" stroke="none" fill="currentColor"><path d="M1 11h8v8H1zm0-9h7v7H1zm10 10h7v7h-7zm1-10h3v3h-3zm5 5h3v3h-3zm-7 0h3v3h-3z"/></symbol>
+</svg>
+<a class="skip" href="#home">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" aria-label="Om Patil home" href="#home"><svg><use href="#op"/></svg></a>
+    <nav aria-label="Sections">
+      <a href="#home" aria-current="location">Home</a><a href="#about">About</a><a href="#freelance">Freelance</a><a href="#stack">Skills</a><a href="#work">Projects</a><a href="#achievements">Awards</a>
+    </nav>
+    <div class="utilities">
+      <button id="menu" aria-label="Open command menu ⌘ K"><span>⌘ K</span><b>Menu</b></button>
+      <button id="theme" aria-label="Toggle dark mode" aria-pressed="false"><svg class="icon"><use href="#moon"/></svg></button>
+      <a class="button ink" href="#contact">Contact <svg class="icon"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="wrap" id="home" aria-label="Introduction">
+    <div class="cover">
+      <div class="identity">
+        <div class="status mono">Available for freelance</div>
+        <h1>Om Patil<span>.</span></h1>
+        <p class="role">MERN Stack Developer</p>
+        <p class="intro">I build responsive websites and full‑stack apps, from React interfaces to Node.js APIs and MongoDB databases.</p>
+        <div class="actions">
+          <a class="button" href="#work">View projects <svg class="icon"><use href="#down"/></svg></a>
+          <a class="download" href="../../public/OmPatil-Resume.pdf" download>Résumé <svg class="icon"><use href="#download"/></svg></a>
+        </div>
+        <div class="meta"><div class="socials"></div><span><svg class="icon"><use href="#pin"/></svg>Nashik, India</span></div>
+      </div>
+      <figure class="portrait">
+        <div class="photo">
+          <img src="../../public/images/om-enhanced.webp" alt="Om Patil wearing glasses and a dark blazer">
+          <canvas aria-hidden="true"></canvas>
+          <div class="edge" aria-hidden="true"></div>
+        </div>
+        <figcaption>
+          <button class="mono" id="replay"><svg class="icon"><use href="#pixels"/></svg>Replay effect</button>
+          <span class="mono">Fig. 01 <i></i> Portrait</span>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="ribbon">
+      <a href="#stack" class="mono">Core stack <svg class="icon"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
+  <section class="wrap space split" id="about">
+    <div class="story">
+      <h2 class="label mono">About me</h2>
+      <p class="quote">I like working on both sides of a request.</p>
+      <p>I’m a computer engineering student in Nashik. On GeoIntelligent, I worked on everything from the search field someone types in to the query that finds the right businesses.</p>
+      <p>I built the backend and the first version of the frontend. My teammate then refined the interface and added motion.</p>
+      <a class="line" href="../../public/OmPatil-Resume.pdf" target="_blank">View résumé <svg class="icon"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="career" id="experience">
+      <h3 class="mono">Experience &amp; education</h3>
+      <ol>
+        <li><span class="mono">Current · Remote</span><h4>ARobiX Ai Pvt Ltd</h4><strong>MERN Stack Intern · Nashik</strong><p>I build MERN features, integrate REST APIs and AI tools, and collaborate through Git and GitHub.</p></li>
+        <li><span class="mono">Jan – Feb 2026 · Onsite</span><h4>SoftCrowd Technologies</h4><strong>MERN Stack Intern · Nashik</strong><p>During a one-month internship, I built web applications with a team using MongoDB, Express, React and Node.js.</p></li>
+        <li id="education"><span class="mono">2023 – 2027 · In progress</span><h4>B.E. in Computer Engineering</h4><p>Sir Visvesvaraya Institute of Technology, Chincholi, Nashik</p></li>
+      </ol>
+    </div>
+  </section>
+  <section id="freelance">
+    <div class="wrap space">
+      <div class="head"><h2>Freelance development</h2><a class="line" href="#contact">Discuss a project <svg class="icon"><use href="#arrow"/></svg></a></div>
+      <div class="showcase">
+        <div class="services">
+          <article><h3><button aria-expanded="true"><span class="mono">01</span>Business websites</button></h3>
+            <div><p>I build responsive Next.js sites where buyers can compare products and ask about a specific model.</p><a class="line" href="#empirical">Explore Empirical India <svg class="icon"><use href="#arrow"/></svg></a></div>
+          </article>
+          <article><h3><button aria-expanded="false"><span class="mono">02</span>Full-stack applications</button></h3>
+            <div hidden><p>I connect React dashboards to a Node.js backend for sign-in, searchable records and saved results.</p><a class="line" href="#geo">Explore GeoIntelligent <svg class="icon"><use href="#arrow"/></svg></a></div>
+          </article>
+          <article><h3><button aria-expanded="false"><span class="mono">03</span>APIs &amp; integrations</button></h3>
+            <div hidden><p>I build Express APIs to validate requests, fetch listings from Google Places and store results in MongoDB.</p><a class="line" href="#geo" id="architecture-link">See the architecture <svg class="icon"><use href="#arrow"/></svg></a></div>
+          </article>
+        </div>
+        <figure class="example">
+          <div class="browser"><div class="mono"><i></i>empiricalindia.com</div><img src="../../public/work/empirical-india.webp" alt="Empirical India roll-forming machinery website"></div>
+          <div class="flow" hidden><span>React search</span><span>Express API</span><span>Google Places + Gemini</span><span>MongoDB</span></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section id="stack" class="wrap space">
+    <div class="head"><h2>Technical skills</h2><div class="switch" id="modes"><button aria-pressed="true">List</button><button aria-pressed="false">Ecosystem map</button></div></div>
+    <div class="skill-layout">
+      <div>
+        <div class="tabs" id="groups"><button aria-pressed="true">All (27)</button><button>Frontend</button><button>Backend</button><button>Cloud</button><button>Tools &amp; AI</button></div>
+        <div id="directory"></div>
+      </div>
+      <aside id="detail" aria-label="Selected skill" aria-live="polite"></aside>
+    </div>
+  </section>
+  <section id="work" class="wrap space">
+    <div class="head"><h2>Featured projects</h2><div class="index mono"><a href="#geo">01 / GeoIntelligent</a><a href="#empirical">02 / Empirical India</a><a href="#portfolio">03 / Portfolio</a></div></div>
+    <article id="geo">
+      <div class="studio">
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true" id="terrain"></svg>
+        <div class="scene" data-mode="both">
+          <div class="laptop"><img alt="GeoIntelligent desktop landing page with globe and search introduction" src="../../public/work/geointelligent/home.webp"><i></i></div>
+          <div class="phone"><img alt="GeoIntelligent phone layout" src="../../public/work/geointelligent/mobile.webp"></div>
+        </div>
+        <div class="studio-footer"><span class="mono">01 / 03</span><div class="switch" id="devices"><button aria-pressed="true">Both</button><button>Desktop</button><button>Mobile</button></div></div>
+      </div>
+      <div class="split geo-text">
+        <div><div class="label mono">Collaborative full-stack project</div><h3>GeoIntelligent<br>Platform</h3>
+          <button class="line" data-case="0">Read case study <svg class="icon"><use href="#arrow"/></svg></button>
+        </div>
+        <div>
+          <div class="tabs" id="notes"><button aria-pressed="true">Overview</button><button>My role</button><button>Architecture</button></div>
+          <div id="note" aria-live="polite"></div>
+          <div class="socials"><a href="https://geointel-five.vercel.app/">Live demo ↗</a><a href="https://github.com/om-patil-builds/geo-intelligence-platform">GitHub ↗</a></div>
+        </div>
+      </div>
+    </article>
+    <div class="pair">
+      <article id="empirical">
+        <button data-case="1" class="preview"><img src="../../public/work/empirical-india.webp" alt="Read the Empirical India case study"></button>
+        <div class="mono">02 / Manufacturing · Collaboration</div>
+        <h3><button data-case="1">Empirical India <svg class="icon"><use href="#arrow"/></svg></button></h3>
+        <p>Buyers can compare roll-forming lines and send an enquiry about a specific machine.</p>
+      </article>
+      <article id="portfolio">
+        <button data-case="2" class="preview"><img src="../../public/work/portfolio/home.webp" alt="Read the developer portfolio case study"></button>
+        <div class="mono">03 / Personal website</div>
+        <h3><button data-case="2">Developer portfolio <svg class="icon"><use href="#arrow"/></svg></button></h3>
+        <p>A single TypeScript collection supplies the homepage, project pages and social previews.</p>
+      </article>
+    </div>
+  </section>
+  <section id="achievements">
+    <div class="wrap space">
+      <h2 class="label mono">Awards &amp; achievements</h2>
+      <div class="split award">
+        <div>
+          <div class="place">1<sup>st</sup> place</div>
+          <h3>Build For Bharat Hackathon 2026</h3>
+          <p>Organized by TenAI’s Consulting India Pvt. Ltd.</p>
+        </div>
+        <div>
+          <h3>SmartTransit</h3>
+          <p>Our team built a public transport system that lets passengers track buses and operators monitor their fleet. I tested the APIs.</p>
+          <p>The win also gave our team access to an accelerator program, according to my teammate Ganesh.</p>
+          <div class="socials"><a class="line" href="https://in.linkedin.com/in/om-patil-6500ab31a">My LinkedIn activity ↗</a><a class="line" href="https://ganeshwakchaure.vercel.app/#achievements">Ganesh’s account ↗</a></div>
+        </div>
+      </div>
+      <svg class="transit" viewBox="0 0 1200 76" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="5"><path d="M0 55H280L320 15H530L574 59H880L925 14H1200" stroke="var(--red)"/><path d="M0 15H140L170 45H275L315 5H535L568 38H750L777 11H835L882 58H1200" stroke-width="2"/><path d="M630 76L647 59H675L725 9H870L915 54H990L1044 0" stroke-width="2"/></g>
+        <g fill="var(--page)" stroke="currentColor" stroke-width="3"><circle cx="72" cy="55" r="6"/><circle cx="368" cy="15" r="6"/><circle cx="673" cy="59" r="8"/><circle cx="883" cy="57" r="8"/><circle cx="1100" cy="14" r="6"/></g>
+      </svg>
+    </div>
+  </section>
+  <section id="contact" class="wrap space split">
+    <div>
+      <div class="status mono">Available for freelance</div>
+      <h2>Let’s talk <svg class="icon"><use href="#arrow"/></svg></h2>
+      <div class="email"><a href="mailto:ompatil0993@gmail.com">ompatil0993@gmail.com</a><button aria-label="Copy email address" id="copy"><svg class="icon"><use href="#copy"/></svg></button></div>
+      <span role="status" id="copied"></span>
+      <a href="tel:+917666126076">+91 7666126076</a>
+      <div class="socials"></div>
+    </div>
+    <form>
+      <h3 class="mono">Quick inquiry</h3>
+      <div class="tabs" id="topics"><button type="button" aria-pressed="true">Freelance project</button><button type="button">Development role</button><button type="button">API development</button></div>
+      <div class="fields"><label>Your name<input name="name" autocomplete="name" required></label><label>Email address<input type="email" name="email" autocomplete="email" required></label></div>
+      <label>Project brief or role details<textarea name="message" rows="2" required></textarea></label>
+      <div class="actions"><button class="button">Create email draft <svg class="icon"><use href="#arrow"/></svg></button><small>Opens your email app</small></div>
+    </form>
+  </section>
+</main>
+<footer class="wrap"><a href="#home" class="logo" aria-label="Om Patil home"><svg><use href="#op"/></svg></a><span>Om Patil · Nashik, India</span><a href="../../public/OmPatil-Resume.pdf" download>Download résumé ↓</a><a href="../../public/OmPatil-Resume.pdf">View PDF ↗</a><a href="#home">Back to top ↑</a></footer>
+<dialog aria-labelledby="dialog-title"><div class="dialog-bar"><h2 id="dialog-title"></h2><button aria-label="Close" id="close">×</button></div><div id="contents"></div></dialog>
+</body>
+</html>

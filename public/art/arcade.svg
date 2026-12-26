@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 0 1440 700" preserveAspectRatio="none">
+  <defs>
+    <!-- The flutes turn from a deep reveal to a white edge as the wall curves. -->
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2=".55">
+      <stop stop-color="#fff"/>
+      <stop offset=".34" stop-color="#edf0f3"/>
+      <stop offset=".51" stop-color="#cbd0d7"/>
+      <stop offset=".66" stop-color="#fdfdfd"/>
+      <stop offset=".84" stop-color="#e2e6e9"/>
+      <stop offset="1" stop-color="#afb6c0"/>
+    </linearGradient>
+    <linearGradient id="daylight" x1="0" y1=".85" x2=".9" y2=".22">
+      <stop stop-color="#fff" stop-opacity=".2"/>
+      <stop offset=".24" stop-color="#fff" stop-opacity=".92"/>
+      <stop offset=".54" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset=".78" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="soffit" x2=".22" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".26" stop-color="#bec5ce"/>
+      <stop offset=".45" stop-color="#f5f7f9"/>
+      <stop offset=".58" stop-color="#fff"/>
+      <stop offset=".86" stop-color="#d5dae0"/>
+      <stop offset="1" stop-color="#fafbfc"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1=".94" x2=".93" y2=".1">
+      <stop stop-color="#fff"/>
+      <stop offset=".37" stop-color="#e1e5eb"/>
+      <stop offset=".61" stop-color="#fff"/>
+      <stop offset=".92" stop-color="#d6dbe1"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <path id="curve" d="M-280 734C430 660 244 253 560-76"/>
+    <g id="flute" fill="none">
+      <use href="#curve" stroke="#647080" stroke-opacity=".11" stroke-width="10"/>
+      <use href="#curve" x="2" stroke="#516074" stroke-opacity=".15" stroke-width="5"/>
+      <use href="#curve" x="4" stroke="#4b5667" stroke-opacity=".23" stroke-width="2"/>
+      <use href="#curve" x="7" stroke="#fff" stroke-width="3"/>
+      <use href="#curve" x="10" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
+    </g>
+    <g id="bay">
+      <use href="#flute"/>
+      <use href="#flute" x="18"/>
+      <use href="#flute" x="36"/>
+      <use href="#flute" x="54"/>
+      <use href="#flute" x="72"/>
+    </g>
+  </defs>
+  <g transform="translate(55)">
+    <g fill="none" stroke="#465770">
+      <use href="#curve" stroke-width="190" opacity=".02"/>
+      <use href="#curve" stroke-width="162" opacity=".04"/>
+      <use href="#curve" stroke-width="146" opacity=".05"/>
+      <use href="#curve" stroke-width="136" opacity=".06"/>
+      <use href="#curve" stroke-width="130" opacity=".08"/>
+    </g>
+    <use href="#curve" fill="none" stroke="url(#rim)" stroke-width="126"/>
+    <path fill="url(#silver)" d="M-280 734C430 660 244 253 560-76H1040V734Z"/>
+    <g opacity=".68">
+      <use href="#bay"/>
+      <use href="#bay" x="90"/>
+      <use href="#bay" x="180"/>
+      <use href="#bay" x="270"/>
+      <use href="#bay" x="360"/>
+    </g>
+    <path fill="url(#soffit)" stroke="white" stroke-width="3"
+          d="M122 734C832 660 646 253 962-76H1042V734Z"/>
+    <use href="#curve" x="454" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="-455" width="1440" height="700" fill="url(#daylight)"/>
+  </g>
+</svg>
