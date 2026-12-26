@@ -1,12 +1,9 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { profile } from "@/content/portfolio";
 import { Arrow } from "./mark";
-import { ScrambleLabel, useNavScramble } from "./nav-scramble";
 import { SocialIcon } from "./social-link";
 
-function FooterScrambleLink({
+function FooterLink({
   label,
   className,
   href,
@@ -27,8 +24,6 @@ function FooterScrambleLink({
   leading?: ReactNode;
   trailing?: ReactNode;
 }) {
-  const { liveRef, trigger } = useNavScramble(label);
-
   return (
     <a
       className={className}
@@ -37,15 +32,9 @@ function FooterScrambleLink({
       rel={rel}
       download={download}
       aria-label={ariaLabel}
-      onPointerEnter={event => {
-        if (event.pointerType !== "touch") trigger();
-      }}
-      onFocus={event => {
-        if (event.currentTarget.matches(":focus-visible")) trigger();
-      }}
     >
       {leading}
-      <ScrambleLabel text={label} liveRef={liveRef} />
+      <span>{label}</span>
       {trailing}
     </a>
   );
@@ -56,7 +45,7 @@ export function FooterLinks() {
     <nav className="footer-links" aria-label="Footer">
       <div className="footer-group footer-socials" aria-label="Social profiles">
         {profile.profiles.map(({ label, href }) => (
-          <FooterScrambleLink
+          <FooterLink
             key={href}
             label={label}
             className="footer-social"
@@ -70,14 +59,14 @@ export function FooterLinks() {
       </div>
       <span className="footer-divider" aria-hidden="true" />
       <div className="footer-group footer-resume" aria-label="Resume">
-        <FooterScrambleLink
+        <FooterLink
           label="Download Resume"
           className="footer-action"
           href={profile.resume}
           download
           trailing={<Arrow direction="download" />}
         />
-        <FooterScrambleLink
+        <FooterLink
           label="View PDF"
           className="footer-action"
           href={profile.resume}
@@ -87,7 +76,7 @@ export function FooterLinks() {
         />
       </div>
       <span className="footer-divider footer-divider-end" aria-hidden="true" />
-      <FooterScrambleLink
+      <FooterLink
         label="Back to top"
         className="footer-top"
         href="#top"

@@ -178,9 +178,9 @@ function Contact() {
       <div className="contact-ambient" aria-hidden="true" />
       <div className="contact-details">
         <Availability />
-        <h2 id="contact-heading" data-reveal>
+        <h2 id="contact-heading">
           <a href="#inquiry-name">
-            Let’s talk <Arrow />
+            <span data-reveal>Let’s talk</span> <Arrow />
           </a>
         </h2>
         <div className="contact-channels">

@@ -17,6 +17,128 @@ import { Arrow } from "./mark";
 type FieldName = "name" | "email" | "body" | "topic";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
+function MobileTopicSelect({
+  value,
+  onChange,
+  disabled,
+  invalid,
+}: {
+  value: string;
+  onChange: (topic: string) => void;
+  disabled: boolean;
+  invalid: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const open = active !== null;
+  const listId = "inquiry-topic-options";
+
+  useEffect(() => {
+    if (!open) return;
+    const breakpoint = matchMedia("(max-width: 768px)");
+    const close = () => setActive(null);
+    function dismissOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) close();
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    breakpoint.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      breakpoint.removeEventListener("change", close);
+    };
+  }, [open]);
+
+  function choose(index: number) {
+    onChange(inquiryTopics[index]);
+    setActive(null);
+  }
+
+  function handleKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const selected = inquiryTopics.indexOf(value);
+    const last = inquiryTopics.length - 1;
+    switch (event.key) {
+      case "ArrowDown":
+        setActive(active === null ? selected : Math.min(active + 1, last));
+        break;
+      case "ArrowUp":
+        setActive(active === null ? selected : Math.max(active - 1, 0));
+        break;
+      case "Home":
+        setActive(0);
+        break;
+      case "End":
+        setActive(last);
+        break;
+      case "Escape":
+        if (!open) return;
+        setActive(null);
+        break;
+      case "Enter":
+      case " ":
+        if (active === null) setActive(selected);
+        else choose(active);
+        break;
+      case "Tab":
+        if (active !== null) choose(active);
+        return;
+      default: {
+        if (event.key.length !== 1 || event.ctrlKey || event.altKey || event.metaKey) return;
+        const match = inquiryTopics.findIndex(topic => topic.toLowerCase().startsWith(event.key.toLowerCase()));
+        if (match === -1) return;
+        if (open) setActive(match);
+        else choose(match);
+      }
+    }
+    event.preventDefault();
+  }
+
+  return (
+    <div ref={root} className="topic-dropdown">
+      <button
+        ref={trigger}
+        type="button"
+        className="topic-trigger"
+        role="combobox"
+        aria-labelledby="inquiry-topic-label"
+        aria-controls={listId}
+        aria-expanded={open}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        aria-invalid={invalid || undefined}
+        disabled={disabled}
+        onClick={() => {
+          trigger.current?.focus({ preventScroll: true });
+          setActive(open ? null : inquiryTopics.indexOf(value));
+        }}
+        onBlur={() => setActive(null)}
+        onKeyDown={handleKey}
+      >
+        <span>
+          <span className="topic-caption" id="inquiry-topic-label">Inquiry topic</span>
+          <span>{value}</span>
+        </span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
+      </button>
+      <ul id={listId} role="listbox" aria-labelledby="inquiry-topic-label" hidden={!open}>
+        {inquiryTopics.map((topic, index) => (
+          <li
+            key={topic}
+            id={`${listId}-${index}`}
+            role="option"
+            aria-selected={topic === value}
+            data-active={index === active || undefined}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => choose(index)}
+          >
+            {topic}
+            {topic === value && <span aria-hidden="true">✓</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function fallbackCopyText(text: string): boolean {
   const textarea = document.createElement("textarea");
   textarea.value = text;
@@ -233,6 +355,21 @@ export function Inquiry() {
     });
   }
 
+  function selectTopic(nextTopic: string) {
+    clearJustSent();
+    setTopic(nextTopic);
+    if (fieldErrors.topic) {
+      setFieldErrors(prev => {
+        const next = { ...prev };
+        delete next.topic;
+        return next;
+      });
+    }
+    if (status.state !== "idle" && !Object.keys(fieldErrors).length) {
+      setStatus(idle);
+    }
+  }
+
   function handleSegmentKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (sending) return;
     const currentIndex = inquiryTopics.indexOf(topic);
@@ -250,11 +387,7 @@ export function Inquiry() {
 
     if (nextIndex === -1) return;
     event.preventDefault();
-    clearJustSent();
-    setTopic(inquiryTopics[nextIndex]);
-    if (status.state !== "idle" && !Object.keys(fieldErrors).length) {
-      setStatus(idle);
-    }
+    selectTopic(inquiryTopics[nextIndex]);
     segmentRefs.current[nextIndex]?.focus();
   }
 
@@ -369,12 +502,19 @@ export function Inquiry() {
       </div>
 
       <input type="hidden" name="topic" value={topic} />
+      <MobileTopicSelect
+        value={topic}
+        onChange={selectTopic}
+        disabled={sending}
+        invalid={Boolean(fieldErrors.topic)}
+      />
       <div
         ref={trackRef}
         className="segmented-control"
         id="topics"
         role="radiogroup"
         aria-label="Inquiry category"
+        aria-invalid={fieldErrors.topic ? true : undefined}
         onKeyDown={handleSegmentKeyDown}
       >
         <span className="segmented-indicator" aria-hidden="true" />
@@ -393,20 +533,7 @@ export function Inquiry() {
               data-active={selected ? "true" : undefined}
               tabIndex={selected ? 0 : -1}
               disabled={sending}
-              onClick={() => {
-                clearJustSent();
-                setTopic(item);
-                if (fieldErrors.topic) {
-                  setFieldErrors(prev => {
-                    const next = { ...prev };
-                    delete next.topic;
-                    return next;
-                  });
-                }
-                if (status.state !== "idle" && !Object.keys(fieldErrors).length) {
-                  setStatus(idle);
-                }
-              }}
+              onClick={() => selectTopic(item)}
             >
               <span>{item}</span>
             </button>

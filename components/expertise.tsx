@@ -52,19 +52,23 @@ export function Expertise({
 
   // Track responsive column count so the inline detail panel always opens cleanly under the active row.
   useEffect(() => {
+    const narrowQuery = matchMedia("(max-width: 379px)");
     const mobileQuery = matchMedia("(max-width: 680px)");
     const tabletQuery = matchMedia("(max-width: 1079px)");
 
     function syncCols() {
-      if (mobileQuery.matches) setGridCols(2);
+      if (narrowQuery.matches) setGridCols(1);
+      else if (mobileQuery.matches) setGridCols(2);
       else if (tabletQuery.matches) setGridCols(3);
       else setGridCols(4);
     }
 
     syncCols();
+    narrowQuery.addEventListener("change", syncCols);
     mobileQuery.addEventListener("change", syncCols);
     tabletQuery.addEventListener("change", syncCols);
     return () => {
+      narrowQuery.removeEventListener("change", syncCols);
       mobileQuery.removeEventListener("change", syncCols);
       tabletQuery.removeEventListener("change", syncCols);
     };

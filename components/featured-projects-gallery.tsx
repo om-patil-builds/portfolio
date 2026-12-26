@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { gsap } from "gsap";
 import type { Project } from "@/content/portfolio";
 import { ScrambleLabel, useNavScramble } from "./nav-scramble";
 import { ProjectPreview, type GalleryLayoutMode } from "./project";
+
+const HOVER_INTENT_MS = 100;
+const SWITCH_COOLDOWN_MS = 460;
+const SCROLL_SETTLE_MS = 120;
+const DESKTOP_TRANSITION_MS = 560;
 
 function shortProjectLabel(title: string): string {
   return title
@@ -82,11 +87,79 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
   const galleryRef = useRef<HTMLDivElement>(null);
   const indexRef = useRef<HTMLElement>(null);
   const mobileTween = useRef<gsap.core.Tween | null>(null);
+  const hoverTimerRef = useRef<number | null>(null);
+  const pendingHoverIndexRef = useRef<number | null>(null);
+  const lastSwitchAtRef = useRef(0);
+  const lastScrollAtRef = useRef(0);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const activeIndexRef = useRef(activeIndex);
+  const prevGalleryHeightRef = useRef<number | null>(null);
+  const desktopHeightTimerRef = useRef<number | null>(null);
+
+  const clearHoverIntent = useCallback((onlyIndex?: number) => {
+    if (onlyIndex !== undefined && pendingHoverIndexRef.current !== onlyIndex) return;
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    pendingHoverIndexRef.current = null;
+  }, []);
+
+  const commitDesktopIndex = useCallback(
+    (nextIndex: number) => {
+      clearHoverIntent();
+      if (activeIndexRef.current === nextIndex) return;
+      lastSwitchAtRef.current = performance.now();
+      if (layoutMode === "desktop" && galleryRef.current) {
+        prevGalleryHeightRef.current = galleryRef.current.getBoundingClientRect().height;
+      }
+      setActiveIndex(nextIndex);
+    },
+    [clearHoverIntent, layoutMode],
+  );
 
   useLayoutEffect(() => {
+    activeIndexRef.current = activeIndex;
     const nav = indexRef.current;
     if (nav) positionUnderline(nav, nav.querySelector('button[aria-current="true"]'));
   }, [activeIndex]);
+
+  useLayoutEffect(() => {
+    const gallery = galleryRef.current;
+    const fromHeight = prevGalleryHeightRef.current;
+    prevGalleryHeightRef.current = null;
+    if (!gallery || layoutMode !== "desktop" || fromHeight === null) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gallery.style.removeProperty("height");
+      return;
+    }
+
+    if (desktopHeightTimerRef.current !== null) {
+      window.clearTimeout(desktopHeightTimerRef.current);
+      desktopHeightTimerRef.current = null;
+    }
+
+    const prevTransitionProperty = gallery.style.transitionProperty;
+    gallery.style.transitionProperty = "grid-template-columns";
+    gallery.style.height = "auto";
+    const toHeight = gallery.getBoundingClientRect().height;
+
+    if (Math.abs(toHeight - fromHeight) <= 0.5) {
+      gallery.style.removeProperty("height");
+      gallery.style.transitionProperty = prevTransitionProperty;
+      return;
+    }
+
+    gallery.style.height = `${fromHeight}px`;
+    void gallery.offsetHeight;
+    gallery.style.transitionProperty = prevTransitionProperty;
+    gallery.style.height = `${toHeight}px`;
+
+    desktopHeightTimerRef.current = window.setTimeout(() => {
+      desktopHeightTimerRef.current = null;
+      gallery.style.removeProperty("height");
+    }, DESKTOP_TRANSITION_MS + 20);
+  }, [activeIndex, layoutMode]);
 
   useLayoutEffect(() => {
     const nav = indexRef.current;
@@ -104,7 +177,14 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
     const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
     const sync = () => {
+      clearHoverIntent();
       mobileTween.current?.kill();
+      if (desktopHeightTimerRef.current !== null) {
+        window.clearTimeout(desktopHeightTimerRef.current);
+        desktopHeightTimerRef.current = null;
+      }
+      prevGalleryHeightRef.current = null;
+      galleryRef.current?.style.removeProperty("height");
       const shells = galleryRef.current?.querySelectorAll<HTMLElement>(".panel-collapse-shell");
       if (shells) gsap.set(shells, { clearProps: "height" });
 
@@ -131,12 +211,45 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
     motionQuery.addEventListener("change", finishMotion);
     return () => {
       cancelAnimationFrame(frame);
+      clearHoverIntent();
+      if (desktopHeightTimerRef.current !== null) {
+        window.clearTimeout(desktopHeightTimerRef.current);
+        desktopHeightTimerRef.current = null;
+      }
       mobileTween.current?.kill();
       desktopQuery.removeEventListener("change", sync);
       tabletQuery.removeEventListener("change", sync);
       motionQuery.removeEventListener("change", finishMotion);
     };
-  }, []);
+  }, [clearHoverIntent]);
+
+  useEffect(() => {
+    const onPointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === "mouse") {
+        lastPointerRef.current = { x: event.clientX, y: event.clientY };
+      }
+    };
+    const onScroll = () => {
+      lastScrollAtRef.current = performance.now();
+      clearHoverIntent();
+    };
+    const onWindowBlur = () => clearHoverIntent();
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "visible") clearHoverIntent();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("blur", onWindowBlur);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      clearHoverIntent();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("blur", onWindowBlur);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [clearHoverIntent]);
 
   function animateMobileAccordion(nextIndex: number, revealHeader = false) {
     const container = galleryRef.current;
@@ -192,13 +305,85 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
     );
   }
 
+  function isDesktopHoverPointer(event: PointerEvent<HTMLElement>): boolean {
+    return layoutMode === "desktop" && event.pointerType === "mouse" && event.buttons === 0;
+  }
+
+  function scheduleHoverActivate(index: number) {
+    if (layoutMode !== "desktop" || index === activeIndex) {
+      clearHoverIntent();
+      return;
+    }
+    if (pendingHoverIndexRef.current === index && hoverTimerRef.current !== null) {
+      return;
+    }
+
+    clearHoverIntent();
+    pendingHoverIndexRef.current = index;
+    const elapsed = performance.now() - lastSwitchAtRef.current;
+    const delay = Math.max(HOVER_INTENT_MS, SWITCH_COOLDOWN_MS - elapsed);
+
+    hoverTimerRef.current = window.setTimeout(() => {
+      hoverTimerRef.current = null;
+      pendingHoverIndexRef.current = null;
+      commitDesktopIndex(index);
+    }, delay);
+  }
+
+  function handleCardHoverEnter(index: number, event: PointerEvent<HTMLElement>) {
+    if (!isDesktopHoverPointer(event)) return;
+    if (index === activeIndex) {
+      clearHoverIntent();
+      lastPointerRef.current = { x: event.clientX, y: event.clientY };
+      return;
+    }
+
+    const prev = lastPointerRef.current;
+    const samePoint =
+      prev !== null &&
+      prev.x === event.clientX &&
+      prev.y === event.clientY &&
+      (event.clientX !== 0 || event.clientY !== 0);
+    if (samePoint) return;
+
+    if (performance.now() - lastScrollAtRef.current < SCROLL_SETTLE_MS) return;
+
+    lastPointerRef.current = { x: event.clientX, y: event.clientY };
+    scheduleHoverActivate(index);
+  }
+
+  function handleCardHoverMove(index: number, event: PointerEvent<HTMLElement>) {
+    if (!isDesktopHoverPointer(event)) {
+      clearHoverIntent(index);
+      return;
+    }
+    if (index === activeIndex) return;
+
+    const prev = lastPointerRef.current;
+    const dx = prev ? event.clientX - prev.x : 0;
+    const dy = prev ? event.clientY - prev.y : 0;
+    if (prev !== null && dx === 0 && dy === 0) return;
+
+    if (performance.now() - lastScrollAtRef.current < SCROLL_SETTLE_MS && Math.hypot(dx, dy) < 4) {
+      return;
+    }
+
+    lastPointerRef.current = { x: event.clientX, y: event.clientY };
+    scheduleHoverActivate(index);
+  }
+
+  function handleCardHoverLeave(index: number) {
+    clearHoverIntent(index);
+  }
+
   function handleActivate(index: number) {
+    clearHoverIntent();
     if (layoutMode === "mobile") {
       const next = activeIndex === index ? -1 : index;
       animateMobileAccordion(next, true);
       return;
     }
-    setActiveIndex(index);
+    commitDesktopIndex(index);
   }
 
   function focusIndexButton(index: number) {
@@ -215,7 +400,7 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
     if (next < 0) return;
 
     event.preventDefault();
-    setActiveIndex(next);
+    commitDesktopIndex(next);
     focusIndexButton(next);
   }
 
@@ -233,8 +418,9 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
     if (next < 0) return;
 
     event.preventDefault();
+    clearHoverIntent();
     if (layoutMode === "mobile") animateMobileAccordion(next);
-    else setActiveIndex(next);
+    else commitDesktopIndex(next);
     focusIndexButton(next);
   }
 
@@ -264,11 +450,12 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
               active={activeIndex === i}
               onKeyDown={event => handleIndexKeyDown(event, i)}
               onSelect={() => {
+                clearHoverIntent();
                 if (layoutMode === "mobile") {
                   animateMobileAccordion(i, true);
                   return;
                 }
-                setActiveIndex(i);
+                commitDesktopIndex(i);
                 if (layoutMode === "desktop") return;
 
                 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -298,6 +485,9 @@ export function FeaturedProjectsGallery({ projects }: { projects: Project[] }) {
             layoutMode={layoutMode}
             isMounted={isMounted}
             onActivate={handleActivate}
+            onHoverEnter={handleCardHoverEnter}
+            onHoverMove={handleCardHoverMove}
+            onHoverLeave={handleCardHoverLeave}
             onRailKeyDown={handleRailKeyDown}
           />
         ))}

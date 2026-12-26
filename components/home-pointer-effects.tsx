@@ -48,6 +48,19 @@ export function HomePointerEffects() {
   return null;
 }
 
+export function HeroBackdrop() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const backdrop = ref.current;
+    const hero = backdrop?.closest<HTMLElement>(".hero-stage");
+    if (!hero || !backdrop) return;
+    return observePointerPreference(motion => motion.installHeroPointerMotion(hero, backdrop));
+  }, []);
+
+  return <div ref={ref} className="hero-backdrop" aria-hidden="true" />;
+}
+
 export function MagneticInner({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
 

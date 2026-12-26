@@ -41,8 +41,7 @@ export function magnetize(button: HTMLElement, target: HTMLElement) {
   };
 }
 
-function installHeroPointerMotion(hero: HTMLElement) {
-  const backdrop = hero.querySelector<HTMLElement>(".hero-backdrop");
+export function installHeroPointerMotion(hero: HTMLElement, backdrop: HTMLElement) {
   const events = new AbortController();
   const { signal } = events;
 
@@ -51,12 +50,7 @@ function installHeroPointerMotion(hero: HTMLElement) {
   const bx = springValue<number>(0, bgSpring);
   const by = springValue<number>(0, bgSpring);
 
-  const unbindBackdrop = backdrop
-    ? styleEffect(backdrop, {
-        x: bx,
-        y: by,
-      })
-    : undefined;
+  const unbindBackdrop = styleEffect(backdrop, { x: bx, y: by });
 
   let frame = 0;
   let mouseX = 0;
@@ -113,20 +107,16 @@ function installHeroPointerMotion(hero: HTMLElement) {
   return () => {
     clear();
     events.abort();
-    unbindBackdrop?.();
+    unbindBackdrop();
     bx.destroy();
     by.destroy();
-    if (backdrop) {
-      backdrop.style.removeProperty("transform");
-      backdrop.style.removeProperty("translate");
-    }
+    backdrop.style.removeProperty("transform");
+    backdrop.style.removeProperty("translate");
   };
 }
 
 export function installPointerMotion(root: HTMLElement) {
   const events = new AbortController();
-  const hero = root.querySelector<HTMLElement>("#home.hero-stage");
-  const teardownHero = hero ? installHeroPointerMotion(hero) : undefined;
 
   // Delegation handles localized element optics (buttons, stack items, cards, portrait edges).
   let surface: HTMLElement | null = null;
@@ -188,7 +178,6 @@ export function installPointerMotion(root: HTMLElement) {
 
   return () => {
     clear();
-    teardownHero?.();
     events.abort();
   };
 }

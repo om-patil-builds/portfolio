@@ -14,7 +14,7 @@ const icons: Record<string, [string, string]> = {
   "Express.js": ["express", "var(--ink)"],
   MongoDB: ["mongodb", "#47a248"],
   WebSockets: ["websockets", "#a78bfa"],
-  MySQL: ["mysql", "#4479a1"],
+  MySQL: ["mysql", "#58a6ff"],
   "REST API": ["api", "var(--accent)"],
   "MVC Architecture": ["mvc", "var(--accent)"],
   "JWT Authentication": ["jsonwebtokens", "#d63aff"],

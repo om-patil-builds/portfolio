@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition, type KeyboardEvent } from "react";
+import { ViewTransition, type KeyboardEvent, type PointerEvent } from "react";
 import type { Project } from "@/content/portfolio";
 import { Arrow } from "./mark";
 import { ProjectNotes } from "./project-notes";
@@ -104,6 +104,9 @@ export function ProjectPreview({
   layoutMode,
   isMounted,
   onActivate,
+  onHoverEnter,
+  onHoverMove,
+  onHoverLeave,
   onRailKeyDown,
 }: {
   project: Project;
@@ -112,6 +115,9 @@ export function ProjectPreview({
   layoutMode: GalleryLayoutMode;
   isMounted: boolean;
   onActivate: (index: number) => void;
+  onHoverEnter?: (index: number, event: PointerEvent<HTMLElement>) => void;
+  onHoverMove?: (index: number, event: PointerEvent<HTMLElement>) => void;
+  onHoverLeave?: (index: number) => void;
   onRailKeyDown?: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void;
 }) {
   const href = `/work/${project.slug}`;
@@ -124,16 +130,10 @@ export function ProjectPreview({
       className="gallery-panel"
       data-active={isActive}
       data-optics="project"
-      onMouseEnter={() => {
-        if (layoutMode === "desktop" && !isActive) {
-          onActivate(index);
-        }
-      }}
-      onPointerEnter={event => {
-        if (event.pointerType === "mouse" && layoutMode === "desktop" && !isActive) {
-          onActivate(index);
-        }
-      }}
+      onPointerEnter={event => onHoverEnter?.(index, event)}
+      onPointerMove={event => onHoverMove?.(index, event)}
+      onPointerLeave={() => onHoverLeave?.(index)}
+      onPointerCancel={() => onHoverLeave?.(index)}
     >
       {/* Compact vertical spine rail for collapsed desktop panels */}
       <button

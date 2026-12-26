@@ -50,7 +50,7 @@ export function HeroStackRow() {
             className="hero-stack-chip"
             onClick={event => openSkill(event, name)}
           >
-            {name}
+            <span className="hero-stack-pill">{name}</span>
           </a>
           {index < HERO_STACK.length - 1 && (
             <span className="hero-stack-slash" aria-hidden="true">/</span>

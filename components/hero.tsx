@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { profile } from "@/content/portfolio";
 import { PortraitPanel } from "./portrait-panel";
 import { PortraitOptics } from "./portrait-optics";
-import { MagneticInner } from "./home-pointer-effects";
+import { HeroBackdrop, MagneticInner } from "./home-pointer-effects";
 import { CoreStack } from "./core-stack";
 import { HeroMotion } from "./hero-motion";
 import { HeroStackRow } from "./hero-stack-row";
@@ -32,7 +32,7 @@ export function Hero() {
         aria-labelledby="name"
       >
         <HeroMotion />
-        <div className="hero-backdrop" aria-hidden="true" />
+        <HeroBackdrop />
         <div className="hero-cursor-glow" aria-hidden="true" />
 
         <div className="hero-container">

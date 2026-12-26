@@ -389,6 +389,7 @@ function DeviceRigScene({
       );
       const s = THREE.MathUtils.damp(monitorGroupRef.current.scale.x, targetScale, 7, dt);
       monitorGroupRef.current.scale.setScalar(s);
+      monitorGroupRef.current.visible = mode !== "mobile" || s > 0.015;
     }
 
     if (phoneGroupRef.current) {
@@ -426,6 +427,7 @@ function DeviceRigScene({
       );
       const ps = THREE.MathUtils.damp(phoneGroupRef.current.scale.x, targetScale, 7.5, dt);
       phoneGroupRef.current.scale.setScalar(ps);
+      phoneGroupRef.current.visible = mode !== "desktop" || ps > 0.015;
     }
 
     // A stationary pointer should let the canvas sleep.

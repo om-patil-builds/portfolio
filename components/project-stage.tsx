@@ -139,7 +139,7 @@ function EditorialProjectStage({
 
     const timer = setTimeout(() => {
       setSettled3D(true);
-    }, 280);
+    }, 540);
     return () => clearTimeout(timer);
   }, [enable3D, prefer3D, can3D, nearView, desktopFailed, failed3D]);
 
