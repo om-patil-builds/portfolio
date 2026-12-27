@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  getProjectUsageNote,
-  getSkillMeta,
-  LAYER_LABELS,
-  type StackLayerIndex,
-} from "@/lib/skills-ecosystem";
+import { getSkillMeta, type StackLayerIndex } from "@/lib/skills-ecosystem";
 import { TechnologyIcon, technologyStyle } from "./technology-icon";
 import { StackConsole } from "./stack-console";
 import { Arrow } from "./mark";
@@ -51,9 +46,11 @@ function SkillCodeBlock({ file, snippet }: { file: string; snippet: string }) {
   );
 }
 
+type DetailView = "Connections" | "Projects" | "Code sample";
+
 export function SkillDetailPanel({
   skill,
-  groupTitle,
+  compact,
   activeLayer,
   connectedSkills,
   evidence,
@@ -62,7 +59,7 @@ export function SkillDetailPanel({
   onClose,
 }: {
   skill: string;
-  groupTitle: string;
+  compact: boolean;
   activeLayer: StackLayerIndex;
   connectedSkills: string[];
   evidence: ProjectEvidence[];
@@ -71,94 +68,85 @@ export function SkillDetailPanel({
   onClose: () => void;
 }) {
   const meta = getSkillMeta(skill);
+  const [open, setOpen] = useState<DetailView | null>(compact ? null : "Connections");
+
+  function toggle(label: DetailView, count?: number) {
+    return (
+      <button
+        type="button"
+        aria-expanded={open === label}
+        onClick={event => {
+          const panel = event.currentTarget.closest("aside");
+          setOpen(open === label ? null : label);
+          if (open !== label) {
+            requestAnimationFrame(() => panel?.scrollIntoView({ block: "nearest" }));
+          }
+        }}
+      >
+        {label}{count !== undefined && ` (${count})`}
+        <span aria-hidden="true">{open === label ? "−" : "+"}</span>
+      </button>
+    );
+  }
 
   return (
-    <div className="detail-panel-inner" key={skill}>
+    <div className="detail-panel-inner">
       <div className="detail-panel-bar">
-        <div className="detail-panel-eyebrow mono">
-          <span>{groupTitle}</span>
-          <span aria-hidden="true">·</span>
-          <span className="detail-layer-accent">{LAYER_LABELS[meta.layer]}</span>
+        <div className="detail-title-row">
+          <span className="detail-icon-badge" style={technologyStyle(skill)} aria-hidden="true">
+            <TechnologyIcon name={skill} />
+          </span>
+          <div className="detail-title-copy">
+            <h3>{skill}</h3>
+            <span className="detail-role">{meta.role}</span>
+          </div>
         </div>
+        <StackConsole activeLayer={activeLayer} onLayerChange={onLayerChange} />
         <button
           type="button"
-          className="detail-close-btn mono"
+          className="detail-close-btn"
           onClick={onClose}
           aria-label={`Close ${skill} details`}
         >
-          Close ×
+          <span aria-hidden="true">×</span>
         </button>
       </div>
 
-      <div className="detail-panel-grid">
-        <div className="detail-col-info">
-          <div className="detail-title-row">
-            <span className="detail-icon-badge" style={technologyStyle(skill)} aria-hidden="true">
-              <TechnologyIcon name={skill} />
-            </span>
-            <div className="detail-title-copy">
-              <h3>{skill}</h3>
-              <span className="detail-role">{meta.role}</span>
-            </div>
-          </div>
-
-          <p className="detail-summary">{meta.summary}</p>
-
-          {connectedSkills.length > 0 && (
-            <div className="detail-section">
-              <h4 className="mono">Connected technologies</h4>
-              <div className="detail-chips">
-                {connectedSkills.map(pair => (
-                  <button
-                    key={pair}
-                    type="button"
-                    className="inspector-chip"
-                    style={technologyStyle(pair)}
-                    onClick={() => onSelectSkill(pair)}
-                  >
-                    <span className="chip-glyph" aria-hidden="true">
-                      <TechnologyIcon name={pair} />
-                    </span>
-                    <span>{pair}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {evidence.length > 0 && (
-            <div className="detail-section">
-              <h4 className="mono">Project usage</h4>
-              <div className="evidence-list">
-                {evidence.map(project => {
-                  const usage = getProjectUsageNote(skill, project);
-                  return (
-                    <Link key={project.slug} href={`/work/${project.slug}`} className="evidence-item">
-                      <span className="evidence-item-head">
-                        <strong>{project.title}</strong>
-                        <Arrow />
-                      </span>
-                      {usage && <span className="evidence-item-note">{usage}</span>}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="detail-col-code">
-          <div className="detail-section detail-code-wrap">
-            <h4 className="mono">Implementation sample</h4>
-            <SkillCodeBlock file={meta.code.file} snippet={meta.code.snippet} />
-          </div>
-
-          <div className="detail-layer-console">
-            <span className="detail-console-label mono">Highlight layer</span>
-            <StackConsole activeLayer={activeLayer} onLayerChange={onLayerChange} />
-          </div>
-        </div>
+      {!compact && <p className="detail-summary">{meta.summary}</p>}
+      <div className="detail-actions">
+        {toggle("Connections", connectedSkills.length)}
+        {evidence.length > 0 && toggle("Projects", evidence.length)}
+        {!compact && toggle("Code sample")}
       </div>
+      {open === "Connections" && (
+        <div className="detail-chips">
+          {connectedSkills.map(pair => (
+            <button
+              key={pair}
+              type="button"
+              className="inspector-chip"
+              style={technologyStyle(pair)}
+              onClick={() => onSelectSkill(pair)}
+            >
+              <TechnologyIcon name={pair} />
+              {pair}
+            </button>
+          ))}
+        </div>
+      )}
+      {open === "Projects" && (
+        <div className="evidence-list">
+          {evidence.map(project => (
+            <Link key={project.slug} href={`/work/${project.slug}`} className="evidence-item">
+              {project.title}
+              <Arrow />
+            </Link>
+          ))}
+        </div>
+      )}
+      {!compact && open === "Code sample" && (
+        <SkillCodeBlock file={meta.code.file} snippet={meta.code.snippet} />
+      )}
     </div>
   );
 }

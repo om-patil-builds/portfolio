@@ -25,9 +25,15 @@ function getRowEndIndex(index: number, total: number, columns: number): number {
   return Math.min(total - 1, rowEnd);
 }
 
-function getTabLabel(title: string, totalCount: number): string {
-  if (title === "All") return `All (${totalCount})`;
-  if (title === "Backend & databases") return "Backend & Data";
+function getTabLabel(title: string, totalCount: number) {
+  if (title === "All" || title === "Backend & databases") {
+    return (
+      <span>
+        {title === "All" ? "All" : "Backend"}
+        <span className="filter-extra">{title === "All" ? ` (${totalCount})` : " & Data"}</span>
+      </span>
+    );
+  }
   if (title === "Developer tools & AI") return "Tools & AI";
   return title.split(" ")[0];
 }
@@ -44,7 +50,7 @@ export function Expertise({
   const [map, setMap] = useState(false);
   const [activeLayer, setActiveLayer] = useState<StackLayerIndex>(0);
   const [layerSyncActive, setLayerSyncActive] = useState(false);
-  const [gridCols, setGridCols] = useState(4);
+  const [gridCols, setGridCols] = useState(2);
   const detailPanel = useRef<HTMLElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
 
@@ -52,23 +58,19 @@ export function Expertise({
 
   // Track responsive column count so the inline detail panel always opens cleanly under the active row.
   useEffect(() => {
-    const narrowQuery = matchMedia("(max-width: 379px)");
     const mobileQuery = matchMedia("(max-width: 680px)");
     const tabletQuery = matchMedia("(max-width: 1079px)");
 
     function syncCols() {
-      if (narrowQuery.matches) setGridCols(1);
-      else if (mobileQuery.matches) setGridCols(2);
+      if (mobileQuery.matches) setGridCols(2);
       else if (tabletQuery.matches) setGridCols(3);
       else setGridCols(4);
     }
 
     syncCols();
-    narrowQuery.addEventListener("change", syncCols);
     mobileQuery.addEventListener("change", syncCols);
     tabletQuery.addEventListener("change", syncCols);
     return () => {
-      narrowQuery.removeEventListener("change", syncCols);
       mobileQuery.removeEventListener("change", syncCols);
       tabletQuery.removeEventListener("change", syncCols);
     };
@@ -251,9 +253,6 @@ export function Expertise({
     () => skillGroups.filter(group => domain === "All" || group.title === domain),
     [domain],
   );
-  const activeGroup =
-    (activeSkill && skillGroups.find(group => group.skills.includes(activeSkill))) ||
-    skillGroups[0];
   const connectedSkills = useMemo(
     () => (activeSkill ? getConnectedSkills(activeSkill).filter(name => allSkills.includes(name)) : []),
     [activeSkill, allSkills],
@@ -263,58 +262,74 @@ export function Expertise({
     [activeSkill, projects],
   );
   const count = allSkills.length;
+  const compact = gridCols === 2;
 
-  function revealSkill(nextSkill: string, scrollIntoView = false) {
+  function revealSkill(
+    nextSkill: string,
+    { highlightLayer = false, keyboard = false }: { highlightLayer?: boolean; keyboard?: boolean } = {},
+  ) {
+    const fromInspector = detailPanel.current?.contains(document.activeElement);
     setActiveSkill(nextSkill);
     setActiveLayer(getSkillMeta(nextSkill).layer);
-    setLayerSyncActive(false);
+    setLayerSyncActive(highlightLayer);
 
     if (domain !== "All" && !groups.some(g => g.skills.includes(nextSkill))) {
       setDomain("All");
     }
 
-    if (scrollIntoView) {
-      requestAnimationFrame(() => {
-        detailPanel.current?.scrollIntoView({ block: "nearest" });
-      });
-    }
+    if (keyboard) return;
+    requestAnimationFrame(() => {
+      if (fromInspector) detailPanel.current?.focus({ preventScroll: true });
+      detailPanel.current?.scrollIntoView({ block: "nearest" });
+    });
   }
 
-  function closeDetail(restoreFocus = false) {
+  function closeDetail() {
+    const trigger = document.getElementById("selected-skill");
     setActiveSkill(null);
-    if (restoreFocus) {
-      requestAnimationFrame(() => {
-        document.getElementById("selected-skill")?.focus({ preventScroll: true });
-      });
-    }
+    trigger?.focus({ preventScroll: true });
+    trigger?.scrollIntoView({ block: "nearest" });
   }
 
   function handleTileClick(name: string, keyboard: boolean) {
-    if (activeSkill === name) {
-      closeDetail(keyboard);
-      return;
-    }
-    revealSkill(name, !keyboard);
+    if (activeSkill === name) closeDetail();
+    else revealSkill(name, { keyboard });
   }
 
   function handleDetailKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {
       event.stopPropagation();
-      closeDetail(true);
+      closeDetail();
     }
   }
 
   function handleLayerSelect(layer: StackLayerIndex) {
-    setActiveLayer(layer);
-    setLayerSyncActive(true);
-    const anchor = LAYER_ANCHOR_SKILLS[layer];
-    if ((!activeSkill || getSkillMeta(activeSkill).layer !== layer) && anchor) {
-      setActiveSkill(anchor);
-      if (domain !== "All" && !groups.some(g => g.skills.includes(anchor))) {
-        setDomain("All");
-      }
-    }
+    const target = activeSkill && activeLayer === layer ? activeSkill : LAYER_ANCHOR_SKILLS[layer];
+    revealSkill(target, { highlightLayer: true });
   }
+
+  const inspector = activeSkill && (
+    <aside
+      ref={detailPanel}
+      id="detail"
+      className={`skill-detail-panel ${map ? "is-below-map" : "is-inline"}`}
+      aria-label={`${activeSkill} details`}
+      tabIndex={-1}
+      onKeyDown={handleDetailKeyDown}
+    >
+      <SkillDetailPanel
+        key={`${activeSkill}-${compact}`}
+        skill={activeSkill}
+        compact={compact}
+        activeLayer={activeLayer}
+        connectedSkills={connectedSkills}
+        evidence={evidence}
+        onSelectSkill={revealSkill}
+        onLayerChange={handleLayerSelect}
+        onClose={closeDetail}
+      />
+    </aside>
+  );
 
   return (
     <section
@@ -348,6 +363,7 @@ export function Expertise({
             {["All", ...skillGroups.map(g => g.title)].map(title => (
               <button
                 key={title}
+                aria-label={title === "All" ? `All (${count})` : title}
                 type="button"
                 aria-pressed={domain === title}
                 onClick={() => {
@@ -386,7 +402,7 @@ export function Expertise({
         </div>
 
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {activeSkill ? `Showing details, code sample, and project usage for ${activeSkill}.` : ""}
+          {activeSkill ? `Showing details for ${activeSkill}.` : ""}
         </div>
 
         {map ? (
@@ -399,27 +415,7 @@ export function Expertise({
               onSelectSkill={handleTileClick}
             />
 
-            {activeSkill && (
-              <aside
-                ref={detailPanel}
-                id="detail"
-                className="skill-detail-panel is-below-map"
-                aria-label={`${activeSkill} details`}
-                tabIndex={-1}
-                onKeyDown={handleDetailKeyDown}
-              >
-                <SkillDetailPanel
-                  skill={activeSkill}
-                  groupTitle={activeGroup.title}
-                  activeLayer={activeLayer}
-                  connectedSkills={connectedSkills}
-                  evidence={evidence}
-                  onSelectSkill={next => revealSkill(next, true)}
-                  onLayerChange={handleLayerSelect}
-                  onClose={() => closeDetail(false)}
-                />
-              </aside>
-            )}
+            {inspector}
           </div>
         ) : (
           <div key={`grid-${domain}`} className="explorer-matrix skills-stage-transition">
@@ -471,27 +467,7 @@ export function Expertise({
                             </button>
                           </div>
 
-                          {drawerInsertAfter === idx && activeSkill && (
-                            <aside
-                              ref={detailPanel}
-                              id="detail"
-                              className="skill-detail-panel is-inline"
-                              aria-label={`${activeSkill} details`}
-                              tabIndex={-1}
-                              onKeyDown={handleDetailKeyDown}
-                            >
-                              <SkillDetailPanel
-                                skill={activeSkill}
-                                groupTitle={group.title}
-                                activeLayer={activeLayer}
-                                connectedSkills={connectedSkills}
-                                evidence={evidence}
-                                onSelectSkill={next => revealSkill(next, true)}
-                                onLayerChange={handleLayerSelect}
-                                onClose={() => closeDetail(false)}
-                              />
-                            </aside>
-                          )}
+                          {drawerInsertAfter === idx && inspector}
                         </Fragment>
                       );
                     })}
