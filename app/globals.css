@@ -1594,9 +1594,6 @@ footer {
 .career-card.is-active:before {
   background: var(--accent);
 }
-.career-card:first-of-type span {
-  color: var(--accent);
-}
 .career span {
   color: var(--muted);
   display: block;

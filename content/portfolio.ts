@@ -72,12 +72,12 @@ export const profile = {
 export const experience: Experience[] = [
   {
     role: "MERN Stack Intern",
-    organization: "ARobiX Ai Pvt Ltd, Nashik",
+    organization: "ARobiX AI Pvt Ltd, Nashik",
     logo: "/career/arobix.webp",
     technologies: ["REST API", "Git", "GitHub"],
-    dates: "Current · Remote",
+    dates: "Completed · 3 months · Remote",
     contribution:
-      "Developing MERN features, integrating REST APIs and AI functionality, and collaborating through Git and GitHub.",
+      "Built REST APIs with Node.js and Express, connected them to React interfaces, and integrated AI features into MERN applications. Collaborated with teammates using Git and GitHub.",
   },
   {
     role: "MERN Stack Intern",

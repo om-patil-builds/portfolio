@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata(
   `${profile.name} — ${profile.role}`,
-  `Explore ${profile.name}’s developer portfolio, MERN stack and project case studies.`,
+  `Explore ${profile.name}’s MERN stack projects and case studies. He completed a three-month internship at ARobiX AI, building REST APIs and integrating AI features.`,
   "/",
   "/art/social.png",
 );
