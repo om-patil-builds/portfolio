@@ -975,22 +975,6 @@ footer {
   justify-content: center;
   gap: 10px;
 }
-@media (min-width: 380px) and (max-width: 639px) {
-  .hero-cta-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .hero-cta-group .hero-btn {
-    width: 100%;
-    padding-inline: 12px;
-  }
-  .hero-cta-group .hero-social-squares {
-    grid-column: 1 / -1;
-    justify-content: center;
-    margin-top: 4px;
-  }
-}
 @media (min-width: 640px) {
   .hero-cta-group {
     gap: 12px;
@@ -1353,6 +1337,121 @@ footer {
 }
 .core-stack-shell {
   padding-block: 0;
+}
+@media (max-width: 720px) {
+  .hero-container {
+    padding: 24px 16px;
+  }
+  .hero-grid {
+    max-width: 480px;
+    margin-inline: auto;
+    row-gap: 16px;
+    overflow-wrap: anywhere;
+  }
+  .hero-portrait-wrap {
+    padding-bottom: 0;
+  }
+  .hero-portrait-card {
+    max-width: none;
+  }
+  .hero-badge {
+    margin-bottom: 16px;
+    padding-inline: 12px;
+    font-size: clamp(0.6875rem, 3vw, 0.75rem);
+    line-height: 1.4;
+  }
+  .hero-heading {
+    font-size: clamp(2.5rem, 12vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    margin-bottom: 8px;
+  }
+  .hero-role-row {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hero-role-bar,
+  .hero-role-row::after {
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .hero-role-row::after {
+    content: "";
+  }
+  .hero-role-text {
+    font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+    line-height: 1.4;
+  }
+  .hero-description {
+    font-size: clamp(0.875rem, 3.85vw, 1rem);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .hero-stack-label,
+  .hero-scroll-bar,
+  .core-stack-shell {
+    display: none;
+  }
+  .hero-left-bottom {
+    container: hero-actions / inline-size;
+  }
+  .hero-stack-row {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: stretch;
+    gap: 0 6px;
+    margin-bottom: 16px;
+  }
+  /* Reflow badges when enlarged text leaves too little room for four columns. */
+  @container hero-actions (width < 18rem) {
+    .hero-stack-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .hero-stack-chip,
+  .hero-stack-pill {
+    width: 100%;
+  }
+  .hero-stack-pill {
+    justify-content: center;
+    min-height: 34px;
+    padding: 2px 3px;
+    border-radius: 6px;
+    font-size: clamp(0.65rem, 3.05vw, 0.75rem);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .hero-cta-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+  }
+  .hero-btn {
+    min-height: 48px;
+    padding: 6px 4px;
+    gap: 0.4em;
+    font-size: clamp(0.75rem, 3.45vw, 0.875rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    white-space: normal;
+    text-align: center;
+  }
+  .hero-btn-icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+  }
+  .hero-social-squares {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 6px;
+  }
 }
 .actions {
   gap: 30px;
